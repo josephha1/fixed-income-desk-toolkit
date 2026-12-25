@@ -1,13 +1,14 @@
 name: Update market data
 on:
   # New York time, so the runs stay right in summer and in winter. Each starts with a quick look and stops if nothing new is out.
-  # None starts on the full hour, when GitHub is busiest and may start late.
+  # GitHub can start a scheduled run hours late, or skip it. On December 25, 2026 the run for 9:20 AM started at 2:50 PM. With a
+  # look every hour, a late or lost one does not matter, and a run fills in every day that is missing.
+  # The New York Fed posts SOFR at about 8:00 AM and the target range at about 9:00 AM. Treasury posted its curve before 4:10 PM
+  # on each trading day from November 24 to December 24, 2026, and says "usually by 6:00 PM".
   schedule:
-    - cron: "20 9 * * 1-5" # the New York Fed posts SOFR at about 8:00 AM and the Fed's target range at about 9:00 AM
+    - cron: "37 8-21 * * 1-5"
       timezone: "America/New_York"
-    - cron: "20 16 * * 1-5" # Treasury posted its curve before 4:10 PM on each trading day from Nov 24 to Dec 24, 2026
-      timezone: "America/New_York"
-    - cron: "20 18 * * 1-5" # a second look for late days: Treasury says "usually by 6:00 PM"
+    - cron: "37 22 * * 1-5" # the last look of the day. If a source is silent, this one runs the update anyway
       timezone: "America/New_York"
   workflow_dispatch: # the "Run workflow" button, which always updates
 permissions:
@@ -25,6 +26,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: "24" } # reads TypeScript without a build step
       - id: look
+        env:
+          SCHEDULE: ${{ github.event.schedule }} # the line above that started this run. Empty after "Run workflow"
         run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/look-for-data.mjs
   update:
     needs: look

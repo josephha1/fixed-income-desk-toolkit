@@ -347,7 +347,7 @@ const LINKS = [...MODELS.map(({ id, name }) => [id, SHORT[id] ?? name]), ["sourc
 const DAYS = readFileSync(join(process.cwd(), "public/daily.csv"), "utf8").trim().split("\n").slice(1).map((row) => row.slice(0, 10));
 const STEPS: [name: string, text: string][] = [
   ["An office publishes it", "The US Treasury posts one yield per maturity per trading day. The New York Fed, the Federal Reserve Board and others publish the rest. Each has its own timetable."],
-  ["A script fetches it", "It looks on weekdays at about 9:20 AM, 4:20 PM and 6:20 PM New York time. The most watched figures are also checked while you read."],
+  ["A script fetches it", "It looks every hour on weekdays, from morning to late evening in New York. The most watched figures are also checked while you read."],
   ["It has to make sense", "A curve with too few maturities or an impossible yield is refused. When a source fails, the last good number stays, with its date."],
   ["Python works on it", "The same Python files run in the script, in the tests and in your browser. They use no outside packages, so you can read every step."],
   ["You see it with its date", "Always read the date beside a number. A number that is an estimate, or made up for teaching, says so."],
@@ -388,7 +388,7 @@ export default function Page() {
           <section id="sources">
             <Words>Data sources</Words>
             <p>
-              A script looks for new data on weekdays at about 9:20 AM, 4:20 PM and 6:20 PM New York time. A source that has not published yet keeps its old value, so always read the date beside a number.
+              A script looks for new data every hour on weekdays, from 8:37 AM to 10:37 PM New York time. GitHub runs it, and can start it a few hours late. A source that has not published yet keeps its old value, so always read the date beside a number.
             </p>
             {SOURCES.map((s) => (
               <div className="source" key={s.name}>

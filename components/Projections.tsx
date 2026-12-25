@@ -91,7 +91,7 @@ export default function Projections(props: Props) {
           Recession odds: <a href={recession.url}>The Yield Curve as a Leading Indicator, Federal Reserve Bank of New York</a>.
           Recession dates: <a href={RECESSION_SOURCE}>NBER</a>.
         </p></div>
-        <div><h3>How fresh it is</h3><p>A script looks for new numbers on weekdays at about 9:20 AM, 4:20 PM and 6:20 PM New York time. The Treasury curve is daily, the recession model is monthly, and Fed officials publish projections four times a year. If a source fails, the last good numbers stay, with their date.</p></div>
+        <div><h3>How fresh it is</h3><p>A script looks for new numbers every hour on weekdays. The Treasury curve is daily, the recession model is monthly, and Fed officials publish projections four times a year. If a source fails, the last good numbers stay, with their date.</p></div>
         <div className="ol-links"><RingLink href="/methodology#projections">How each number is worked out</RingLink><RingLink href="/charts?line=10y&period=month&range=5y">Real 10-year candles, month by month</RingLink></div>
       </section>
     </>

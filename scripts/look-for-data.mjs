@@ -1,5 +1,5 @@
 // Asks Treasury and the New York Fed whether anything is newer than the saved numbers. .github/workflows/update-data.yml
-// runs this first, so that a holiday, or a second look on a normal day, ends after a few seconds.
+// runs this first, every hour on weekdays, so that a look that finds nothing new ends after a few seconds.
 import fs from "node:fs";
 import { loadMarket } from "../lib/market.ts";
 
@@ -10,9 +10,12 @@ const differs = (a, b) => JSON.stringify(a) !== JSON.stringify(b);
 const silent = found.sources.filter((s) => !s.ok).map((s) => s.id);
 const close = differs([found.latest.date, found.latest.yields], [saved.latest.date, saved.latest.yields]);
 const funding = differs([found.sofr.date, found.sofr.value, found.target.low, found.target.high], [saved.sofr.date, saved.sofr.value, saved.target.low, saved.target.high]);
-console.log(`Curve: saved ${saved.latest.date}, now ${found.latest.date}. SOFR: saved ${saved.sofr.date}, now ${found.sofr.date}.`);
-if (silent.length) console.log(`No answer from: ${silent.join(", ")}. The update runs anyway, so a lasting problem shows up as a failed run.`);
+// A source that is silent for an hour gets another chance. After the last look of the day the update runs anyway, so a lasting
+// problem shows up as one failed run a day.
+const schedule = process.env.SCHEDULE ?? "", insist = silent.length > 0 && !/^\d+ 8-21 /.test(schedule);
+console.log(`Started by ${schedule ? `the schedule "${schedule}"` : "a person"}. Curve: saved ${saved.latest.date}, now ${found.latest.date}. SOFR: saved ${saved.sofr.date}, now ${found.sofr.date}.`);
+if (silent.length) console.log(`No answer from: ${silent.join(", ")}. ${insist ? "The update runs anyway." : "The next look asks again."}`);
 
-const answer = `close=${close}\nanything=${close || funding || silent.length > 0}\n`;
+const answer = `close=${close}\nanything=${close || funding || insist}\n`;
 console.log(answer);
 if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, answer);
