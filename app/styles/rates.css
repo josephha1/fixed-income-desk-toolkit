@@ -1,1 +1,86 @@
-/* rates */
+/* Rates page and curve lab */
+:where(main[data-page="rates"], main[data-page="curve-lab"]) {
+  /* Headline numbers: round coins for yields, drops for slopes */
+  .coins { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 14px 0 22px; }
+  .coin { position: relative; flex: none; width: var(--size); aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; padding: 14px; background: var(--note); border: 1.5px solid var(--ink); border-radius: 50%; animation: rates-bob 7s ease-in-out infinite alternate; transition: background 0.25s, color 0.25s, border-radius 0.6s var(--float); }
+  .coin:nth-child(1) { --size: clamp(150px, 18vw, 232px); margin-top: 44px; }
+  .coin:nth-child(2) { --size: clamp(178px, 24vw, 306px); animation-duration: 9s; animation-delay: -3s; }
+  .coin:nth-child(3) { --size: clamp(172px, 20vw, 256px); margin-top: 64px; animation-duration: 8s; animation-delay: -5s; }
+  .coin:nth-child(4) { --size: clamp(150px, 16.5vw, 212px); margin-bottom: 40px; animation-duration: 6.5s; animation-delay: -1s; }
+  .coin.drop { border-radius: 12% 50% 50% 50%; }
+  .coin.drop:nth-child(4) { border-radius: 50% 12% 50% 50%; }
+  /* The milled edge of a coin */
+  .coin::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed var(--rule); border-radius: inherit; pointer-events: none; }
+  .coin:hover { background: var(--wash); }
+  .coin[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .coin[aria-pressed="true"]::before { border: 3px solid var(--accent); }
+  .coin > span { font: 13px/1.5 var(--mono); }
+  .coin b { font: 500 clamp(27px, 3vw, 40px)/1.15 var(--mono); letter-spacing: -0.06em; white-space: nowrap; }
+  .coin:nth-child(2) b { font-size: clamp(36px, 4.8vw, 64px); }
+  .coin small { display: flex; align-items: center; gap: 6px; max-width: 150px; font-size: 13px; line-height: 1.3; text-align: left; }
+  .tilt { flex: none; width: 24px; height: 24px; }
+  .tilt path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s ease-out; }
+  [data-still] & .tilt path { transition: none; }
+  /* Nothing drifts while someone is choosing */
+  .coins:hover .coin, .coins:focus-within .coin { animation-play-state: paused; }
+
+  /* The curve as a string */
+  .ghost-string { fill: none; stroke: #8fd0b0; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.1 6; pointer-events: none; }
+  i.ghost { height: 0; border-top: 3px dotted #8fd0b0; }
+  [data-still] & .only-motion { display: none; }
+  .panel:has(.ghost-string) { align-self: start; border-radius: 72px 30px 72px 30px; padding: 32px 28px 28px; }
+
+  /* Show the math: one yield minus another */
+  .gap-figure { margin-top: 16px; }
+  .gap-figure svg { display: block; overflow: visible; }
+  .gap-figure text { fill: var(--ink); font: 500 15px var(--mono); letter-spacing: -0.03em; }
+  .gap-figure .who { font: 12px var(--mono); fill: var(--quiet); letter-spacing: 0; }
+  .gap-figure .answer { font-size: 19px; }
+  .gap-figure p { margin-top: 4px; text-align: center; font: 12px/1.5 var(--mono); color: var(--quiet); }
+  .notch { stroke: var(--ink); }
+  .level { fill: none; stroke: var(--ink); stroke-dasharray: 2 4; }
+  .gap-bar { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; }
+  .gap-figure.under .gap-bar { fill: var(--note); }
+  .hatching { stroke: var(--ink); stroke-width: 2; }
+  .gap-figure .bead { stroke: var(--ink); stroke-width: 2; fill: var(--note); }
+  .gap-figure .bead.second { fill: var(--ink); }
+
+  /* Curve lab: the forward as a bridge between two beads */
+  .deck, .deck-edge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .deck { stroke: var(--accent); stroke-width: 6; }
+  .deck-edge { stroke: var(--ink); stroke-width: 11; }
+  .chart .deck-label { fill: #fff; font: 500 13px var(--mono); paint-order: stroke; stroke: var(--ink); stroke-width: 6px; stroke-linejoin: round; }
+  .rider { cursor: ew-resize; touch-action: pan-y; }
+  .rider.off { cursor: default; opacity: 0.6; }
+  .rider .reach { fill: transparent; }
+  .rider .bead { fill: #fff; stroke: var(--ink); stroke-width: 3; transition: transform 0.3s var(--float); }
+  .rider:hover .bead { transform: scale(1.15); }
+  .rider.held .bead { transform: scale(1.4, 1.1); fill: var(--accent); }
+  .rider.off:hover .bead { transform: none; }
+  [data-still] & .rider .bead { transition: none; }
+
+  /* Curve lab: three ideas, as three pools of different sizes that touch */
+  .ponds { display: flex; justify-content: center; align-items: center; }
+  .ponds > div { display: grid; align-content: center; gap: 10px; aspect-ratio: 1; border-radius: 50%; padding: 0 54px; text-align: center; border: 1.5px solid var(--ink); }
+  .ponds > div:nth-child(1) { width: 34%; }
+  .ponds > div:nth-child(2) { width: 31%; margin: 90px -14px 0; background: var(--ink); color: var(--paper); }
+  .ponds > div:nth-child(3) { width: 36%; background: var(--accent); }
+  .ponds p { font-size: 16px; }
+
+  @media (max-width: 960px) {
+    .coins { justify-content: space-evenly; gap: 6px; }
+    .coin { padding: 10px; }
+    .coin:nth-child(1) { margin-top: 30px; }
+    .coin:nth-child(3) { margin-top: 0; }
+    .coin small { max-width: 116px; font-size: 12px; }
+    .panel:has(.ghost-string) { border-radius: 52px 26px 52px 26px; padding: 26px 12px 18px; }
+    .panel:has(.ghost-string) .legend { padding-left: 14px; }
+    .ponds { flex-direction: column; }
+    .ponds > div:nth-child(n) { width: min(94%, 370px); padding: 0 40px; }
+    .ponds > div:nth-child(1) { align-self: flex-start; }
+    .ponds > div:nth-child(2):nth-child(n) { align-self: flex-end; width: min(86%, 340px); padding: 0 32px; margin: -18px 0; }
+    .ponds > div:nth-child(3) { align-self: flex-start; }
+  }
+}
+
+@keyframes rates-bob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }

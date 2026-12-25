@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import ForwardBridge from "./ForwardBridge";
+import Glide from "./Glide";
 import Hero from "./Hero";
 import LineChart, { Legend, type Series } from "./LineChart";
 import Slider from "./Slider";
@@ -20,11 +22,11 @@ export default function CurveLab({ latest, opening }: { latest: Curve; opening: 
   const { result: r, error, ready } = usePython<CurveLabResult>(
     "curve_lab", { par_yields: latest.yields, start, length }, opening,
   );
-  const series: Series[] = [
+  const series = useMemo<Series[]>(() => [
     { name: "Par", color: "now", points: r.par },
     { name: "Zero", color: "s1", points: r.zero },
     { name: "1-year forward", color: "then", points: r.forward },
-  ];
+  ], [r.par, r.zero, r.forward]);
   const end = start + length;
 
   return (
@@ -40,8 +42,17 @@ export default function CurveLab({ latest, opening }: { latest: Curve; opening: 
           <LineChart
             label="Par, zero and one-year forward rates by maturity" series={series} height={380}
             formatX={(t) => (t < 1 ? "6 months" : `${t} years`)} tickX={(t) => `${t}Y`}
-            formatY={(v) => `${v.toFixed(2)}%`} xTicks={[1, 5, 10, 15, 20, 25, 30]} markers={[start, end]}
+            formatY={(v) => `${v.toFixed(2)}%`} xTicks={[1, 5, 10, 15, 20, 25, 30]}
+            overlay={(scales) => (
+              <ForwardBridge scales={scales} zero={r.zero} start={start} end={end} forward={r.forward_rate} disabled={!ready}
+                onMove={(from, to) => { setStart(from); setLength(to - from); }} />
+            )}
           />
+          <p className="lead">
+            Drag the two beads along the zero curve to choose when the forward starts and ends. The bridge between them sits
+            at the forward rate, read on the same scale. It is the compound average of the one-year forwards that start
+            between the beads. The sliders set the same two dates exactly.
+          </p>
           <p className="lead">
             The forward line exaggerates small bends in the par curve. The hump near 15 years comes from the
             20-year yield sitting high against the 10-year and 30-year, so read it as a rough guide.
@@ -52,7 +63,7 @@ export default function CurveLab({ latest, opening }: { latest: Curve; opening: 
           <Slider label="Starts in" unit="years" value={start} min={0} max={29} step={1} disabled={!ready}
             onChange={(v) => { setStart(v); setLength(Math.min(length, 30 - v)); }} />
           <Slider label="Lasts for" unit="years" value={length} min={1} max={30 - start} step={1} disabled={!ready} onChange={setLength} />
-          <p className="formula"><b>{formatYield(r.forward_rate)}</b><br />{start}y{length}y forward</p>
+          <p className="formula"><b><Glide value={r.forward_rate} format={formatYield} /></b><br />{start}y{length}y forward</p>
           <h3>Show the math</h3>
           <p>
             $100 in a {end}-year zero grows to ${r.grow_to_end.toFixed(2)}.
@@ -73,7 +84,7 @@ export default function CurveLab({ latest, opening }: { latest: Curve; opening: 
           )}
         </aside>
       </div>
-      <section className="panel three">
+      <section className="ponds">
         <div><h2>Par yield</h2><p>The coupon that makes a new bond worth exactly 100. It blends the rates for every coupon date, so it is an average.</p></div>
         <div><h2>Zero rate</h2><p>The rate for one payment on one date. It prices any bond cash flow by cash flow, which is what a Z-spread needs.</p></div>
         <div><h2>Forward rate</h2><p>The future rate that makes a long bond and a series of short bonds pay the same. It is a breakeven, and a poor forecast.</p></div>

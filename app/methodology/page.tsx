@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
+import FormulaParts from "@/components/FormulaParts";
 import Hero from "@/components/Hero";
+import ReadingIndex from "@/components/ReadingIndex";
 import { latest } from "@/lib/data";
 import { formatDate } from "@/lib/format";
 import markets from "@/data/markets.json";
@@ -151,6 +153,27 @@ memo decision = result of the tests listed in the memo`,
   },
 ];
 
+// What the parts of two formulas mean. The key must match the words in the formula.
+const PARTS: Record<string, Record<string, string>> = {
+  curve: {
+    "coupon": "is one half-year payment on a bond priced at 100. A par bond pays a coupon equal to its yield, and half of it arrives every six months.",
+    "sum of earlier discounts": "adds up the discount factors for every coupon date before this one. Times the coupon, it is what those earlier payments are worth today.",
+    "discount(n)": "is what $1 paid after n half-years is worth today. Each one is solved from the ones before it, starting with the shortest.",
+    "zero(t)": "is the yearly rate on a single payment t years away, with no coupons on the way.",
+    "forward(a to b)": "is the rate between two future dates that makes one long investment equal two shorter ones in a row.",
+  },
+  bonds: {
+    "dirty price": "is what the buyer really pays: the value today of every payment still to come.",
+    "cash flow": "is one payment from the bond. It is half the yearly coupon, and the last one also returns the face value.",
+    "(1 + yield / 2) ^ (2t)": "is how much $1 would grow in t years at the bond's yield, with interest added twice a year. Dividing by it turns a future payment into its value today.",
+    "accrued interest": "is the part of the next coupon the seller has already earned. It is taken off to get the price that is quoted.",
+    "Macaulay duration": "is in years. It is where the bond's payments would balance, if each one weighed its present value.",
+    "modified duration": "is roughly the percent the price falls when the yield rises by one percentage point.",
+    "convexity": "is how much duration itself changes as the yield moves. It corrects the straight-line estimate.",
+    "DV01 per 100": "is the price change, per 100 of face value, when the yield moves by one basis point.",
+  },
+};
+
 const SOURCES = [
   { name: "Treasury par yields", href: "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology",
     what: "Thirteen maturities, from 2006.", timing: "Each trading day. Built from indicative bid prices taken at or near 3:30 PM in New York, not from actual trades.",
@@ -188,15 +211,15 @@ export default function Page() {
         What each model does, what it assumes, where the data comes from, and which parts are made up.
       </Hero>
       <div className="method">
-        <aside aria-label="On this page">
-          <ol>{LINKS.map(([id, name]) => <li key={id}><a href={`#${id}`}>{name}</a></li>)}</ol>
-        </aside>
+        <ReadingIndex links={LINKS} />
         <div>
           {MODELS.map((m) => (
             <section key={m.id} id={m.id}>
               <h2>{m.name}</h2>
               <p>{m.does}</p>
-              <pre tabIndex={0} aria-label={`${m.name} formulas`}>{m.formula}</pre>
+              {PARTS[m.id]
+                ? <FormulaParts label={m.name} formula={m.formula} parts={PARTS[m.id]} />
+                : <pre tabIndex={0} aria-label={`${m.name} formulas`}>{m.formula}</pre>}
               <h3>Assumptions</h3>
               <ul>{m.assumes.map((t) => <li key={t}>{t}</li>)}</ul>
               <h3>Limits</h3>

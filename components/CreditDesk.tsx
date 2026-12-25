@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Hero from "./Hero";
+import { DistressSwell, SofrChannel, SpreadBand } from "./CreditInstruments";
 import LineChart, { Legend, type Series } from "./LineChart";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
 import { RECESSION_SOURCE, RECESSIONS } from "@/lib/recessions";
@@ -26,17 +27,11 @@ function yearTicks(from: string, to: string, gap: number) {
   return Array.from({ length: last - first + 1 }, (_, i) => first + i)
     .filter((y) => (last - y) % gap === 0).map((y) => time(`${y}-01-01`));
 }
-function ordinal(n: number) {
-  const end = n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th";
-  return `${n}${end}`;
-}
-
 export default function CreditDesk({ data }: { data: Data }) {
   const [since, setSince] = useState(1973);
   const rate = data.funding[data.funding.length - 1];
   const credit = data.premium[data.premium.length - 1];
   const distress = data.distress[data.distress.length - 1];
-  const p = data.percentiles;
   const recession = <>Recession (<a href={RECESSION_SOURCE}>NBER</a>)</>;
 
   const spreads = useMemo<Series[]>(() => {
@@ -64,12 +59,9 @@ export default function CreditDesk({ data }: { data: Data }) {
       <Hero title="Credit conditions" image="fed">
         What cash costs overnight, and how much extra investors want for lending to companies.
       </Hero>
-      <div className="tiles">
-        <div className="tile"><span>SOFR</span><b>{formatYield(rate.sofr)}</b><small>{formatDate(rate.date)}</small></div>
-        <div className="tile"><span>Fed target range</span><b>{rate.low.toFixed(2)}–{rate.high.toFixed(2)}%</b><small>Set by the Federal Reserve</small></div>
-        <div className="tile"><span>Corporate spread</span><b>{formatBp(credit.spread).replace("+", "")}</b><small>{ordinal(p.spread)} percentile since 1973, {month(time(credit.date))}</small></div>
-        <div className="tile"><span>High yield stress index</span><b>{distress.hy.toFixed(2)}</b><small>{ordinal(p.hy)} percentile since 2005, {formatDate(distress.date)}</small></div>
-      </div>
+      <SofrChannel rows={data.funding} />
+      <SpreadBand rows={data.premium} latestRank={data.percentiles.spread} />
+      <DistressSwell rows={data.distress} latestRank={data.percentiles.hy} />
 
       <section className="panel">
         <div className="title flush">
@@ -108,7 +100,7 @@ export default function CreditDesk({ data }: { data: Data }) {
         </section>
       </div>
 
-      <section className="panel three">
+      <section className="meanders">
         <div><h2>Why a LevFin desk watches SOFR</h2><p>A Term Loan B pays SOFR plus a margin. At SOFR + 350 bp, today&apos;s base rate gives {formatYield(rate.sofr + 3.5)}, before any fees.</p></div>
         <div><h2>Why a DCM desk watches spreads</h2><p>A new bond is priced as a Treasury yield plus a spread. Tight spreads and calm markets make it easier to bring a deal.</p></div>
         <div><h2>What to be careful about</h2><p>These official series are monthly or weekly and arrive with a delay. A desk would use live index spreads, which need a paid license to republish.</p></div>

@@ -3,20 +3,21 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Hero from "./Hero";
+import NewsRiver, { easternDate, type Current } from "./NewsRiver";
 import { formatDate } from "@/lib/format";
 import { safeLink, SOURCES, TOPICS, topicsOf, type News, type NewsItem } from "@/lib/news";
 
 const FIVE_MINUTES = 300_000;
 const PAGE = 12;
+const PER_CURRENT = 12; // slips on one current of the river
 const SEEN = "news-seen"; // the browser remembers which links it has shown before
 const nameOf = (id: string) => SOURCES.find((s) => s.id === id)?.name ?? id;
 
 /** Washington time, because that is when these offices publish. */
 function stamp(iso: string | null) {
   if (!iso) return "No date given";
-  const zone = { timeZone: "America/New_York" };
-  const date = new Date(iso).toLocaleDateString("en-US", { ...zone, month: "short", day: "numeric", year: "numeric" });
-  return `${date}, ${new Date(iso).toLocaleTimeString("en-GB", { ...zone, hour: "2-digit", minute: "2-digit" })} ET`;
+  const time = new Date(iso).toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" });
+  return `${easternDate(iso)}, ${time} ET`;
 }
 function ago(iso: string, now: number) {
   const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
@@ -50,6 +51,7 @@ export default function NewsDesk({ snapshot }: { snapshot: News }) {
   const [live, setLive] = useState(false);
   const [check, setCheck] = useState<"busy" | "done" | "failed">("busy");
   const [now, setNow] = useState<number | null>(null);
+  const [next, setNext] = useState<number | null>(null); // when the next check is due
   const [topic, setTopic] = useState("");
   const [search, setSearch] = useState("");
   const [hidden, setHidden] = useState<string[]>([]);
@@ -62,16 +64,17 @@ export default function NewsDesk({ snapshot }: { snapshot: News }) {
     let last = 0;
     const load = async () => {
       last = Date.now();
+      setNext(last + FIVE_MINUTES);
       setCheck("busy");
       try {
-        const next = await getNews(stop.signal);
-        const links = next.items.map((item) => item.link);
+        const answer = await getNews(stop.signal);
+        const links = answer.items.map((item) => item.link);
         // On a first visit nothing is marked. Only stories that arrive later are.
         seen.current ??= readSeen() ?? links;
         const known = new Set(seen.current);
         setFresh(links.filter((link) => !known.has(link)));
         saveSeen([...new Set([...links, ...known])]);
-        setNews(next);
+        setNews(answer);
         setLive(true);
         setCheck("done");
       } catch {
@@ -80,27 +83,47 @@ export default function NewsDesk({ snapshot }: { snapshot: News }) {
       setNow(Date.now());
     };
     const tick = () => {
-      setNow(Date.now());
+      // The page only needs a new time every 20 seconds, to keep "minutes ago" right.
+      const step = Math.floor(Date.now() / 20_000) * 20_000;
+      setNow((old) => Math.max(old ?? 0, step));
       if (document.visibilityState === "visible" && Date.now() - last >= FIVE_MINUTES) load();
     };
     load();
-    const timer = setInterval(tick, 20_000);
+    const timer = setInterval(tick, 1000); // each second, so a check starts when the countdown ends
     document.addEventListener("visibilitychange", tick);
     return () => { stop.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
   }, []);
 
   const tagged = useMemo(() => news.items.map((item) => ({ ...item, topics: topicsOf(item) })), [news]);
-  const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-  const matches = tagged.filter((item) => {
-    const text = `${item.title} ${item.summary ?? ""} ${nameOf(item.source)}`.toLowerCase();
-    return !hidden.includes(item.source) && words.every((word) => text.includes(word));
-  });
+  const matches = useMemo(() => {
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+    return tagged.filter((item) => {
+      const text = `${item.title} ${item.summary ?? ""} ${nameOf(item.source)}`.toLowerCase();
+      return !hidden.includes(item.source) && words.every((word) => text.includes(word));
+    });
+  }, [tagged, search, hidden]);
+  // One current for each topic. When a topic is chosen, one for each source inside it.
+  const currents = useMemo<Current[]>(() => {
+    const groups = topic
+      ? SOURCES.map((s) => ({ id: s.id, name: s.name, items: matches.filter((item) => item.source === s.id && item.topics.includes(topic)) }))
+      : [...TOPICS, { id: "", name: "Everything else" }].map((t) => ({ id: `topic-${t.id}`, name: t.name, items: matches.filter((item) => (item.topics[0] ?? "") === t.id) }));
+    return groups.filter((g) => g.items.length).map((g) => ({ ...g, items: g.items.slice(0, PER_CURRENT) }));
+  }, [matches, topic]);
   const shown = topic ? matches.filter((item) => item.topics.includes(topic)) : matches;
   // The lead is the newest headline that fits a topic, so routine notices do not take the front page.
   const lead = shown.find((item) => item.topics.length) ?? shown[0];
   const rest = shown.filter((item) => item !== lead);
   const about = TOPICS.find((t) => t.id === (topic || lead?.topics[0]));
   const change = (apply: () => void) => { apply(); setCount(PAGE); };
+  const statusOf = (id: string) => news.sources.find((s) => s.id === id);
+  const answered = SOURCES.filter((s) => statusOf(s.id)?.ok), silent = SOURCES.filter((s) => !statusOf(s.id)?.ok);
+  const sourceBox = ({ id, name }: { id: string; name: string }, note = "") => (
+    <label className="check" key={id}>
+      <input type="checkbox" checked={!hidden.includes(id)}
+        onChange={(e) => change(() => setHidden(e.target.checked ? hidden.filter((h) => h !== id) : [...hidden, id]))} />
+      {name}{note}
+    </label>
+  );
   const clear = () => change(() => { setTopic(""); setSearch(""); setHidden([]); });
 
   return (
@@ -109,41 +132,57 @@ export default function NewsDesk({ snapshot }: { snapshot: News }) {
         Headlines straight from the offices that move bond prices. The page looks for new ones every five minutes while it is open.
       </Hero>
 
-      <div className="title wire">
-        <p role="status">
-          {live
-            ? <><b>Updated {ago(news.checked, now ?? Date.parse(news.checked))}.</b>{check === "failed" && " The last check did not get through, so these are the headlines from the one before."}</>
-            : check === "busy"
-              ? <span className="checking">Checking for new headlines</span>
-              : <>Showing the saved copy from <b>{stamp(news.checked)}</b>. Live updates are not available here.</>}
-          {fresh.length > 0 && ` ${fresh.length} new since your last visit.`}
-        </p>
+      <div className="wire">
+        <Pulse busy={check === "busy"} next={next} />
+        <div className="wire-state">
+          <p role="status">
+            {live
+              ? <><b>Updated {ago(news.checked, now ?? Date.parse(news.checked))}.</b>{check === "failed" && " The last check did not get through, so these are the headlines from the one before."}</>
+              : check === "busy"
+                ? <span className="checking">Checking for new headlines</span>
+                : <>Showing the saved copy from <b>{stamp(news.checked)}</b>. Live updates are not available here.</>}
+            {fresh.length > 0 && ` ${fresh.length} new since your last visit.`}
+          </p>
+          <p>Last successful check of the feeds: <time dateTime={news.checked}>{stamp(news.checked)}</time></p>
+        </div>
         <input type="text" inputMode="search" aria-label="Search headlines" placeholder="Search headlines" value={search}
           onChange={(e) => change(() => setSearch(e.target.value))} />
       </div>
 
-      <div className="wire-filters">
-        <div className="switch" role="group" aria-label="Topic">
-          {[{ id: "", name: "All" }, ...TOPICS].map((t) => (
+      <div className="springs" role="group" aria-label="Topic">
+        {[{ id: "", name: "All" }, ...TOPICS].map((t) => {
+          const total = t.id ? matches.filter((item) => item.topics.includes(t.id)).length : matches.length;
+          return (
             <button key={t.id} aria-pressed={topic === t.id} onClick={() => change(() => setTopic(t.id))}>
-              {t.name} {t.id ? matches.filter((item) => item.topics.includes(t.id)).length : matches.length}
+              {/* The area of the shape follows the story count, so the width follows its square root. */}
+              <span className={total ? "spring" : "spring none"}><i style={{ transform: `scale(${total ? Math.sqrt(total / Math.max(1, matches.length)) : 0.14})` }} /></span>
+              <b>{total}</b> {t.name}
             </button>
-          ))}
-        </div>
-        <fieldset>
-          <legend>Sources</legend>
-          {SOURCES.map(({ id, name }) => {
-            const status = news.sources.find((s) => s.id === id);
-            const note = status?.ok ? "" : status?.checked ? `, last read ${formatDate(status.checked.slice(0, 10))}` : ", not reached yet";
-            return (
-              <label className="check" key={id}>
-                <input type="checkbox" checked={!hidden.includes(id)}
-                  onChange={(e) => change(() => setHidden(e.target.checked ? hidden.filter((h) => h !== id) : [...hidden, id]))} />
-                {name}{note}
-              </label>
-            );
-          })}
-        </fieldset>
+          );
+        })}
+      </div>
+
+      <NewsRiver currents={currents} fresh={fresh} nameOf={nameOf} />
+
+      <div className="wire-filters">
+        {answered.length > 0 && (
+          <fieldset>
+            <legend>Sources</legend>
+            {answered.map((s) => sourceBox(s))}
+          </fieldset>
+        )}
+        {silent.length > 0 && (
+          <details>
+            <summary>{silent.length} of {SOURCES.length} sources did not answer the last check</summary>
+            <fieldset>
+              <legend>Their stories appear here when they answer.</legend>
+              {silent.map((s) => {
+                const read = statusOf(s.id)?.checked;
+                return sourceBox(s, read ? `, last read ${formatDate(read.slice(0, 10))}` : ", not reached yet");
+              })}
+            </fieldset>
+          </details>
+        )}
       </div>
 
       <div className="front">
@@ -175,7 +214,7 @@ export default function NewsDesk({ snapshot }: { snapshot: News }) {
         </div>
       </div>
 
-      <section className="panel three" aria-label="What each topic means for bonds">
+      <section className="meanders" aria-label="What each topic means for bonds">
         {TOPICS.map((t) => (
           <div key={t.id}>
             <h2>{t.name}</h2>
@@ -209,5 +248,28 @@ function Story({ item, fresh, large }: { item: NewsItem & { topics: string[] }; 
         </p>
       )}
     </article>
+  );
+}
+
+/** Counts down to the next check. It keeps its own clock, so the rest of the page does not redraw every second. */
+function Pulse({ busy, next }: { busy: boolean; next: number | null }) {
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), 1000);
+    setNow(Date.now());
+    return () => clearInterval(timer);
+  }, [next]);
+  const left = next && now ? Math.min(FIVE_MINUTES, Math.max(0, next - now)) : FIVE_MINUTES;
+  const seconds = Math.ceil(left / 1000);
+  return (
+    <div className={busy ? "pulse busy" : "pulse"} role="timer" aria-label="Time to the next check for headlines">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle className="ripple" cx="60" cy="60" r="50" />
+        <circle className="pool" cx="60" cy="60" r="50" />
+        {/* The ring empties over five minutes */}
+        <circle className="ring" cx="60" cy="60" r="50" pathLength="1" strokeDasharray={`${left / FIVE_MINUTES} 1`} transform="rotate(-90 60 60)" />
+      </svg>
+      <p>{busy ? <><b>Now</b>checking</> : <>Next check<b>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</b></>}</p>
+    </div>
   );
 }

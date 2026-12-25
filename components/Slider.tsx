@@ -13,6 +13,8 @@ export default function Slider({ label, value, min, max, step, unit = "", disabl
     const number = Number(text);
     if (text !== "" && Number.isFinite(number)) onChange(Math.min(max, Math.max(min, number)));
   };
+  // How far along the track the thumb sits, from 0 to 1. The stylesheet fills the track up to there.
+  const filled = max > min ? Math.min(1, Math.max(0, (value - min) / (max - min))) : 0;
   return (
     <div className="slider">
       <label htmlFor={id}>{label}</label>
@@ -25,7 +27,8 @@ export default function Slider({ label, value, min, max, step, unit = "", disabl
         />
         {unit}
       </span>
-      <input id={id} type="range" value={value} min={min} max={max} step={step} disabled={disabled} onChange={(e) => set(e.target.value)} />
+      <input id={id} type="range" value={value} min={min} max={max} step={step} disabled={disabled}
+        style={{ "--filled": filled } as React.CSSProperties} onChange={(e) => set(e.target.value)} />
     </div>
   );
 }

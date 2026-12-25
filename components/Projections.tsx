@@ -1,9 +1,13 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import BondBoats from "./BondBoats";
+import CurvePull from "./CurvePull";
 import DotPlot from "./DotPlot";
+import FanChart from "./FanChart";
 import Hero from "./Hero";
 import LineChart, { Legend, type Series } from "./LineChart";
+import RecessionDial from "./RecessionDial";
 import Slider from "./Slider";
 import { usePython } from "@/lib/engine";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
@@ -24,7 +28,6 @@ type Props = {
 
 const time = (iso: string) => Date.parse(iso + "T00:00:00Z");
 const day = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const WEEK = 7 * 86_400_000;
 const BANDS = RECESSIONS.map(([from, to]) => [time(from), time(to)] as [number, number]);
 const DECADES = Array.from({ length: 7 }, (_, i) => Date.UTC(1960 + i * 10, 0, 1));
 const pct = (v: number) => `${v.toFixed(2)}%`;
@@ -48,7 +51,7 @@ export default function Projections(props: Props) {
         <b>Nothing on this page is a forecast by this site, or advice.</b> Each part answers a different question, from
         the Treasury curve of {formatDate(latest.date)}.
       </p>
-      <div className="tiles">
+      <div className="tiles pebbles">
         <a className="tile" href="#implied"><span>10-year, implied in 1 year</span><b>{pct(ten.future)}</b><small>{pct(ten.today)} today</small></a>
         <a className="tile" href="#fed"><span>Fed officials, end of {props.sep.years[next]}</span><b>{funds.median[next]?.toFixed(1)}%</b><small>median federal funds rate</small></a>
         <a className="tile" href="#range"><span>10-year, 80% range in 1 year</span><b>{end[2].toFixed(1)}–{end[5].toFixed(1)}%</b><small>from past moves</small></a>
@@ -199,28 +202,6 @@ function Range({ latest, history, recentDates, backtest, opening }: Omit<Props, 
     "fan_chart", { tenor, months, centre, par_yields: latest.yields, history: history[tenor] }, opening,
   );
 
-  const { series, areas, ticks } = useMemo(() => {
-    const start = time(latest.date);
-    const at = result.rows.map(([week, ...values]) => [start + week * WEEK, ...values]);
-    const past = history[tenor].slice(-recentDates.length).map((v, i) => [time(recentDates[i]), v] as [number, number]);
-    const line = (name: string, color: string, column: number): Series => ({ name, color, points: at.map((row) => [row[0], row[column]]) });
-    const finish = at[at.length - 1][0], ticks = [];
-    for (let year = new Date(past[0][0]).getUTCFullYear(); year <= new Date(finish).getUTCFullYear(); year++) {
-      for (const month of [0, 6]) ticks.push(Date.UTC(year, month, 1));
-    }
-    return {
-      series: [
-        { name: "Actual", color: "then", points: past }, line("Centre", "now", 1),
-        line("90% are below", "edge", 5), line("75% are below", "edge", 4), line("25% are below", "edge", 3), line("10% are below", "edge", 2),
-      ],
-      areas: [
-        { color: "fan80", points: at.map((r) => [r[0], r[2], r[5]] as [number, number, number]) },
-        { color: "fan50", points: at.map((r) => [r[0], r[3], r[4]] as [number, number, number]) },
-      ],
-      ticks: ticks.filter((t) => t >= past[0][0] && t <= finish),
-    };
-  }, [result, history, tenor, recentDates, latest.date]);
-
   const end = result.rows[result.rows.length - 1];
   const test = backtest[tenor].rows.find((r) => r.centre === centre && r.months === months)!;
   const verdict = test.inside < 75 ? "The band was too narrow." : test.inside > 85 ? "The band was a little too wide." : "That is close to the 80% it claims.";
@@ -241,9 +222,10 @@ function Range({ latest, history, recentDates, backtest, opening }: Omit<Props, 
           <div className="legend">
             <span><i className="then" />Actual</span><span><i className="now" />{centre === "today" ? "Today's yield, held" : "Implied by the curve"}</span>
             <span><i className="fan50" />50% of paths</span><span><i className="fan80" />80% of paths</span>
+            <span><i className="example" />Example path</span>
           </div>
-          <LineChart label={`${tenor} Treasury yield with a simulated range for ${span(months)}`} series={series} areas={areas} height={470}
-            formatX={(ms) => formatDate(day(ms))} tickX={(ms) => (new Date(ms).getUTCMonth() ? "Jul" : day(ms).slice(0, 4))} formatY={pct} xTicks={ticks} />
+          <FanChart label={`${tenor} Treasury yield with a simulated range for ${span(months)}`} fan={result} history={history[tenor]}
+            dates={recentDates} start={latest.date} centreName={centre === "today" ? "Centre, today's yield" : "Centre, the forward"} />
         </section>
         <aside className="panel">
           <div className="switch" role="group" aria-label="Yield">
@@ -289,7 +271,9 @@ function RecessionOdds({ recession: r }: { recession: Recession }) {
   const series: Series[] = useMemo(
     () => [{ name: "Probability", color: "now", points: r.series.map(([d, p]) => [time(d), p]) }], [r],
   );
+  const [index, setIndex] = useState(r.series.length - 1);
   const last = r.series[r.series.length - 1];
+  const markers = useMemo(() => [time(r.series[index][0])], [r, index]);
   const peak = r.series.filter(([d]) => d >= "2022").reduce((a, b) => (b[1] > a[1] ? b : a));
   const latestRecession = r.record[r.record.length - 1];
   const falseAlarm = peak[1] > 50 && latestRecession.end < "2022" && !r.in_recession;
@@ -303,14 +287,15 @@ function RecessionOdds({ recession: r }: { recession: Recession }) {
       </div>
       <div className="grid">
         <section className="panel">
+          <RecessionDial series={r.series} through={r.through} peak={peak} index={index} onChange={setIndex} />
           <Legend series={series} bands={<>Recession (<a href={RECESSION_SOURCE}>NBER</a>)</>} />
-          <LineChart label="Probability of a US recession, predicted 12 months earlier" series={series} bands={BANDS} height={360} zero
+          <LineChart label="Probability of a US recession, predicted 12 months earlier" series={series} bands={BANDS} markers={markers} height={320} zero
             formatX={(ms) => monthYear(day(ms))} tickX={(ms) => String(new Date(ms).getUTCFullYear())} formatY={(v) => `${v.toFixed(0)}%`} xTicks={DECADES} />
-          <p className="lead">Each point sits on the month being predicted. The curve behind it is from a year earlier.</p>
+          <p className="lead">Each point sits on the month being predicted. The curve behind it is from a year earlier. The dotted line is the month on the dial.</p>
         </section>
         <aside className="panel">
-          <p className="formula"><b>{last[1].toFixed(1)}%</b><br />chance of recession in {monthYear(last[0])}</p>
-          <p>From the {monthYear(r.through)} average gap of {r.spread.toFixed(2)} points between the 10-year and the 3-month.</p>
+          <h2>The latest reading</h2>
+          <p><b>{last[1].toFixed(1)}% for {monthYear(last[0])}.</b> From the {monthYear(r.through)} average gap of {r.spread.toFixed(2)} points between the 10-year and the 3-month.</p>
           <h3>Its record</h3>
           {falseAlarm && (
             <p>
@@ -343,44 +328,40 @@ function YourView({ latest, opening }: { latest: Curve; opening: Returns }) {
   const { result, error, ready } = usePython<Returns>(
     "scenario_returns", { par_yields: latest.yields, months, yield_bp: shift, spread_bp: spread }, opening,
   );
-  const low = Math.min(0, ...result.bonds.map((b) => b.total)), high = Math.max(0, ...result.bonds.map((b) => b.total));
-  const at = (v: number) => ((v - low) / (high - low || 1)) * 100;
-
   return (
     <>
       <div className="part" id="view">
         <h2>Your view</h2>
-        <p>Pick what you think happens to yields. See what each bond would return if you were right, and how much room it leaves you to be wrong.</p>
+        <p>Pull the curve up or down to where you think yields will go. See what each bond would return if you were right, and how much room it leaves you to be wrong.</p>
       </div>
       <Problem text={error} />
-      <div className="grid inputs">
+      <div className="grid even">
         <section className="panel">
-          <Slider label="Treasury yields change by" unit="bp" value={shift} min={-200} max={200} step={5} disabled={!ready} onChange={setShift} />
-          <Slider label="Corporate spread changes by" unit="bp" value={spread} min={-100} max={300} step={5} disabled={!ready} onChange={setSpread} />
-          <Slider label="Over" unit="months" value={months} min={3} max={24} step={3} disabled={!ready} onChange={setMonths} />
-          <div className="presets">
-            <button className="btn" disabled={!ready} onClick={() => { setShift(0); setSpread(0); }}>Nothing changes</button>
-            <button className="btn" disabled={!ready} onClick={() => { setShift(100); setSpread(0); }}>Yields up 1 point</button>
-            <button className="btn" disabled={!ready} onClick={() => { setShift(-100); setSpread(150); }}>Yields down, spreads up</button>
-          </div>
+          <h2>Pull the curve</h2>
+          <div className="legend"><span><i className="then" />Today</span><span><i className="now" />Your view</span></div>
+          <CurvePull latest={latest} shift={shift} min={-200} max={200} step={5} disabled={!ready} onChange={setShift} />
         </section>
         <section className="panel">
           <h2>Total return over {span(months)}</h2>
-          <div className="returns" aria-live="polite">
-            {result.bonds.map((b) => (
-              <div key={b.name}>
-                <span>{b.name}</span>
-                <span className="track">
-                  <i className={b.total < 0 ? "loss" : ""} style={{ left: `${at(Math.min(0, b.total))}%`, width: `${at(Math.abs(b.total) + low)}%` }} />
-                  <em style={{ left: `${at(0)}%` }} />
-                </span>
-                <b>{gain(b.total)}</b>
-              </div>
-            ))}
-          </div>
-          <p className="lead">Rolling Treasury bills over the same time is worth {gain(result.cash)} at today&apos;s implied rates. Hatched bars are losses.</p>
+          <div className="legend"><span><i className="zero-key" />Waterline, 0%</span><span><i className="bills" />Treasury bills, {gain(result.cash)}</span></div>
+          <BondBoats returns={result} />
         </section>
       </div>
+      <section className="panel pier">
+        <Slider label="Treasury yields change by" unit="bp" value={shift} min={-200} max={200} step={5} disabled={!ready} onChange={setShift} />
+        <Slider label="Corporate spread changes by" unit="bp" value={spread} min={-100} max={300} step={5} disabled={!ready} onChange={setSpread} />
+        <Slider label="Over" unit="months" value={months} min={3} max={24} step={3} disabled={!ready} onChange={setMonths} />
+        <div className="presets">
+          <button className="btn" disabled={!ready} onClick={() => { setShift(0); setSpread(0); }}>Nothing changes</button>
+          <button className="btn" disabled={!ready} onClick={() => { setShift(100); setSpread(0); }}>Yields up 1 point</button>
+          <button className="btn" disabled={!ready} onClick={() => { setShift(-100); setSpread(150); }}>Yields down, spreads up</button>
+        </div>
+        <p className="lead">
+          The deck of each boat sits at its bond&apos;s total return. Above the waterline is a gain. Below it is a loss, and the hull is hatched.
+          A bigger boat is a longer bond, which moves further when yields change. The boat with the square sail is the made-up corporate bond, and
+          only that one feels the spread. Rolling Treasury bills over the same time is worth {gain(result.cash)} at today&apos;s implied rates.
+        </p>
+      </section>
       <section className="panel">
         <h2>Where each return comes from</h2>
         <div className="scroll"><table>

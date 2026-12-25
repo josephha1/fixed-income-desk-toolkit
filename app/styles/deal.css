@@ -1,1 +1,209 @@
-/* deal */
+/* Deal lab. Money behaves like liquid here: vessels fill, tanks drain, and one bar pours into the next.
+   Transitions apply only while motion is on. Script movement is in lib/glide.ts. */
+:where(main[data-page="deal-lab"]) {
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .fills { position: absolute; }
+  & > .fills { margin: 0; }
+  .swatch { display: inline-block; vertical-align: -4px; margin-right: 7px; overflow: visible; }
+  .chart svg.swatch { display: inline-block; }
+  .swatch circle { stroke: var(--ink); stroke-width: 1.5; }
+  .chart .swatch circle { stroke: #a9c6b6; }
+
+  /* Buttons with a sliding marker */
+  .deal-seg { position: relative; isolation: isolate; display: flex; flex-wrap: wrap; gap: 2px; padding: 5px; background: var(--wash); border-radius: 28px; width: fit-content; max-width: 100%; }
+  .deal-seg button { background: none; border: 0; border-radius: 99px; padding: 10px 17px; min-height: 42px; font: 14px/1.5 var(--mono); }
+  .deal-seg button:disabled { cursor: default; }
+  .deal-seg button[aria-pressed="true"] { color: var(--paper); }
+  .deal-seg button:not([aria-pressed="true"]):hover { background: var(--note); }
+  .deal-seg-mark { position: absolute; z-index: -1; background: var(--ink); border-radius: 99px; transform-origin: 0 0; }
+  .deal-seg.small button { padding: 7px 12px; min-height: 38px; font-size: 13px; }
+  .deal-seg.companies button { font: 700 17px/1.4 var(--display); letter-spacing: -0.02em; padding-inline: 22px; }
+
+  /* Headline figures: one large drop, then circles whose areas compare two amounts */
+  .vitals { display: grid; grid-template-columns: minmax(250px, 1.35fr) repeat(3, minmax(0, 1fr)); gap: 18px 26px; align-items: center; }
+  .vital { display: flex; gap: 14px; align-items: center; min-width: 0; }
+  .vital span { font: 13px/1.5 var(--mono); }
+  .vital b { display: block; font: 500 clamp(30px, 2.9vw, 44px)/1.2 var(--mono); letter-spacing: -0.06em; }
+  .vital b span { font: inherit; }
+  .vital small { display: block; font-size: 14px; line-height: 1.35; color: var(--quiet); }
+  .lead-vital { display: grid; gap: 0; justify-items: center; align-content: center; text-align: center; background: var(--accent); min-height: 212px; padding: 26px 30px; border-radius: 58% 42% 46% 54% / 52% 58% 42% 48%; animation: deal-drop-shape 18s ease-in-out infinite alternate; }
+  .lead-vital b { font-size: clamp(48px, 5.6vw, 80px); line-height: 1.05; }
+  .lead-vital small { color: var(--ink); }
+  .vitals > p { grid-column: 2 / -1; font-size: 14px; color: var(--quiet); }
+  .ratio { flex: none; width: 88px; height: 88px; }
+  .ratio .full { fill: var(--ink); } .ratio .line { fill: none; stroke: var(--ink); stroke-width: 2; } .ratio .on { stroke: var(--accent); }
+
+  /* Closing notes step across the page */
+  .ideas { display: grid; gap: 14px; }
+  .three.ideas > div { border: 0; background: var(--wash); border-radius: 60px 38px 70px 34px / 46px 64px 40px 60px; padding: 28px 38px 30px; width: 88%; }
+  .three.ideas > div:nth-child(2) { margin-left: 6%; border-radius: 36px 66px 40px 60px / 60px 42px 64px 40px; } .three.ideas > div:nth-child(3) { margin-left: 12%; }
+
+  @media (max-width: 1160px) {
+    .vitals { grid-template-columns: repeat(3, minmax(0, 1fr)); } .lead-vital { grid-column: 1 / -1; width: min(100%, 420px); } .vitals > p { grid-column: 1 / -1; }
+  }
+  @media (max-width: 640px) {
+    .vitals { grid-template-columns: minmax(0, 1fr); }
+    .deal-seg.companies { width: 100%; } .deal-seg.companies button { font-size: 16px; padding-inline: 16px; }
+    .three.ideas > div:nth-child(n) { width: 100%; margin-left: 0; padding: 26px 26px 28px; }
+  }
+  html:not([data-still]) & :is(.deal-seg button, .deal .cases button, .deal .tanks button, .deal .tanks button > span, .deal .core) { transition: background-color 0.2s, color 0.2s, fill 0.25s, transform 0.35s var(--float); }
+  html:not([data-still]) & .deal .cases button:hover { transform: translateY(-3px); }
+
+  /* The working area. Every page style on the site loads together, so these short names are kept inside .deal */
+  .deal {
+    .stack > .deal-seg.views { margin-left: 24px; }
+    /* Input dials and page parts. The two kinds of panel have different outlines */
+    .dials { padding: 0; }
+    .dials .slider:first-of-type { margin-top: 22px; }
+    .panel.pool:has(.chart) { padding: 30px 26px 26px; border-radius: 44px 44px 110px 44px; }
+    .stack > .panel.pool:nth-of-type(even):has(.chart) { border-radius: 44px 110px 44px 44px; }
+    .pool .lead { max-width: 66ch; }
+    .pool .title { margin-bottom: 14px; } .pool .second { margin: 40px 0 12px; padding-top: 34px; border-top: 2px dotted var(--rule); }
+    .panel.soft { border-top: 0; padding: 14px 0 8px; } .panel.soft h2 + p { margin-top: 10px; }
+    .panel.soft thead th, .panel.memo thead th { border: 0; background: var(--wash); padding-block: 8px; }
+    .panel.soft thead th:first-child, .panel.memo thead th:first-child { border-radius: 99px 0 0 99px; padding-left: 16px; }
+    .panel.soft thead th:last-child, .panel.memo thead th:last-child { border-radius: 0 99px 99px 0; padding-right: 16px; }
+    .panel:is(.soft, .memo) tbody :is(td, th):first-child { padding-left: 16px; } .panel:is(.soft, .memo) td:last-child { padding-right: 16px; }
+    .panel:is(.soft, .memo) tbody tr:last-child td { border-bottom: 0; }
+    .panel.soft tr.sum td { border: 0; background: var(--note); } .panel.soft tr.sum td:first-child { border-radius: 99px 0 0 99px; } .panel.soft tr.sum td:last-child { border-radius: 0 99px 99px 0; }
+
+    /* Liquid and glass */
+    .glass { fill: none; stroke: #f1f8ec; stroke-width: 2.5; stroke-linecap: round; }
+    .glass.empty { stroke-dasharray: 3 7; }
+    .layer { stroke: var(--ink); stroke-width: 2; }
+    .joint { fill: #23614a; stroke: #6fae92; stroke-width: 1.5; }
+    .ghost { fill: none; stroke: #f1f8ec; stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; }
+    .shared { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 5 5; }
+    .leader path { fill: none; stroke: #a9c6b6; stroke-width: 1.5; } .leader circle { fill: var(--ink); stroke: #f1f8ec; stroke-width: 2; }
+    .vessels { margin-top: 16px; }
+    .ledger h3 { margin: 0; color: #a9c6b6; } .ledger h3 b { color: #fff; font-weight: 500; margin-left: 6px; }
+    .ledger ul { list-style: none; padding: 0; }
+    .ledger li { line-height: 1.35; } .ledger li > span { display: block; }
+    .ledger b { font: 500 17px/1.4 var(--mono); letter-spacing: -0.04em; } .ledger small { font: 12px/1.4 var(--mono); color: #a9c6b6; }
+    .vessels[data-wide] { padding-top: 30px; }
+    .vessels[data-wide] .ledger { position: absolute; top: 0; width: 162px; }
+    .vessels[data-wide] .sources { left: 0; text-align: right; } .vessels[data-wide] .uses { right: 0; }
+    .vessels[data-wide] .ledger li { position: absolute; top: 30px; inset-inline: 0; }
+    .vessels:not([data-wide]) { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 16px; }
+    .vessels:not([data-wide]) > svg { grid-column: 1 / -1; }
+    .vessels:not([data-wide]) .ledger li { margin-top: 12px; font-size: 15px; } .vessels:not([data-wide]) .ledger small { display: block; }
+
+    /* Debt tanks */
+    .tanks { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+    .chart .tanks svg { position: absolute; left: 0; top: 40px; width: 100%; height: 230px; pointer-events: none; }
+    .tanks button { display: flex; flex-direction: column; justify-content: space-between; align-items: center; height: 310px; padding: 4px 0; background: none; border: 0; border-radius: 28px; font: 13px/1.5 var(--mono); }
+    .tanks button:hover { background: #0f3d2b; }
+    .tanks b { font: 500 19px/1.5 var(--mono); letter-spacing: -0.05em; }
+    .tanks button > span { padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+    .tanks[data-tight] b { font-size: 14px; line-height: 28px; } .tanks[data-tight] button > span { padding-inline: 6px; font-size: 12px; }
+    .tanks [aria-pressed="true"] > span { background: var(--accent); color: var(--ink); }
+    .tanks .picked .glass { stroke: var(--accent); stroke-width: 4; }
+    .readout b { color: #fff; font-weight: 500; }
+
+    /* Cash pipes */
+    .chart text.name { font: 14px var(--body); fill: #dcebe0; } .chart text.amount { font: 500 15px var(--mono); letter-spacing: -0.03em; fill: #fff; }
+    .chart:is(.flow, .pour) text { paint-order: stroke; stroke: var(--ink); stroke-width: 4px; stroke-linejoin: round; }
+    .flow .lenders, .to-lenders { fill: #f1f8ec; background: #f1f8ec; } .flow .spent, .to-spent { fill: #3f8567; background: #3f8567; } .flow .kept, .to-kept { fill: var(--accent); background: var(--accent); }
+    .legend i:is(.to-lenders, .to-spent, .to-kept) { height: 12px; border-radius: 99px; }
+    .coins circle { fill: var(--ink); stroke: #fff; stroke-width: 1.5; }
+
+    /* Returns: one bar pours into the next */
+    .pour { margin-top: 18px; }
+    .pour .whole { fill: var(--accent); } .pour .plus { fill: #f1f8ec; } .pour .minus { fill: url(#fill-unsecured); stroke: #f1f8ec; stroke-width: 1.5; }
+    .pour .stream { stroke: #6fae92; stroke-width: 5; stroke-linecap: round; }
+    .drop { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; animation: deal-drip 2.4s ease-in infinite; }
+
+    /* Stress dial */
+    .verdict { font-size: 21px; line-height: 1.4; max-width: 62ch; min-height: 2.8em; margin-top: 10px; }
+    .gauge { display: grid; grid-template-columns: minmax(0, 400px) minmax(0, 1fr); gap: 8px 28px; align-items: center; }
+    .gauge svg { width: 100%; height: auto; }
+    .ring, .danger, .pressure { fill: none; }
+    .ring { stroke: #23614a; stroke-width: 26; stroke-linecap: round; } .danger { stroke: url(#fill-unsecured); stroke-width: 20; }
+    .pressure { stroke: var(--accent); stroke-width: 10; stroke-linecap: round; }
+    .limit { fill: none; stroke: #a9c6b6; stroke-width: 1.5; stroke-dasharray: 2 5; }
+    .core { fill: #23614a; } .core.burst { fill: var(--accent); }
+    .crack { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; }
+    .gauge text.big { font: 500 38px var(--mono); letter-spacing: -0.06em; fill: #fff; } .gauge text.small { fill: #dcebe0; } .gauge text.ink { fill: var(--ink); }
+    .notch path { fill: none; stroke: #f1f8ec; stroke-width: 2.5; } .notch circle { fill: var(--ink); stroke: #f1f8ec; stroke-width: 2; }
+    .notch text { fill: #fff; font-weight: 600; font-size: 14px; }
+    .notch.gone circle { fill: var(--accent); stroke: var(--accent); } .notch.gone text { fill: var(--ink); } .notch.gone path { stroke: var(--accent); }
+    .handle { fill: var(--accent); stroke: var(--ink); stroke-width: 4; cursor: grab; touch-action: none; } .handle:active { cursor: grabbing; }
+    .gauge ol { list-style: none; padding: 0; counter-reset: limit; display: grid; gap: 13px; }
+    .gauge li { counter-increment: limit; position: relative; padding-left: 40px; line-height: 1.35; }
+    .gauge li::before { content: counter(limit); position: absolute; left: 0; top: 1px; width: 27px; height: 27px; display: grid; place-items: center; border: 2px solid #f1f8ec; border-radius: 50%; font: 600 14px/1 var(--mono); }
+    .gauge li.gone::before { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+    .gauge li span, .gauge li b { display: block; } .gauge li b { font: 13px/1.5 var(--mono); color: #a9c6b6; }
+    .gauge li.gone b { color: var(--accent); }
+
+    /* The twelve cases, as pebbles. A mark in the corner repeats what the words say */
+    .cases > div { gap: 10px; }
+    .cases h3 { margin: 16px 0 0; }
+    .cases button, .cases button.tight { border: 1.5px solid var(--ink); border-radius: 34px 26px 40px 24px / 28px 38px 26px 36px; padding: 16px 16px 18px 20px; margin: 0; min-height: 124px; }
+    .cases button:nth-of-type(even) { border-radius: 26px 40px 24px 36px / 36px 26px 38px 26px; }
+    .cases button:hover { background: var(--note); } .cases .fails:hover { background: #0f3d2b; }
+    .cases button::after { content: ""; position: absolute; right: 18px; top: 19px; width: 14px; height: 14px; border: 2px solid currentColor; border-radius: 50%; }
+    .cases button.holds::after { background: currentColor; }
+    .cases button.tight::after { background: linear-gradient(90deg, currentColor 50%, transparent 50%); }
+    .cases button.fails::after { border: 0; border-radius: 0; background: linear-gradient(45deg, transparent 42%, currentColor 42% 58%, transparent 58%), linear-gradient(-45deg, transparent 42%, currentColor 42% 58%, transparent 58%); }
+    .cases button span { font: 13px/1.5 var(--mono); padding-right: 20px; } .cases button b { font-size: 20px; }
+    .cases button[aria-pressed="true"] { outline: 5px solid var(--accent); outline-offset: -1px; }
+    .cases button:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    /* Recovery cups */
+    .cups { margin-top: 20px; }
+    .cups .spill { fill: none; stroke: var(--accent); stroke-width: 6; stroke-linecap: round; }
+    .cups ol { list-style: none; padding: 0; margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 40px; }
+    .cups li { text-align: center; line-height: 1.35; } .cups li > * { display: block; }
+    .cups b { font: 500 21px/1.5 var(--mono); letter-spacing: -0.04em; } .cups small { font: 13px/1.5 var(--mono); color: #a9c6b6; }
+
+    /* Sensitivity tables as soft tiles */
+    .panel.soft .ripples { border-collapse: separate; border-spacing: 5px; }
+    .panel.soft .ripples :is(th, td) { text-align: center; border: 0; }
+    .panel.soft .ripples thead :is(th, td) { background: none; padding: 4px; }
+    .panel.soft .ripples tbody th { font: 13px/1.5 var(--mono); padding: 0 8px 0 0; text-align: right; width: 1%; }
+    .panel.soft .ripples tbody td { border-radius: 20px; padding: 13px 8px; font: 15px/1.5 var(--mono); }
+    .h0 { background: var(--ink); color: #fff; } .h1 { background: #8fb59b; } .h2 { background: #b4d0b6; } .h3 { background: #d0e2cd; } .h4 { background: #fbfdf8; }
+    .panel.soft .ripples tbody td.base { outline: 4px solid var(--accent); box-shadow: 0 0 0 5.5px var(--ink); outline-offset: 0; border-radius: 99px; font-weight: 700; }
+    .ripples .h0 { text-decoration: underline; text-underline-offset: 4px; }
+    .wave-0 tbody td { animation: deal-ripple-0 0.5s ease-out backwards; } .wave-1 tbody td { animation: deal-ripple-1 0.5s ease-out backwards; }
+    .shades { display: flex; flex-wrap: wrap; gap: 6px 18px; list-style: none; padding: 0; margin-top: 12px; font: 13px/1.5 var(--mono); }
+    .shades span { display: inline-block; width: 24px; height: 16px; border-radius: 99px; border: 1px solid var(--quiet); vertical-align: -3px; margin-right: 7px; }
+
+    /* Credit memo: a calm sheet of paper */
+    .stack > .panel.memo { background: var(--note); border: 0; border-radius: 40px 40px 40px 96px; padding: 34px 38px 44px; }
+    .memo mark { background: var(--accent); color: var(--ink); border-radius: 7px; padding: 0 4px; margin: 0 -2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+    .memo .fresh { font-size: 15px; } .memo .decision mark { background: var(--ink); color: var(--paper); }
+    .memo .decision { border: 0; background: var(--accent); border-radius: 34px 60px 38px 54px / 44px 38px 56px 36px; padding: 24px 32px 26px; margin: 20px 0 14px; }
+    .memo .decision.declined { background: var(--ink); color: var(--paper); } .memo .declined mark { background: var(--accent); color: var(--ink); }
+    .memo .clause { border: 0; padding: 14px 0; } .memo .clause h3 { color: var(--quiet); }
+    .memo td:last-child span { display: inline-block; padding: 1px 12px; border: 1.5px solid var(--ink); border-radius: 99px; }
+    .memo tr.condition td:last-child { text-decoration: none; } .memo tr.condition td:last-child span { border-style: dashed; }
+    .memo tr.fail td:last-child { background: none; color: inherit; } .memo tr.fail td:last-child span { background: var(--ink); color: var(--paper); }
+
+    @media (max-width: 1160px) {
+      .gauge { grid-template-columns: minmax(0, 1fr); } .gauge svg { max-width: 400px; margin-inline: auto; }
+    }
+    @media (max-width: 960px) {
+      .stack > .deal-seg.views { margin-left: 0; }
+      > .panel + .stack { border-top: 0; }
+      .panel.pool:has(.chart), .stack > .panel.pool:nth-of-type(even):has(.chart) { padding: 26px 14px 24px; border-radius: 34px 34px 72px 34px; }
+      .stack > .panel.memo { padding: 26px 20px 40px; margin-inline: calc(-0.5 * var(--gutter)); border-radius: 32px 32px 32px 60px; }
+      .memo .decision { padding: 20px 22px; }
+    }
+    @media (max-width: 640px) {
+      .deal-seg.views button { padding-inline: 8px; font-size: 12.5px; }
+      .memo .title > div { flex-direction: row-reverse; }
+      .memo tbody td:first-child { white-space: normal; min-width: 116px; line-height: 1.3; } .memo td, .memo th { padding-inline: 7px; }
+      .cups ol { gap: 14px; font-size: 14px; } .cups b { font-size: 18px; } .cups small { font-size: 12px; }
+      .chart text.name { font-size: 13px; } .flow text.name { font-size: 12.5px; }
+      .verdict { font-size: 19px; }
+      .cases button b { font-size: 18px; }
+      .panel.soft .ripples tbody td { padding-inline: 10px; }
+    }
+  }
+}
+
+@keyframes deal-drop-shape { 50% { border-radius: 46% 54% 58% 42% / 58% 46% 54% 42%; } to { border-radius: 52% 48% 42% 58% / 46% 54% 48% 52%; } }
+@keyframes deal-drip { 0% { transform: translateY(0); opacity: 0; } 15% { opacity: 1; } 60%, 100% { transform: translateY(40px); opacity: 0; } }
+@keyframes deal-ripple-0 { 45% { transform: scale(0.88); } }
+@keyframes deal-ripple-1 { 45% { transform: scale(0.88); } }

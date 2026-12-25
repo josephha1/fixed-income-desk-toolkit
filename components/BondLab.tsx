@@ -3,7 +3,8 @@
 import { useState } from "react";
 import CashFlows from "./CashFlows";
 import Hero from "./Hero";
-import LineChart, { Legend, type Series } from "./LineChart";
+import Glide from "./BondGlide";
+import PriceCurve from "./PriceCurve";
 import Slider from "./Slider";
 import { usePython } from "@/lib/engine";
 import { formatBp, formatYield } from "@/lib/format";
@@ -19,6 +20,7 @@ export type BondLabResult = {
   flows: [number, number, number][]; curve: [number, number, number][];
 };
 
+const LIMIT = 400; // the largest yield change to test, in basis points. It is the width of the chart.
 const round = (v: number, step: number) => Math.round(v / step) * step;
 
 export default function BondLab({ latest, opening }: { latest: Curve; opening: BondLabResult }) {
@@ -49,12 +51,6 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
     setValue(Number((next === "price" ? r.clean : r.yield).toFixed(3)));
   }
 
-  const lines: Series[] = [
-    { name: "Actual price", color: "now", points: r.curve.map(([y, p]) => [y, p]) },
-    { name: "Duration estimate", color: "then", points: r.curve.map(([y, , p]) => [y, p]) },
-  ];
-  const low = r.curve[0][0], high = r.curve[r.curve.length - 1][0];
-  const ticks = Array.from({ length: Math.floor(high) - Math.ceil(low) + 1 }, (_, i) => Math.ceil(low) + i);
   const c = r.chosen;
 
   return (
@@ -63,8 +59,15 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
         Build a bond, move its yield, and watch the price, the risk and the hedge respond.
       </Hero>
       {error && <p className="problem" role="alert">{error}</p>}
-      <div className="grid inputs">
-        <section className="panel">
+      <div className="bl-readings">
+        <div><span>Clean price</span><b><Glide value={r.clean} format={(v) => v.toFixed(3)} /></b><small>Accrued {r.accrued.toFixed(3)}, dirty {r.dirty.toFixed(3)}</small></div>
+        <div><span>Yield</span><b><Glide value={r.yield} format={formatYield} /></b><small>Treasury {formatYield(r.treasury)}</small></div>
+        <div><span>G-spread</span><b><Glide value={r.g_spread} format={(v) => formatBp(Math.round(v))} /></b><small>Z-spread {formatBp(Math.round(r.z_spread))}</small></div>
+        <div><span>Position DV01</span><b><Glide value={r.position_dv01} format={dollars} /></b><small>Lost if yields rise 1 bp</small></div>
+      </div>
+
+      <div className="bl-bench">
+        <section>
           <h2>Your bond</h2>
           <div className="presets">
             {presets.map((p) => <button key={p.name} className="btn" disabled={!ready} onClick={() => load(p)}>{p.name}</button>)}
@@ -81,56 +84,36 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
             : <Slider label="Clean price" value={value} min={10} max={200} step={0.125} disabled={!ready} onChange={setValue} />}
           <Slider label="Position size" unit="$ million" value={face} min={1} max={100} step={1} disabled={!ready} onChange={setFace} />
         </section>
-
-        <div className="stack">
-          <div className="tiles">
-            <div className="tile"><span>Clean price</span><b>{r.clean.toFixed(3)}</b><small>Accrued {r.accrued.toFixed(3)}, dirty {r.dirty.toFixed(3)}</small></div>
-            <div className="tile"><span>Yield</span><b>{formatYield(r.yield)}</b><small>Treasury {formatYield(r.treasury)}</small></div>
-            <div className="tile"><span>G-spread</span><b>{formatBp(Math.round(r.g_spread))}</b><small>Z-spread {formatBp(Math.round(r.z_spread))}</small></div>
-            <div className="tile"><span>Position DV01</span><b>{dollars(r.position_dv01)}</b><small>Lost if yields rise 1 bp</small></div>
-          </div>
-          <section className="panel">
-            <Legend series={lines} />
-            <LineChart
-              label="Price against yield" series={lines} height={340} markers={[r.yield]}
-              formatX={(y) => `Yield ${y.toFixed(2)}%`} tickX={(y) => `${y}%`} formatY={(p) => p.toFixed(1)} xTicks={ticks}
-            />
-            <p className="lead">
-              Duration is the straight line touching the curve at today&apos;s yield. The real price bends above it.
-              That gap is convexity, and it helps whoever owns the bond.
-            </p>
-          </section>
-        </div>
+        <section className="panel bl-price">
+          <h2>Drag the bead to move the yield</h2>
+          <PriceCurve r={r} shift={c.shift} limit={LIMIT} disabled={!ready} onShift={setShift} />
+          <p className="lead">
+            Duration is the straight line touching the curve at today&apos;s yield. The real price bends above it.
+            That gap is convexity, and it helps whoever owns the bond. The round lens magnifies the gap under the bead.
+          </p>
+        </section>
       </div>
 
-      <section className="panel">
-        <h2>When do you get your money back?</h2>
-        <p className="lead">
-          Grey bars are payments. White is what each is worth today. The triangle marks the Macaulay duration, the point
-          where today&apos;s values balance. Bar heights are compressed so that small coupons stay visible.
-        </p>
-        <CashFlows flows={r.flows} duration={r.macaulay} />
-      </section>
-
-      <div className="grid even">
-        <section className="panel">
+      <div className="bl-pair">
+        <section>
           <h2>What if yields move?</h2>
-          <Slider label="Yield change" unit="bp" value={shift} min={-300} max={300} step={5} disabled={!ready} onChange={setShift} />
-          <p className="formula"><b className={c.exact < 0 ? "down" : "up"}>{dollars(c.exact)}</b><br />on ${face} million of face value</p>
+          <p className="lead">This slider and the bead on the chart are the same control.</p>
+          <Slider label="Yield change" unit="bp" value={shift} min={-LIMIT} max={LIMIT} step={5} disabled={!ready} onChange={setShift} />
+          <p className="bl-result">{c.exact < 0 ? "You lose" : "You gain"}<b><Glide value={Math.abs(c.exact)} format={dollars} /></b>on ${face} million of face value</p>
           <dl>
-            <dt>Duration alone says</dt><dd>{dollars(c.duration)}</dd>
-            <dt>Duration plus convexity says</dt><dd>{dollars(c.convexity)}</dd>
-            <dt>Full repricing says</dt><dd>{dollars(c.exact)}</dd>
+            <dt>Duration alone says</dt><dd><Glide value={c.duration} format={dollars} /></dd>
+            <dt>Duration plus convexity says</dt><dd><Glide value={c.convexity} format={dollars} /></dd>
+            <dt>Full repricing says</dt><dd><Glide value={c.exact} format={dollars} /></dd>
           </dl>
         </section>
-        <section className="panel">
+        <section>
           <h2>Hedge the rate risk</h2>
           <p className="lead">Short this much of one new Treasury and a parallel 1 bp move in yields nets to about zero.</p>
-          <div className="scroll"><table>
+          <div className="scroll"><table className="soft">
             <thead><tr><th>Treasury</th><th>DV01 per $1 million</th><th>Short</th></tr></thead>
             <tbody>
               {r.hedges.map((h) => (
-                <tr key={h.label}><td>{h.label}</td><td>{dollars(h.dv01)}</td><td><b>${h.face_millions.toFixed(1)} million</b></td></tr>
+                <tr key={h.label}><td>{h.label}</td><td>{dollars(h.dv01)}</td><td><b><Glide value={h.face_millions} format={(v) => `$${v.toFixed(1)} million`} /></b></td></tr>
               ))}
             </tbody>
           </table></div>
@@ -138,9 +121,19 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
         </section>
       </div>
 
-      <section className="panel three">
-        <div><h2>Modified duration {r.modified.toFixed(2)}</h2><p>If the yield rises by 1 percentage point, the price falls by roughly {r.modified.toFixed(1)}%.</p></div>
-        <div><h2>Convexity {r.convexity.toFixed(1)}</h2><p>The bend in the price line. For a 1 point move it adds about {(r.convexity / 200).toFixed(2)}% back, whichever way yields go.</p></div>
+      <section className="panel bl-beam">
+        <h2>When do you get your money back?</h2>
+        <p className="lead">
+          Each coin is a payment, placed at the time it arrives. The filled part is what it is worth today and the
+          dashed ring is what it pays. The large coin holds the face value and the last coupon. A coin&apos;s area shows its value.
+          Drag the pivot to feel the balance, then let go.
+        </p>
+        <CashFlows flows={r.flows} duration={r.macaulay} />
+      </section>
+
+      <section className="bl-notes">
+        <div><h2>Modified duration</h2><b><Glide value={r.modified} format={(v) => v.toFixed(2)} /></b><p>If the yield rises by 1 percentage point, the price falls by roughly {r.modified.toFixed(1)}%.</p></div>
+        <div><h2>Convexity</h2><b><Glide value={r.convexity} format={(v) => v.toFixed(1)} /></b><p>The bend in the price line. For a 1 point move it adds about {(r.convexity / 200).toFixed(2)}% back, whichever way yields go.</p></div>
         <div><h2>What this leaves out</h2><p>Many high yield bonds can be repaid early by the company. That caps the upside, so real ones have less convexity than shown here.</p></div>
       </section>
     </>
