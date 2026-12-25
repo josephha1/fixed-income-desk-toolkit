@@ -16,7 +16,7 @@ from html import unescape
 MONTHS = "January February March April May June July August September October November December".split()
 
 # What each kind of event is, and which way a surprise usually pushes yields. A rising yield means a
-# falling bond price. weight is our own judgement of how much it tends to matter: 3 is most, 1 is least.
+# falling bond price. weight is our own judgment of how much it tends to matter: 3 is most, 1 is least.
 KINDS = {
     "fomc": {"title": "Fed decision", "short": "Fed", "group": "fed", "weight": 3,
              "what": "The Fed's rate-setting committee meets for two days and says what it will do with its interest rate.",

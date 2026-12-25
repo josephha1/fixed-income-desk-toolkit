@@ -14,7 +14,7 @@ Buying a cheap bond outright is also a bet on interest rates. Shorting a rich bo
 
 ## The code
 
-Read `screen` in `analytics/relative_value.py`. Each bond is measured against a curve fitted without it. Otherwise a strange bond pulls the line towards itself and hides.
+Read `screen` in `analytics/relative_value.py`. Each bond is measured against a curve fitted without it. Otherwise a strange bond pulls the line toward itself and hides.
 
 ## Your turn
 

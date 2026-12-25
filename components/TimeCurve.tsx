@@ -24,7 +24,7 @@ function smooth(points: [x: number, y: number][]): string {
   }).join("");
 }
 
-/** A maturity that was not published yet gets a value on the straight line between its neighbours. It has no dot. */
+/** A maturity that was not published yet gets a value on the straight line between its neighbors. It has no dot. */
 function fill(values: (number | null)[]): number[] {
   return values.map((v, i) => {
     if (v != null) return v;

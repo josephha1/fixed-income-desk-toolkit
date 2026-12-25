@@ -35,7 +35,7 @@
   .cr-key { width: 22px; height: 14px; border-radius: 4px; background: #17503a; border-block: 1.5px solid #3f8567; }
   .deep .ring-link { margin-top: 40px; }
 
-  /* Drawn after the candles, but "lighten" keeps the brighter colour of the two, so it looks as if it lies behind them */
+  /* Drawn after the candles, but "lighten" keeps the brighter color of the two, so it looks as if it lies behind them */
   .cr-channel { mix-blend-mode: lighten; pointer-events: none; }
   .cr-channel rect { fill: #17503a; } .cr-channel path { fill: none; stroke: #3f8567; stroke-width: 1.5; }
   .cr-flag { cursor: pointer; }

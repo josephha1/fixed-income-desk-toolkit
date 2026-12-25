@@ -227,7 +227,7 @@ export default function Screener({ latest, universe, opening }: Props) {
 
       <section className="lab-notes">
         <div><h2>Cheap is a question</h2><p>The model only sees rating, maturity and sector. A bond can sit above the curve because the market expects a downgrade. Read the news before you call it cheap.</p></div>
-        <div><h2>How the curve is fitted</h2><p>Spread = a + b × ln(1 + years). Each bond is measured against a curve fitted without it, so an odd bond cannot hide by pulling the line towards itself.</p></div>
+        <div><h2>How the curve is fitted</h2><p>Spread = a + b × ln(1 + years). Each bond is measured against a curve fitted without it, so an odd bond cannot hide by pulling the line toward itself.</p></div>
         <div><h2>What breakeven means</h2><p>Extra spread earned over three months, divided by remaining duration. If the spread widens by more than that, a matching Treasury would have done better.</p></div>
       </section>
     </>

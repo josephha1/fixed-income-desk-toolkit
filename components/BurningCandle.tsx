@@ -24,7 +24,7 @@ export default function BurningCandle({ share, levels, lit, smoking }: Props) {
         const y = between(TOP, FOOT, i / (levels.length - 1));
         return <g key={text}><path className="level" d={`M56 ${y}H218`} /><text x="0" y={y + 6}>{text}</text></g>;
       })}
-      <rect className="burnt" x="92" y={TOP} width="90" height={FOOT - TOP} rx="22" />
+      <rect className="burned" x="92" y={TOP} width="90" height={FOOT - TOP} rx="22" />
       <path className="wick" d={`M137 ${FOOT}V388`} />
       <rect className="body" x="92" y={FOOT - tall} width="90" height={tall} rx={Math.min(22, tall / 2)} />
       <g transform={`translate(137 ${FOOT - tall})`}>

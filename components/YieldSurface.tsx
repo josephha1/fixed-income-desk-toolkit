@@ -55,7 +55,7 @@ function engraved(clock: { value: number }) {
         float thick = mod(nearest, 2.0) < 0.5 ? 1.0 : 0.45;
         float gap = abs(level - nearest);
         float line = 1.0 - smoothstep(thick, thick + 0.9, gap / blur);
-        line *= 1.0 - smoothstep(0.05, 0.1, gap); // on flat ground, colour only yields within a few basis points of the line
+        line *= 1.0 - smoothstep(0.05, 0.1, gap); // on flat ground, color only yields within a few basis points of the line
         line *= step(0.5, nearest); // zero is the floor, not a contour
         line *= 1.0 - smoothstep(0.25, 0.6, blur); // drop lines that are too close together to read
         float light = smoothstep(0.55, 1.0, sin(place.z * 1.5 + clock * 0.9 + nearest * 1.3));

@@ -42,15 +42,15 @@ export default function OutlookRange({ fan, past, history, start, now, months, o
   const [run, play] = useRun(box, 2.6);
   const rows = useMemo(() => fan.rows.filter((row) => row.months % 3 === 0), [fan]);
 
-  // Each example is the centre of the ranges plus a change that is glued together from pieces of the past
+  // Each example is the center of the ranges plus a change that is glued together from pieces of the past
   const paths = useMemo(() => {
     if (examples == null) return [];
-    const known = [[0, now], ...fan.rows.map((row) => [row.weeks, row.centre])];
-    const centre = (week: number) => {
+    const known = [[0, now], ...fan.rows.map((row) => [row.weeks, row.center])];
+    const center = (week: number) => {
       const i = Math.max(1, known.findIndex(([at]) => at >= week)), [w0, v0] = known[i - 1], [w1, v1] = known[i];
       return v0 + ((v1 - v0) * (week - w0)) / (w1 - w0);
     };
-    return samplePaths(history, known[known.length - 1][0], EXAMPLES, examples).map((path) => path.map((change, week) => centre(week) + change));
+    return samplePaths(history, known[known.length - 1][0], EXAMPLES, examples).map((path) => path.map((change, week) => center(week) + change));
   }, [examples, fan, history, now]);
   useEffect(() => { if (examples != null) play(); }, [examples, play]);
 

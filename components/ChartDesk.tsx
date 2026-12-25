@@ -130,7 +130,7 @@ export default function ChartDesk({ data }: { data: DeskData }) {
   const inside = opened ? candleOn(candles, opened) : candles.indexOf(clearest(candles)), taken = candles[inside];
   const each = info.each === "day" ? "The source publishes one number a day, so a single day has no high or low. That is why the shortest candle is a week." : MISSING[info.each];
 
-  /** Centre the chart on a candle and point at it. */
+  /** Center the chart on a candle and point at it. */
   function goTo(i: number, from: "chart" | "below") {
     touch();
     if (replaying) replay.start(Math.max(10, i + 1));

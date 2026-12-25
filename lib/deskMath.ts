@@ -266,7 +266,7 @@ const RULES = {
 export type Kind = keyof typeof RULES;
 export const KINDS = Object.keys(RULES) as Kind[];
 
-/** What to practise after a mistake, for each kind of sum. */
+/** What to practice after a mistake, for each kind of sum. */
 export const SUM_SKILLS: Record<Kind, { name: string; tip: string; href: string; link: string }> = {
   points: { name: "Percent into basis points", tip: "0.01% is one basis point. Move the decimal point two places: 0.25% is 25 bp.", href: "/glossary?word=basis-point", link: "Look up basis point" },
   slope: { name: "The slope of the curve", tip: "2s10s is always the long yield minus the short one: the 10-year minus the 2-year. Below zero, the curve is inverted.", href: "/rates", link: "See the curve today" },

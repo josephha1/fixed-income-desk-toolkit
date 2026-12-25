@@ -9,7 +9,7 @@ import { RECESSIONS } from "./recessions";
 export const EDGE = { top: 44, bottom: 30 };
 export const axisWidth = (width: number) => (width < 600 ? 58 : 84);
 
-// The same colours as app/globals.css
+// The same colors as app/globals.css
 const LIME = "#b7e32e", WHITE = "#ffffff", INK = "#06291c", GRID = "#0f3b29", DEEP = "#0b3424", LANE = "#17503a", LINE = "#2f6b52", SAGE = "#7fc0a2", QUIET = "#a9c6b6";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 

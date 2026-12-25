@@ -127,10 +127,10 @@ def edge(future, share):
     return lowest + bisect_left(at_or_below, share * at_or_below[-1]) / 100
 
 
-def fan_chart(tenor, months, centre, par_yields, history):
+def fan_chart(tenor, months, center, par_yields, history):
     """The range for one yield at the end of each coming month, up to `months` months ahead.
 
-    `history` is that yield week by week. `centre` is "today" to build the range around today's yield,
+    `history` is that yield week by week. `center` is "today" to build the range around today's yield,
     or "forward" to build it around the yields the curve implies. Each row also gives that implied yield.
     """
     curve = build_zero_curve(par_yields)
@@ -138,23 +138,23 @@ def fan_chart(tenor, months, centre, par_yields, history):
     rows = []
     for weeks, future in zip(horizons, every_future(history, horizons)):
         implied = implied_par_yield(curve, weeks / 52, YEARS[tenor])
-        middle = implied if centre == "forward" else par_yields[tenor]
-        rows.append({"months": len(rows) + 1, "weeks": weeks, "centre": middle, "implied": implied,
+        middle = implied if center == "forward" else par_yields[tenor]
+        rows.append({"months": len(rows) + 1, "weeks": weeks, "center": middle, "implied": implied,
                      **{f"p{share}": middle + edge(future, share / 100) for share in SHARES}})
-    return {"tenor": tenor, "centre": centre, "pieces": len(history) - BLOCK, "rows": rows}
+    return {"tenor": tenor, "center": center, "pieces": len(history) - BLOCK, "rows": rows}
 
 
 def backtest(weeks, tenor):
     """Would the 80% range have worked? Stand at past dates and use only the data known by then.
 
-    Every fourth week is a start date. Returns the dates, and one row per horizon and centre. Its "record" has a
+    Every fourth week is a start date. Returns the dates, and one row per horizon and center. Its "record" has a
     letter for each start date: i if the yield ended inside the range, a if above it, b if below it.
     """
     weeks = [week for week in weeks if tenor in week["yields"]]
     values = [week["yields"][tenor] for week in weeks]
     horizons = [weeks_in(months) for months in TEST_MONTHS]
     starts = range(FEWEST_WEEKS, len(values) - horizons[0], 4)
-    records = {(centre, months): "" for centre in ("today", "forward") for months in TEST_MONTHS}
+    records = {(center, months): "" for center in ("today", "forward") for months in TEST_MONTHS}
 
     for now in starts:
         futures = every_future(values[:now + 1], horizons)
@@ -163,19 +163,19 @@ def backtest(weeks, tenor):
             if now + ahead >= len(values):
                 continue  # this future has not happened yet
             low, high = edge(future, 0.1) - 1e-9, edge(future, 0.9) + 1e-9   # the margin is for computer rounding
-            for centre in ("today", "forward"):
-                middle = values[now] if centre == "today" else implied_par_yield(curve, ahead / 52, YEARS[tenor])
+            for center in ("today", "forward"):
+                middle = values[now] if center == "today" else implied_par_yield(curve, ahead / 52, YEARS[tenor])
                 change = values[now + ahead] - middle
-                records[centre, months] += "a" if change > high else "b" if change < low else "i"
+                records[center, months] += "a" if change > high else "b" if change < low else "i"
     return {
         "starts": [weeks[now]["date"] for now in starts],
         "rows": [
-            {"centre": centre, "months": months, "tests": len(record), "record": record,
+            {"center": center, "months": months, "tests": len(record), "record": record,
              "above": record.count("a"), "below": record.count("b"),
              "inside": 100 * record.count("i") / len(record),
              # Start dates four weeks apart share most of their future. This counts separate ones.
              "separate": (len(values) - 1 - FEWEST_WEEKS) // weeks_in(months)}
-            for (centre, months), record in records.items() if record
+            for (center, months), record in records.items() if record
         ],
     }
 

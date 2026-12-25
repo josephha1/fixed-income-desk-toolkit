@@ -52,8 +52,8 @@ def test_market_policy_path_skips_years_that_are_over():
 
 # The statistical range
 
-def fan(months, centre="today"):
-    return fan_chart("10Y", months, centre, SLOPED, HISTORY)["rows"]
+def fan(months, center="today"):
+    return fan_chart("10Y", months, center, SLOPED, HISTORY)["rows"]
 
 
 def rebuilt(history, weeks, starts):
@@ -112,11 +112,11 @@ def test_asking_for_fewer_months_changes_nothing_else():
     assert fan(24)[:6] == fan(6)
 
 
-def test_fan_can_be_centred_on_the_forward():
+def test_fan_can_be_centered_on_the_forward():
     today, forward = fan(12)[-1], fan(12, "forward")[-1]
-    assert today["centre"] == SLOPED["10Y"]
-    assert forward["centre"] > today["centre"]  # an upward curve implies higher yields
-    assert forward["centre"] == forward["implied"] == today["implied"]
+    assert today["center"] == SLOPED["10Y"]
+    assert forward["center"] > today["center"]  # an upward curve implies higher yields
+    assert forward["center"] == forward["implied"] == today["implied"]
     assert forward["p90"] - forward["p10"] == pytest.approx(today["p90"] - today["p10"])
 
 

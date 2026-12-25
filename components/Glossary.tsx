@@ -148,7 +148,7 @@ function Alphabet({ id, onRun, onRest }: { id: string; onRun: (id: string) => vo
           return <rect key={t.id} className={i === index ? "on" : ""} x={x(i) - thick / 2} y={H - 8 - tall} width={thick} height={tall} rx={thick / 2} />;
         })}
         {letters.map(({ letter, from, to, x: across }) => {
-          // The letter of the word on show grows and steps up, clear of its neighbours.
+          // The letter of the word on show grows and steps up, clear of its neighbors.
           const away = Math.max(from - crest, crest - to, 0), now = Math.exp(-((away / 0.7) ** 2));
           return <text key={letter} x={across} y={H - 28 - 44 * rise((from + to) / 2) - now * (small ? 13 : 8)} style={{ fontSize: small ? 11 + 17 * now : 17 + 25 * now }}>{letter}</text>;
         })}

@@ -248,7 +248,7 @@ memo decision = result of the tests listed in the memo`,
     ],
     limits: [
       "Topics come from the office and from key words in the headline, so a story can land under the wrong one.",
-      "How much an event tends to matter, and which way a surprise usually pushes yields, is our own judgement.",
+      "How much an event tends to matter, and which way a surprise usually pushes yields, is our own judgment.",
     ],
   },
   {
@@ -286,7 +286,7 @@ const PARTS: Record<string, Record<string, string>> = {
 const SOURCES = [
   { name: "Treasury par yields and real yields", href: "https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics/treasury-yield-curve-methodology",
     what: "Thirteen maturities, and five real yields from inflation-protected Treasuries, from January 2006.", timing: "Each trading day. Built from indicative bid prices taken at or near 3:30 PM in New York, not from actual trades.",
-    terms: "Published by the US government. We found no licence terms on the source page. US government works are generally free of US copyright.", date: latest.date },
+    terms: "Published by the US government. We found no license terms on the source page. US government works are generally free of US copyright.", date: latest.date },
   { name: "SOFR, SOFR averages and the Fed target range", href: "https://www.newyorkfed.org/markets/reference-rates/additional-information-about-reference-rates",
     what: "From April 2018. The daily file has every business day, and the Credit page keeps one reading a week.", timing: "Each business day in the morning, for the business day before.",
     terms: "New York Fed Terms of Use. Republishing is allowed with the notice shown on the Credit page.", date: markets.funding[markets.funding.length - 1].date },

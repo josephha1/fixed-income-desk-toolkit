@@ -81,7 +81,7 @@ export function topicsOf(item: Pick<NewsItem, "title" | "source">): string[] {
   return RULES.filter(({ id, rule }) => id === always || (rule.test(title) && !(id === "fed" && always === "global"))).map(({ id }) => id);
 }
 
-/** Which topics come first at the top of a page. The order is our own judgement of what moves Treasury yields most. */
+/** Which topics come first at the top of a page. The order is our own judgment of what moves Treasury yields most. */
 const FIRST = ["fed", "inflation", "supply", "credit"];
 const RECENT = 3 * 86_400_000;
 

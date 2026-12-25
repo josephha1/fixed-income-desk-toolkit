@@ -18,7 +18,7 @@ import { usePython } from "@/lib/engine";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
 import { signed } from "@/lib/money";
 import {
-  FAN_TENORS, long, monthYear, span, type Backtest, type Centre, type Fan, type FanTenor, type FedMark, type FutureCurve,
+  FAN_TENORS, long, monthYear, span, type Backtest, type Center, type Fan, type FanTenor, type FedMark, type FutureCurve,
   type RealMonth, type Recession, type Returns, type Sep,
 } from "@/lib/projections";
 import { RECESSION_SOURCE, RECESSIONS } from "@/lib/recessions";
@@ -239,13 +239,13 @@ function FedPath({ sep, marketPath, latest, funding }: Props) {
 function Range({ latest, history, past, policyGap, sep, funding, backtest, opening }: Omit<Props, "opening"> & { opening: Fan }) {
   const [tenor, setTenor] = useState<FanTenor>("10Y");
   const [months, setMonths] = useState(12);
-  const [centre, setCentre] = useState<Centre>("today");
+  const [center, setCenter] = useState<Center>("today");
   const [implied, setImplied] = useState(false);
   const [fed, setFed] = useState(false);
   const [examples, setExamples] = useState<number | null>(null); // the seed of the example futures on show
   // Python works out all 24 months at once, so the slider only picks one of them and never has to wait.
   const { result: fan, error, ready } = usePython<Fan>(
-    "fan_chart", { tenor, months: 24, centre, par_yields: latest.yields, history: history[tenor] }, opening,
+    "fan_chart", { tenor, months: 24, center, par_yields: latest.yields, history: history[tenor] }, opening,
   );
   const row = fan.rows.find((r) => r.months === months)!, now = latest.yields[fan.tenor]!;
   const name = `${long(fan.tenor)} Treasury yield`, showFed = fed && fan.tenor === "3M";
@@ -261,7 +261,7 @@ function Range({ latest, history, past, policyGap, sep, funding, backtest, openi
   }, [sep, latest]);
   const choose = (t: FanTenor) => { setTenor(t); if (t !== "3M") setFed(false); };
 
-  const tested = backtest[fan.tenor], tests = tested.rows.filter((r) => r.centre === fan.centre);
+  const tested = backtest[fan.tenor], tests = tested.rows.filter((r) => r.center === fan.center);
   const test = tests.find((r) => r.months === months)!;
   const verdict = test.inside < 75 ? "So the range has been too narrow." : test.inside > 85 ? "So the range has been a little too wide." : "That is close to the 80% it claims.";
 
@@ -315,8 +315,8 @@ function Range({ latest, history, past, policyGap, sep, funding, backtest, openi
           </p>
           <div className="switch" role="group" aria-label="Build the ranges around">
             <span>Build the ranges around</span>
-            <button aria-pressed={centre === "today"} disabled={!ready} onClick={() => setCentre("today")}>Today&apos;s yield</button>
-            <button aria-pressed={centre === "forward"} disabled={!ready} onClick={() => setCentre("forward")}>What the market implies</button>
+            <button aria-pressed={center === "today"} disabled={!ready} onClick={() => setCenter("today")}>Today&apos;s yield</button>
+            <button aria-pressed={center === "forward"} disabled={!ready} onClick={() => setCenter("forward")}>What the market implies</button>
           </div>
           {examples != null && <button className="btn" onClick={() => setExamples(examples + 1)}>Draw {EXAMPLES} others</button>}
         </div>
@@ -338,13 +338,13 @@ function Range({ latest, history, past, policyGap, sep, funding, backtest, openi
         <div className="scroll"><table className="hits">
           <thead><tr><th>Inside the 80% range</th>{tests.map((r) => <th key={r.months}>{r.months} months</th>)}</tr></thead>
           <tbody>{FAN_TENORS.map((t) => (
-            <tr key={t}><td>{long(t)} yield</td>{backtest[t].rows.filter((r) => r.centre === fan.centre).map((r) => (
+            <tr key={t}><td>{long(t)} yield</td>{backtest[t].rows.filter((r) => r.center === fan.center).map((r) => (
               <td key={r.months} className={t === fan.tenor && r.months === months ? "on" : ""}>{r.inside.toFixed(0)}%</td>
             ))}</tr>
           ))}</tbody>
         </table></div>
         <p className="ol-small">
-          A perfect range would score 80% everywhere. Here the ranges are built around {fan.centre === "today" ? "the yield on the start date" : "the yield that the market implied on the start date"}.
+          A perfect range would score 80% everywhere. Here the ranges are built around {fan.center === "today" ? "the yield on the start date" : "the yield that the market implied on the start date"}.
           The average past change is taken out, so an old trend is not carried forward. Nothing stops a yield from going below zero, so very low yields can.
           {fan.tenor === "30Y" ? " A 30-year yield implied for later needs rates past 30 years, so the last rate is held flat." : ""}
         </p>

@@ -144,7 +144,7 @@ function Run({ marks, large = false }: { marks: boolean[]; large?: boolean }) {
 
 type EndingProps = { round: Question[]; picks: number[]; score: number; skills: Record<string, Skill>; before: number | null; again: () => void; onOther: () => void };
 
-/** The end of a round: the score, what to practise next, and every answer. */
+/** The end of a round: the score, what to practice next, and every answer. */
 function Ending({ round, picks, score, skills, before, again, onOther }: EndingProps) {
   const title = useRef<HTMLHeadingElement>(null);
   useEffect(() => title.current?.focus({ preventScroll: true }), []);
@@ -160,8 +160,8 @@ function Ending({ round, picks, score, skills, before, again, onOther }: EndingP
           <button type="button" className="btn" onClick={onOther}>Pick another game</button>
         </div>
       </div>
-      <div className="practise">
-        <h4>What to practise next</h4>
+      <div className="practice">
+        <h4>What to practice next</h4>
         {skill ? (
           <><b>{skill.name}</b><p>{skill.tip}</p><p>You missed this {worst.missed === 1 ? "once" : `${worst.missed} times`}. <Link href={skill.href}>{skill.link}</Link></p></>
         ) : <><b>Nothing missed</b><p>All ten were right. Try another game, or do ten more and see if it holds.</p></>}

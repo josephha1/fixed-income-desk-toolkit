@@ -18,7 +18,7 @@ A month earlier it was (4.91 − 4.63) × 100 = 28 bp. Both yields rose, but the
 
 Open `analytics/treasury.py` and find `slope_bp`. It subtracts the short yield from the long yield, then multiplies by 100 to turn percent into basis points.
 
-Find `parse_curves` next. Treasury sends XML, a text format made of labelled tags, and this function turns each day into a Python dictionary. If a maturity is missing, it is left out and never guessed.
+Find `parse_curves` next. Treasury sends XML, a text format made of labeled tags, and this function turns each day into a Python dictionary. If a maturity is missing, it is left out and never guessed.
 
 ## Try it
 

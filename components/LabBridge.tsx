@@ -55,7 +55,7 @@ export default function LabBridge({ steps, write, tick, fromZero = true }: Props
             const at = wide ? LEFT + slot * i + (slot - thick) / 2 : ROW * i + 56;
             const flat = b.whole && !fromZero ? 9 : 3, long = Math.max(Math.abs(z - a), flat), start = Math.abs(z - a) < flat ? a - flat / 2 : Math.min(a, z);
             const kind = b.whole ? "whole" : b.value < 0 ? "loss" : "gain", round = Math.min(12, long / 2);
-            const close = place(b.to), next = at + slot, past = at + thick, under = kind === "loss" && Math.max(a, z) + 22 < FLOOR; // a loss is labelled at its lower end, if there is room
+            const close = place(b.to), next = at + slot, past = at + thick, under = kind === "loss" && Math.max(a, z) + 22 < FLOOR; // a loss is labeled at its lower end, if there is room
             return open > 0 && (
               <g key={b.name}>
                 {open === 1 && i < n - 1 && <path className="lab-join" d={wide ? `M${past + 3} ${close}H${next - 3}` : `M${close} ${past + 3}v7M${close} ${next - 7}v5`} />} {/* on a phone the text sits between the bars, so the line stops short of it */}

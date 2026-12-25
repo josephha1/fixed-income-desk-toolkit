@@ -1,15 +1,15 @@
 // The shapes of what analytics/projections.py and scripts/update_projections.py return.
 export const FAN_TENORS = ["3M", "2Y", "5Y", "10Y", "30Y"] as const;
 export type FanTenor = (typeof FAN_TENORS)[number];
-export type Centre = "today" | "forward";
+export type Center = "today" | "forward";
 
 export type FutureCurve = { points: { label: string; today: number; future: number }[] };
 /** One month ahead. p10 is the yield that 10% of all futures end at or below, and so on. */
 export type FanRow = {
-  months: number; weeks: number; centre: number; implied: number;
+  months: number; weeks: number; center: number; implied: number;
   p10: number; p25: number; p50: number; p75: number; p90: number;
 };
-export type Fan = { tenor: FanTenor; centre: Centre; pieces: number; rows: FanRow[] };
+export type Fan = { tenor: FanTenor; center: Center; pieces: number; rows: FanRow[] };
 export type BondReturn = {
   name: string; yield: number; carry: number; roll_down: number; yields: number; spread: number; total: number;
   breakeven: number | null; breakeven_cash: number | null;
@@ -18,7 +18,7 @@ export type Returns = { bonds: BondReturn[]; cash: number };
 /** `record` has a letter for each date in `starts`: i if the yield ended inside the range, a above it, b below it. */
 export type Backtest = {
   starts: string[];
-  rows: { centre: Centre; months: number; tests: number; record: string; above: number; below: number; inside: number; separate: number }[];
+  rows: { center: Center; months: number; tests: number; record: string; above: number; below: number; inside: number; separate: number }[];
 };
 
 type Pair = [number, number] | null;

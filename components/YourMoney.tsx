@@ -175,7 +175,7 @@ export default function YourMoney({ market, yearAgo, opening }: { market: Market
             <dt>State and local income tax</dt>
             <dd>Treasury interest is exempt <Source href="https://www.newyorkfed.org/medialibrary/media/cfcbsweb/Treasuries_and_agencies">New York Fed</Source></dd>
             <dt>Federal income tax</dt>
-            <dd>Still applies</dd>
+            <dd>Still applies <Source href="https://www.irs.gov/taxtopics/tc403">IRS, Topic 403</Source></dd>
           </dl>
           <RingLink href="https://home.treasury.gov/services/bonds-and-securities">The US Treasury on its securities</RingLink>
           <RingLink href="/bond-lab">Try any bond in the Bond lab</RingLink>

@@ -74,7 +74,7 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
     { name: "Price today", desk: "Dirty price", value: year.today, whole: true, about: "This is what the bond costs now, with any interest it already owes the seller." },
     { name: "Time passes", desk: "Pull to par", value: year.time, about: year.repaid ? "The bond is paid back within the year, so its price ends at exactly $100."
       : Math.abs(year.time) < 0.005 ? "The bond already costs what it pays back, so time alone changes nothing."
-        : `A year goes by and the yield stays at ${formatYield(r.yield)}. The price moves ${year.time > 0 ? "up" : "down"} towards the $100 that is paid at the end.` },
+        : `A year goes by and the yield stays at ${formatYield(r.yield)}. The price moves ${year.time > 0 ? "up" : "down"} toward the $100 that is paid at the end.` },
     { name: "Coupons", desk: "Interest received", value: year.coupons, about: year.coupons < 0.005 ? "This bond pays no interest on the way."
       : `${year.payments === 1 ? "One payment arrives" : `${year.payments} payments arrive`} during the year. Here you keep the money as cash and do not invest it again.` },
     { name: c.shift < 0 ? "Yields fall" : "Yields rise", desk: `${formatBp(c.shift)} by then`, value: year.shift, about: year.repaid ? "The bond has been paid back by then, so yields no longer matter to it."

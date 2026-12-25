@@ -88,7 +88,7 @@ export default function ComingUp({ calendar, now }: { calendar: BondCalendar; no
         </Reveal>
         <p className="shape-key">
           <span><i className="fed" />The Fed</span><span><i className="auction" />Treasury auction</span><span><i className="report" />Economic report</span>
-          <span>Larger shapes usually matter more. That order is our own judgement.</span>
+          <span>Larger shapes usually matter more. That order is our own judgment.</span>
         </p>
       </div>
 

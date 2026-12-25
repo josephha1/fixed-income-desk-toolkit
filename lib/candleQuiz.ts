@@ -20,7 +20,7 @@ type Arrange = (right: string, wrong: Answer[], random: Random) => { answers: An
 
 export const CANDLE_SKILLS: Record<string, Skill> = {
   body: { name: "The body", tip: "A filled body began at the bottom and ended at the top. A hollow one began at the top and ended at the bottom. The change is only the body.", href: "/glossary?word=candle", link: "Look up candle" },
-  wick: { name: "The thin lines", tip: "They reach the highest and the lowest daily number. The whole candle, from tip to tip, is how far it travelled.", href: "/charts", link: "Take a candle apart on the chart desk" },
+  wick: { name: "The thin lines", tip: "They reach the highest and the lowest daily number. The whole candle, from tip to tip, is how far it traveled.", href: "/charts", link: "Take a candle apart on the chart desk" },
   price: { name: "Yield up, price down", tip: "A bond pays fixed amounts. When new bonds pay more, an old one is only worth buying at a lower price.", href: "/bond-lab", link: "Move the yield in the bond lab" },
   slope: { name: "The gap as a candle", tip: "When 2s10s rises, ten years gain on two and the curve gets steeper. When it falls, the curve gets flatter.", href: "/time-machine", link: "See the gap by quarter in the time machine" },
 };

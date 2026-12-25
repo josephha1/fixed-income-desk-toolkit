@@ -236,7 +236,7 @@ def curve_trade(value, say, month):
         "idea": f"{'Buy' if steepen else 'Sell'} the 2-year Treasury and {'sell' if steepen else 'buy'} the 10-year, sized so both sides "
                 "have the same DV01. A parallel move in yields then nets to about zero, and only the gap matters.",
         "reasoning": f"2s10s is {say('slope')}, the {say('slope_rank')} since {month('slope_start')}. The middle reading is "
-                     f"{say('slope_median')}. The trade bets that the gap moves back towards it. History does not promise that.",
+                     f"{say('slope_median')}. The trade bets that the gap moves back toward it. History does not promise that.",
         "risk": f"The gap can keep {'narrowing' if steepen else 'widening'}. "
                 + (f"It {'narrowed' if steepen else 'widened'} {say('month_slope')} over the month, so recent moves are against this idea."
                    if against else "Recent moves favor this idea, so some of the gain may already be gone."),

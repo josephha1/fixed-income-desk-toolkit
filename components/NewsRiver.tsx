@@ -43,7 +43,7 @@ export default function NewsRiver({ currents, fresh, nameOf }: { currents: Curre
     let W = 1, H = 1, pitch = 1, wide = 200, tall = 80, bend = 20;
     let aimed = -1; // the current that someone points at
 
-    // Every current follows the same curve, so neighbours never cross.
+    // Every current follows the same curve, so neighbors never cross.
     const curve = (x: number) => bend * Math.sin((x / W) * 5.2 + 0.6);
     const slope = (x: number) => (bend * 5.2 / W) * Math.cos((x / W) * 5.2 + 0.6);
     const middle = (lane: number) => bend + 26 + pitch * (lane + 0.55);
@@ -64,9 +64,9 @@ export default function NewsRiver({ currents, fresh, nameOf }: { currents: Curre
     function draw() {
       for (const s of slips) {
         s.x = rest(s) + s.ox;
-        const centre = s.x + wide / 2;
-        const y = middle(s.lane) + curve(centre) + s.oy - tall / 2;
-        s.el.style.transform = `translate(${s.x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(slope(centre) + clamp(s.ox / 1600, -0.2, 0.2)).toFixed(4)}rad)`;
+        const center = s.x + wide / 2;
+        const y = middle(s.lane) + curve(center) + s.oy - tall / 2;
+        s.el.style.transform = `translate(${s.x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(slope(center) + clamp(s.ox / 1600, -0.2, 0.2)).toFixed(4)}rad)`;
       }
     }
     function measure() {
@@ -160,8 +160,8 @@ export default function NewsRiver({ currents, fresh, nameOf }: { currents: Curre
       const dt = Math.max(8, e.timeStamp - lastTime) / 1000;
       if (held) {
         held.held = true; held.el.dataset.held = "";
-        const centre = rest(held) + held.ox + wide / 2;
-        held.ox += dx; held.oy += dy + curve(centre) - curve(centre + dx); // take out the bend, so the slip stays under the pointer
+        const center = rest(held) + held.ox + wide / 2;
+        held.ox += dx; held.oy += dy + curve(center) - curve(center + dx); // take out the bend, so the slip stays under the pointer
         held.vx = clamp(dx / dt, -900, 900); held.vy = clamp(dy / dt, -900, 900);
       } else if (pushed) { pushed.offset -= dx; pushed.speed = clamp(-dx / dt, -900, 900); }
       lastX = x; lastY = y; lastTime = e.timeStamp;

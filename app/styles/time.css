@@ -187,8 +187,8 @@
   .ending { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 32px 56px; align-items: start; }
   .ending h3 { margin: 0; font: 800 clamp(30px, 3.4vw, 54px)/1 var(--display); letter-spacing: -0.03em; } .ending h3 strong { font-weight: 800; font-size: clamp(110px, 15vw, 250px); line-height: 0.86; font-variant-numeric: lining-nums; }
   .ending .run { margin: 22px 0 14px; } .ending p { font-size: 17px; } .ending .moments { margin-top: 18px; }
-  .practise { background: var(--ink); color: var(--paper); border-radius: 40px 84px 46px 70px; padding: 40px 44px 44px; } .practise h4 { font: 13px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: #a9c6b6; } .practise > b { display: block; margin: 12px 0 10px; font: 700 clamp(28px, 3vw, 44px)/1.02 var(--display); letter-spacing: -0.03em; color: var(--accent); } .practise p + p { margin-top: 12px; } .practise :focus-visible { outline-color: var(--accent); }
-  .practise details { margin-top: 26px; border-top: 1px solid #2f6b52; padding-top: 14px; } .practise summary { min-height: 44px; padding-block: 8px; } .practise ol { padding-left: 24px; font-size: 15px; } .practise li { margin-top: 12px; } .practise li b { display: block; color: var(--accent); } .practise li.miss b { color: #fff; } .practise em { display: block; font-style: normal; color: #a9c6b6; }
+  .practice { background: var(--ink); color: var(--paper); border-radius: 40px 84px 46px 70px; padding: 40px 44px 44px; } .practice h4 { font: 13px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; color: #a9c6b6; } .practice > b { display: block; margin: 12px 0 10px; font: 700 clamp(28px, 3vw, 44px)/1.02 var(--display); letter-spacing: -0.03em; color: var(--accent); } .practice p + p { margin-top: 12px; } .practice :focus-visible { outline-color: var(--accent); }
+  .practice details { margin-top: 26px; border-top: 1px solid #2f6b52; padding-top: 14px; } .practice summary { min-height: 44px; padding-block: 8px; } .practice ol { padding-left: 24px; font-size: 15px; } .practice li { margin-top: 12px; } .practice li b { display: block; color: var(--accent); } .practice li.miss b { color: #fff; } .practice em { display: block; font-style: normal; color: #a9c6b6; }
 
   @media (max-width: 960px) {
     .panel.pool { padding: 26px 12px; border-radius: 40px 26px 48px 28px; }
@@ -213,7 +213,7 @@
     .table { padding: 34px var(--gutter) 64px; scroll-margin-top: -24px; } .machine { scroll-margin-top: -36px; } .round-top { grid-template-columns: minmax(0, 1fr) 96px; gap: 0 14px; margin-bottom: 12px; } .round-top .run { grid-area: 1 / 2 / 3; } .round-top p { font-size: 13px; grid-row: 2; } .round-top h2 { font-size: 21px; } .round { scroll-margin-top: 0; }
     .round-picture { margin-inline: calc(-1 * var(--gutter)); padding: 18px var(--gutter) 16px; border-radius: 34px 26px 44px 28px; } .round-picture .legend { gap: 4px 14px; margin-bottom: 8px; } .round-picture .legend .btn { margin-left: 0; } .round-picture .how { margin-top: 10px; }
     .stones button { min-height: 76px; padding: 8px 12px; } .stones span { font-size: 16px; } .told { min-height: 300px; } .sum { min-height: 210px; } .cells i { height: 56px; } .scale { height: 172px; }
-    .practise { padding: 30px 24px 32px; border-radius: 34px 52px 36px 46px; }
+    .practice { padding: 30px 24px 32px; border-radius: 34px 52px 36px 46px; }
     .slope .readout { min-height: 7.5em; }
   }
   @media (max-width: 960px) {

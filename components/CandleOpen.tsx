@@ -12,7 +12,7 @@ import Words from "./Words";
 type Props = {
   info: LineInfo; unit: Unit; period: Period; name: string;
   candle: Candle; points: Point[];
-  /** The neighbours, when there are any. */
+  /** The neighbors, when there are any. */
   onBack?: () => void; onNext?: () => void;
   onDay: (day: string) => void;
   onShow: () => void;

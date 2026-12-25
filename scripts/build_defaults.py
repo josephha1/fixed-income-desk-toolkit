@@ -32,7 +32,7 @@ def main():
         "deal_lab": {"deal": deal, **market, "ebitda_shock": 20, "rate_shock": 100, "distress_multiple": 6},
         "sensitivities": {"deal": deal, **market},
         "future_curve": {"par_yields": yields, "months": 12},
-        "fan_chart": {"tenor": "10Y", "months": 24, "centre": "today", "par_yields": yields,
+        "fan_chart": {"tenor": "10Y", "months": 24, "center": "today", "par_yields": yields,
                       "history": [week["yields"]["10Y"] for week in weeks if "10Y" in week["yields"]]},
         "scenario_returns": {"par_yields": yields, "months": 12, "yield_bp": 50, "spread_bp": 25},
         "your_money": {"amount": 1000, "tenor": "10Y", "shift_bp": 100, "inflation": None, "reinvest": False, "market": latest, "year_ago": json.loads((DATA / "treasury.json").read_text())["comparisons"][-1]["curve"]},

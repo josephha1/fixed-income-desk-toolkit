@@ -56,7 +56,7 @@ export default function Interview({ chapters }: { chapters: Chapter[] }) {
 
   const chapter = chapters.find(({ talks }) => talks.includes(talk))!, made = pointsMade(talk, marks), all = talk.points.length;
   const left = SECONDS - spent, over = left <= 0, tallest = Math.max(...chapters.map(({ talks }) => sum(talks)));
-  // The candle is the clock first, and the points afterwards. It lights up again when every point was made
+  // The candle is the clock first, and the points afterward. It lights up again when every point was made
   const candle = stage === "told"
     ? { share: made / all, levels: Array.from({ length: all + 1 }, (_, i) => String(all - i)), lit: made === all, smoking: spent > 0 && made < all }
     : { share: Math.max(0, left) / SECONDS, levels: TIMES, lit: stage === "talking" && !over, smoking: over };

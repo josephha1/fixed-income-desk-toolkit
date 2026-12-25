@@ -31,7 +31,7 @@ Python does the finance, and Next.js draws the pages.
 | Deal lab | Runs a leveraged buyout, its returns, its debt and its breaking points |
 | News | A feed of headlines from official sources, each with a link, and a calendar of what comes next |
 | Projections | Shows what prices imply, what Fed officials expect, and how wrong a range has been |
-| Morning brief | Summarises the day's market data in one short read |
+| Morning brief | Summarizes the day's market data in one short read |
 | Your money | Shows what a Treasury would pay you, and what happens if you sell early |
 | Glossary | 52 desk words in plain English, with today's numbers and flash cards |
 | Credit memo | Writes up a deal from the Deal lab as a lender's note |

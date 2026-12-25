@@ -6,7 +6,7 @@ import { quietFocus } from "@/lib/quiet";
 import { round, span } from "@/lib/savings";
 
 const STEP = 24;        // degrees between two maturities
-const MIDDLE = 300, RING = 246; // the drawing is 600 wide, and the ring's centre line has this radius
+const MIDDLE = 300, RING = 246; // the drawing is 600 wide, and the ring's center line has this radius
 const ROOM = 190;       // the largest money circle that fits inside the ring
 
 /** One wave around the ring. Drawn four times, each turned a little, it weaves like the border of a banknote. */
@@ -85,7 +85,7 @@ export default function MoneyDial({ tenors, tenor, onTurn, amount, growth, large
         onPointerMove={move} onPointerUp={drop} onPointerCancel={drop}
       >
         <circle className="mo-band-ring" cx={MIDDLE} cy={MIDDLE} r={RING} />
-        {/* The colours are set here, because a copy made with <use> does not see the page's styles. */}
+        {/* The colors are set here, because a copy made with <use> does not see the page's styles. */}
         <path id="mo-wave" d={WAVE} fill="none" stroke="#2f6b52" strokeWidth="1.1" />
         {[1, 2, 3].map((n) => <use key={n} href="#mo-wave" transform={`rotate(${n * 2.25} ${MIDDLE} ${MIDDLE})`} />)}
         {tenors.map((t, i) => (

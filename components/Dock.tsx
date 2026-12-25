@@ -87,7 +87,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
   const [turn, setTurn] = useState(0);
   const offset = useRef({ x: 0, y: 0 }); // distance from the corner it is anchored to
   const lift = useRef(0); // how far it has moved up to keep clear of controls
-  const tuck = useRef(0); // how far a coin has slid towards the edge of the screen when every spot is taken
+  const tuck = useRef(0); // how far a coin has slid toward the edge of the screen when every spot is taken
   const stop = useRef(() => {});
   const look = useRef(() => {}); // looks for a free spot again
   const dragged = useRef(false);

@@ -98,7 +98,7 @@ Use the ones you can defend. Each describes something in the repo.
 
 - Directed the build, with AI assistance, of a fixed income website in Python and Next.js that covers Treasury curves, bond pricing, relative value and leveraged buyouts
 - Developed bond analytics that bootstrap zero and forward curves from official Treasury yields and calculate duration, convexity, DV01, G-spreads and Z-spreads
-- Modelled a five-year sample buyout with a cash sweep, revolver and springing covenant, and stress-tested EBITDA and interest rates to find the order in which limits break
+- Modeled a five-year sample buyout with a cash sweep, revolver and springing covenant, and stress-tested EBITDA and interest rates to find the order in which limits break
 - Charted 21 years of daily Treasury yields as candles, and checked every one with a second script that shares no code with the site
 - Set up about 400 automated tests and scheduled jobs that update Treasury, SOFR and corporate credit data, and headlines from eight official offices
 

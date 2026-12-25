@@ -1,7 +1,7 @@
 // What the games on /trainer share. This file has no imports, so plain Node can test it: tests/deskMath.test.mjs.
 
 /** slip says what went wrong when a wrong answer is picked. The right answer has none. */
-export type Answer = { text: string; slip: string; /** What to practise after this mistake. Without it, the kind of the question. */ skill?: string };
+export type Answer = { text: string; slip: string; /** What to practice after this mistake. Without it, the kind of the question. */ skill?: string };
 export type Question = { kind: string; ask: string; source: string; answers: Answer[]; right: number; working: string[] };
 export type Skill = { name: string; tip: string; href: string; link: string };
 export type Result = { question: Question; picked: number };

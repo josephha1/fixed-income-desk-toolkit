@@ -81,7 +81,7 @@ function between<T extends Inputs<T>>(rules: Rules<T>, from: T, to: T, t: number
 export function useCase<T extends Inputs<T>>(rules: Rules<T>, opening: T, startOf: (inputs: T) => T = () => opening) {
   const moving = useMotion();
   const [inputs, setInputs] = useState(opening);
-  const [heading, setHeading] = useState<T | null>(null); // the case the sliders are travelling to
+  const [heading, setHeading] = useState<T | null>(null); // the case the sliders are traveling to
   const newest = useRef(opening), goal = useRef<T | null>(null), stop = useRef(() => {});
   const start = useRef(startOf);
   start.current = startOf;

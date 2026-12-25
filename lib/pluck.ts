@@ -49,7 +49,7 @@ export function usePluck(line: Spot[], box: RefObject<Element | null>, on: boole
           speed[i] = 0;
         }
       } else {
-        // Each piece is pulled back by its two neighbours. This is the ordinary wave equation with friction.
+        // Each piece is pulled back by its two neighbors. This is the ordinary wave equation with friction.
         const pull = Math.min((WAVE_SPEED / gap) ** 2, 0.8 / STEP ** 2);
         for (spare += dt; spare >= STEP; spare -= STEP) {
           for (let i = 1; i < NODES; i++) speed[i] += (pull * (bend[i - 1] - 2 * bend[i] + bend[i + 1]) - 2 * FADE * speed[i]) * STEP;

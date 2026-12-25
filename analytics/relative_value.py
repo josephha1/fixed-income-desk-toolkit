@@ -35,7 +35,7 @@ def screen(bonds, par_yields, use_sector, threshold):
     """Score every bond against its rating curve.
 
     Each bond is compared with a curve fitted WITHOUT it. Otherwise an odd bond
-    pulls the line towards itself and hides how odd it is.
+    pulls the line toward itself and hides how odd it is.
     `threshold` is how many typical misses away counts as cheap or rich.
     """
     scored, curves = [], {}

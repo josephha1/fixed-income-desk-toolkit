@@ -22,7 +22,7 @@
   .on-air::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: var(--accent); animation: on-air 1.2s ease-in-out infinite alternate; }
 
   .burning { display: block; width: 100%; height: auto; overflow: visible; } .burning text { font: 15px var(--mono); fill: #a9c6b6; }
-  .burning .level { stroke: #2f6b52; stroke-width: 1.5; stroke-dasharray: 2 6; } .burnt { fill: none; stroke: #2f6b52; stroke-width: 2; }
+  .burning .level { stroke: #2f6b52; stroke-width: 1.5; stroke-dasharray: 2 6; } .burned { fill: none; stroke: #2f6b52; stroke-width: 2; }
   .burning .wick { stroke: #fff; stroke-width: 5; stroke-linecap: round; } .burning .body { fill: var(--accent); }
   .flame { transform: scale(0); transform-origin: 0 -20px; transition: transform 0.2s ease-in; } .lit .flame { transform: none; transition: transform 0.6s var(--float); }
   .flame path { fill: #fff; transform-origin: 0 -20px; } .flame path + path { fill: var(--accent); }
