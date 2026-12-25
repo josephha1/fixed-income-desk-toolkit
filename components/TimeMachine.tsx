@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import CurveChart from "./CurveChart";
+import Hero from "./Hero";
 import SlopeChart from "./SlopeChart";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
 import { MOVE_MEANING } from "@/lib/moves";
@@ -51,7 +52,9 @@ export default function TimeMachine({ tenors, latest, weeks }: Props) {
 
   return (
     <>
-      <div className="title"><h1>Curve time machine</h1></div>
+      <Hero title="Curve time machine" image="floor" petals={16}>
+        Twenty years of the Treasury curve. Press play, or jump straight to a crisis.
+      </Hero>
       <div className="player">
         <button className="btn primary" onClick={togglePlay}>{playing ? "Pause" : "Play"}</button>
         <input
@@ -108,7 +111,7 @@ export default function TimeMachine({ tenors, latest, weeks }: Props) {
       <section className="panel">
         <h2>Two decades of yields in one shape</h2>
         <p className="lead">
-          Height and lighter blue mean higher yields. The orange line is the week you picked. Drag to rotate.
+          Height and brighter green mean higher yields. The orange line is the week you picked. Drag to rotate.
         </p>
         <YieldSurface weeks={weeks} index={index} />
       </section>

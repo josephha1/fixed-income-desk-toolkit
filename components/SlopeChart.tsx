@@ -1,13 +1,9 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { RECESSIONS } from "@/lib/recessions";
 import type { Week } from "@/lib/types";
 
-// Official recession dates from the National Bureau of Economic Research, nber.org
-const RECESSIONS = [
-  ["2007-12-01", "2009-06-30"],
-  ["2020-02-01", "2020-04-30"],
-];
 const SERIES = [["2s10s", "s1"], ["5s30s", "s2"]] as const;
 const H = 240, LEFT = 56, RIGHT = 52, TOP = 12, BOTTOM = 28;
 
@@ -39,7 +35,7 @@ export default function SlopeChart({ weeks, index, onPick }: Props) {
       .filter((year) => (lastYear - year) % (W < 560 ? 6 : 3) === 0);
     return (
       <>
-        {RECESSIONS.map(([from, to]) => (
+        {RECESSIONS.filter(([from]) => from >= weeks[0].date).map(([from, to]) => (
           <rect key={from} className="recession" x={x(from)} width={x(to) - x(from)} y={TOP} height={H - TOP - BOTTOM} />
         ))}
         {ticks.map((t) => (

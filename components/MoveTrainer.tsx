@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import CurveChart from "./CurveChart";
+import Hero from "./Hero";
 import { formatBp, formatDate } from "@/lib/format";
 import { MOVE_MEANING } from "@/lib/moves";
 import type { Tenor, Week } from "@/lib/types";
@@ -38,14 +39,11 @@ export default function MoveTrainer({ tenors, weeks }: { tenors: Tenor[]; weeks:
 
   return (
     <>
-      <div className="title">
-        <h1>Name that move</h1>
-        <span className="score">{score.right} right out of {score.total}</span>
-      </div>
-      <p className="move">
-        These are real three-month moves in the Treasury curve. Compare the 2-year with the 10-year:
+      <Hero title="Name that move" image="hidden" petals={7}>
+        Real three-month moves in the Treasury curve. Compare the 2-year with the 10-year:
         did yields rise or fall, and which moved more?
-      </p>
+      </Hero>
+      <p className="score"><b>{score.right}</b> right out of {score.total}</p>
       <div className="grid">
         <section className="panel">
           <div className="legend">

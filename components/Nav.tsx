@@ -4,18 +4,24 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const PAGES = [
-  ["/", "Rates"],
+  ["/rates", "Rates"],
   ["/time-machine", "Time machine"],
+  ["/curve-lab", "Curve lab"],
+  ["/credit", "Credit"],
+  ["/bond-lab", "Bond lab"],
   ["/trainer", "Trainer"],
 ];
 
 export default function Nav() {
   const path = usePathname();
   return (
-    <nav>
-      {PAGES.map(([href, name]) => (
-        <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</Link>
-      ))}
-    </nav>
+    <header>
+      <Link href="/" className="mark">Desk Toolkit</Link>
+      <nav>
+        {PAGES.map(([href, name]) => (
+          <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</Link>
+        ))}
+      </nav>
+    </header>
   );
 }

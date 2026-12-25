@@ -8,7 +8,7 @@ import type { Week } from "@/lib/types";
 // Only maturities published through the whole period, so the surface has no holes.
 const TENORS = ["3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
 const WIDTH = 5, DEPTH = 11, HEIGHT = 2.6, TOP_YIELD = 6;
-const COLORS = ["#0e3d7e", "#1b64be", "#338ced", "#84b9f3", "#cce3fd"].map((c) => new THREE.Color(c));
+const COLORS = ["#0d4a35", "#1c7a4f", "#5aa53a", "#b7e32e", "#f3fbd0"].map((c) => new THREE.Color(c));
 
 function colorFor(yieldPct: number) {
   const position = Math.min(0.999, Math.max(0, yieldPct / TOP_YIELD)) * (COLORS.length - 1);
@@ -21,7 +21,7 @@ function label(text: string) {
   canvas.width = 256; canvas.height = 96;
   const pen = canvas.getContext("2d")!;
   pen.font = "500 52px system-ui, sans-serif";
-  pen.fillStyle = "#9aa5b4";
+  pen.fillStyle = "#a9c2b4";
   pen.textAlign = "center"; pen.textBaseline = "middle";
   pen.fillText(text, 128, 48);
   const texture = new THREE.CanvasTexture(canvas);
@@ -86,7 +86,7 @@ export default function YieldSurface({ weeks, index }: { weeks: Week[]; index: n
     scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
       vertexColors: true, side: THREE.DoubleSide, roughness: 0.75,
     })));
-    scene.add(new THREE.HemisphereLight("#ffffff", "#3a4660", 2.2));
+    scene.add(new THREE.HemisphereLight("#ffffff", "#0a3b2a", 2.2));
     const sun = new THREE.DirectionalLight("#ffffff", 1.8);
     sun.position.set(6, 8, 3);
     scene.add(sun);
@@ -113,11 +113,11 @@ export default function YieldSurface({ weeks, index }: { weeks: Week[]; index: n
       const s = label(`${v}%`); s.position.set(-WIDTH / 2, py(v), DEPTH / 2 + 0.4); scene.add(s);
     });
     scene.add(new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: "#2b3442" }),
+      new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: "#1d5140" }),
     ));
 
     // The orange ridge marks the selected week
-    const ridge = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#e76624" }));
+    const ridge = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#ff6b3d" }));
     scene.add(ridge);
     const render = () => renderer.render(scene, camera);
     moveLine.current = (i) => {
@@ -137,7 +137,8 @@ export default function YieldSurface({ weeks, index }: { weeks: Week[]; index: n
       const { clientWidth: w, clientHeight: h } = holder;
       renderer.setSize(w, h);
       camera.aspect = w / h;
-      camera.fov = w < 560 ? 86 : 40;
+      // Keep the same width in view on every screen shape
+      camera.fov = Math.min(86, (360 / Math.PI) * Math.atan(Math.tan((42 * Math.PI) / 180) / camera.aspect));
       camera.updateProjectionMatrix();
       render();
     });

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import CurveChart from "./CurveChart";
+import Hero from "./Hero";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
 import { MOVE_MEANING } from "@/lib/moves";
 import type { Comparison, Curve, Tenor } from "@/lib/types";
@@ -33,8 +34,12 @@ export default function RatesDesk({ tenors, latest, comparisons }: Props) {
 
   return (
     <>
+      <Hero title="The Treasury curve" image="treasury">
+        What the US government pays to borrow, from one month to thirty years. Every other
+        dollar bond is priced off this line.
+      </Hero>
       <div className="title">
-        <h1>US Treasury curve</h1>
+        <h2>Latest close, {formatDate(latest.date)}</h2>
         <div className="switch" role="group" aria-label="Compare with">
           <span>Compare with</span>
           {comparisons.map((c, i) => (
