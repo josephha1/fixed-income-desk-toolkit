@@ -4,12 +4,12 @@ import { useState } from "react";
 import { million, percent, times, type Run, type Table } from "@/lib/deal";
 
 export const LAYERS = [
-  { key: "revolver", name: "Revolver", color: "grey" },
-  { key: "loan", name: "Term loan", color: "s1" },
-  { key: "secured", name: "Secured notes", color: "now" },
-  { key: "unsecured", name: "Unsecured notes", color: "then" },
+  { key: "revolver", name: "Revolver", color: "f5" },
+  { key: "loan", name: "Term loan", color: "f1" },
+  { key: "secured", name: "Secured notes", color: "f2" },
+  { key: "unsecured", name: "Unsecured notes", color: "f3" },
 ] as const;
-const SOURCE_COLORS: Record<string, string> = { "Term loan": "s1", "Secured notes": "now", "Unsecured notes": "then", "Sponsor equity": "s2" };
+const SOURCE_COLORS: Record<string, string> = { "Term loan": "f1", "Secured notes": "f2", "Unsecured notes": "f3", "Sponsor equity": "f4" };
 
 /** Two towers of equal height: where the money comes from and where it goes. */
 export function SourcesAndUses({ run }: { run: Run }) {
@@ -28,7 +28,7 @@ export function SourcesAndUses({ run }: { run: Run }) {
   return (
     <div className="chart towers">
       {tower("Sources", Object.entries(run.sources).reverse(), (n) => SOURCE_COLORS[n])}
-      {tower("Uses", Object.entries(run.uses), (_, i) => (i ? "grey" : "pale"))}
+      {tower("Uses", Object.entries(run.uses), (_, i) => (i ? "f4" : "f1"))}
     </div>
   );
 }
@@ -73,7 +73,7 @@ export function Bridge({ start, parts, end }: { start: number; parts: [string, n
       {bars.map((b) => (
         <div key={b.name}>
           <span>{b.name}</span>
-          <span className="track"><i className={"end" in b ? "s2" : b.value < 0 ? "then" : "now"} style={{ left: `${((b.low - bottom) / (top - bottom)) * 100}%`, width: `${Math.max(((b.high - b.low) / (top - bottom)) * 100, 0.4)}%` }} /></span>
+          <span className="track"><i className={"end" in b ? "f1" : b.value < 0 ? "f3" : "f2"} style={{ left: `${((b.low - bottom) / (top - bottom)) * 100}%`, width: `${Math.max(((b.high - b.low) / (top - bottom)) * 100, 0.4)}%` }} /></span>
           <b>{"end" in b ? million(b.value) : `${b.value > 0 ? "+" : ""}${million(b.value)}`}</b>
         </div>
       ))}

@@ -51,7 +51,7 @@ export default function Screener({ latest, universe, opening }: Props) {
 
   return (
     <>
-      <Hero title={"Cheap or rich?"} image="floorToday" petals={11}>
+      <Hero title={"Cheap or rich?"} image="floorToday">
         Fit a curve through bonds of the same rating, find the ones that pay too much or too little, and build the trade.
       </Hero>
       <p className="move"><b>These 70 bonds and companies are made up.</b> Real corporate bond prices need a paid license, so the spreads were set by hand to look sensible for each rating. Treasury yields are real.</p>

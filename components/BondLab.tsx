@@ -59,7 +59,7 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
 
   return (
     <>
-      <Hero title="Bond lab" image="certificate" petals={18}>
+      <Hero title="Bond lab" image="certificate">
         Build a bond, move its yield, and watch the price, the risk and the hedge respond.
       </Hero>
       {error && <p className="problem" role="alert">{error}</p>}
@@ -106,7 +106,7 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
       <section className="panel">
         <h2>When do you get your money back?</h2>
         <p className="lead">
-          Pale bars are payments. Green is what each is worth today. The triangle marks the Macaulay duration, the point
+          Grey bars are payments. White is what each is worth today. The triangle marks the Macaulay duration, the point
           where today&apos;s values balance. Bar heights are compressed so that small coupons stay visible.
         </p>
         <CashFlows flows={r.flows} duration={r.macaulay} />

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 
 /** The woven line pattern printed on banknotes and bond certificates, drawn live. */
-export default function Guilloche({ petals = 12, color = "#c9f24e" }: { petals?: number; color?: string }) {
+export default function Guilloche({ petals = 12, color = "#ffffff" }: { petals?: number; color?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {

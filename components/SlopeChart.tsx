@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { RECESSIONS } from "@/lib/recessions";
 import type { Week } from "@/lib/types";
 
-const SERIES = [["2s10s", "s1"], ["5s30s", "s2"]] as const;
+const SERIES = [["2s10s", "now"], ["5s30s", "then"]] as const;
 const H = 240, LEFT = 56, RIGHT = 52, TOP = 12, BOTTOM = 28;
 
 type Props = { weeks: Week[]; index: number; onPick: (index: number) => void };

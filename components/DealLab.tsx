@@ -62,7 +62,7 @@ export default function DealLab({ latest, sofr, companies, opening, openingTable
 
   return (
     <>
-      <Hero title={"Buy the company.\nSurvive the debt."} image="woolworth" petals={16}>
+      <Hero title={"Buy the company.\nSurvive the debt."} image="woolworth">
         Build a leveraged buyout priced off today&apos;s SOFR and Treasury yields, then find out what breaks first.
       </Hero>
       <div className="title">

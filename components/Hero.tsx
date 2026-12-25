@@ -12,7 +12,7 @@ export default function Hero({ title, image, petals, children }: Props) {
         <img src={src} alt="" />
         <figcaption>{credit}</figcaption>
       </figure>
-      <Guilloche petals={petals} />
+      {petals && <Guilloche petals={petals} />}
       <div className="wrap">
         <h1>{title}</h1>
         {children && <p>{children}</p>}

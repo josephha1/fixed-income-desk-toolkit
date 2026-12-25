@@ -48,7 +48,7 @@ export default function CreditDesk({ data }: { data: Data }) {
   }, [data, since]);
   const stress = useMemo<Series[]>(() => [
     { name: "Investment grade", color: "s1", points: data.distress.map((r) => [time(r.date), r.ig]) },
-    { name: "High yield", color: "s2", points: data.distress.map((r) => [time(r.date), r.hy]) },
+    { name: "High yield", color: "now", points: data.distress.map((r) => [time(r.date), r.hy]) },
   ], [data]);
   const funding = useMemo<Series[]>(() => [
     { name: "SOFR", color: "now", points: data.funding.map((r) => [time(r.date), r.sofr]) },
@@ -61,7 +61,7 @@ export default function CreditDesk({ data }: { data: Data }) {
 
   return (
     <>
-      <Hero title="Credit conditions" image="fed" petals={10}>
+      <Hero title="Credit conditions" image="fed">
         What cash costs overnight, and how much extra investors want for lending to companies.
       </Hero>
       <div className="tiles">

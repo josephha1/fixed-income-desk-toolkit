@@ -1,15 +1,15 @@
 import Link from "next/link";
 import Hero from "@/components/Hero";
+import ToolIndex, { type Tool } from "@/components/ToolIndex";
 import { latest } from "@/lib/data";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
-import { IMAGES, type ImageName } from "@/lib/images";
 import defaults from "@/data/defaults.json";
 import markets from "@/data/markets.json";
 
 export default function Home() {
   const funding = markets.funding[markets.funding.length - 1];
   const deal = defaults.deal_lab.result.plan;
-  const tools: { href: string; name: string; image: ImageName; figure: string; note: string }[] = [
+  const tools: Tool[] = [
     { href: "/rates", name: "Rates", image: "treasury", figure: formatYield(latest.yields["10Y"]), note: "10-year Treasury yield" },
     { href: "/deal-lab", name: "Deal lab", image: "woolworth", figure: `${deal.exits[deal.exits.length - 1].irr.toFixed(1)}%`, note: "sponsor return on a sample buyout, before you stress it" },
     { href: "/time-machine", name: "Time machine", image: "floor", figure: "20 years", note: "of curves, crises and recessions in 3D" },
@@ -34,17 +34,7 @@ export default function Home() {
           <div className="tile" key={name}><span>{name}</span><b>{value}</b></div>
         ))}
       </div>
-      <div className="mosaic">
-        {tools.map((t) => (
-          <Link key={t.href} href={t.href}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={IMAGES[t.image].src} alt="" loading="lazy" />
-            <strong>{t.name}</strong>
-            <b>{t.figure}</b>
-            <span>{t.note}</span>
-          </Link>
-        ))}
-      </div>
+      <ToolIndex tools={tools} />
     </>
   );
 }

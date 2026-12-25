@@ -52,7 +52,7 @@ export default function TimeMachine({ tenors, latest, weeks }: Props) {
 
   return (
     <>
-      <Hero title="Curve time machine" image="floor" petals={16}>
+      <Hero title="Curve time machine" image="floor">
         Twenty years of the Treasury curve. Press play, or jump straight to a crisis.
       </Hero>
       <div className="player">
@@ -101,8 +101,8 @@ export default function TimeMachine({ tenors, latest, weeks }: Props) {
         <h2>Slope of the curve</h2>
         <p className="lead">Below zero, the curve is inverted. Drag across the chart to travel through time.</p>
         <div className="legend">
-          <span><i className="s1" />2s10s</span>
-          <span><i className="s2" />5s30s</span>
+          <span><i className="now" />2s10s</span>
+          <span><i className="then" />5s30s</span>
           <span><i className="box" />Recession (<a href="https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions">NBER</a>)</span>
         </div>
         <SlopeChart weeks={weeks} index={index} onPick={go} />
@@ -111,7 +111,7 @@ export default function TimeMachine({ tenors, latest, weeks }: Props) {
       <section className="panel">
         <h2>Two decades of yields in one shape</h2>
         <p className="lead">
-          Height and brighter green mean higher yields. The orange line is the week you picked. Drag to rotate.
+          Taller and lighter mean higher yields. The orange line is the week you picked. Drag to rotate.
         </p>
         <YieldSurface weeks={weeks} index={index} />
       </section>

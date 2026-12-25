@@ -35,7 +35,7 @@ export default function CashFlows({ flows, duration }: Props) {
         ))}
         <line className="beam" x1={x(0)} x2={x(end) + 12} y1={FLOOR + 1} y2={FLOOR + 1} />
         <path className="pivot" d={`M${pivot},${FLOOR + 3}l11,18h-22z`} />
-        <text x={Math.min(W - 80, Math.max(80, pivot))} y={H - 10} textAnchor="middle" style={{ fill: "#fff", fontSize: 14 }}>
+        <text x={Math.min(W - 80, Math.max(80, pivot))} y={H - 10} textAnchor="middle" style={{ fill: "#fff" }}>
           Balances at {duration.toFixed(2)} years
         </text>
       </svg>

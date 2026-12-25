@@ -39,7 +39,7 @@ export default function MoveTrainer({ tenors, weeks }: { tenors: Tenor[]; weeks:
 
   return (
     <>
-      <Hero title="Name that move" image="hidden" petals={7}>
+      <Hero title="Name that move" image="hidden">
         Real three-month moves in the Treasury curve. Compare the 2-year with the 10-year:
         did yields rise or fall, and which moved more?
       </Hero>

@@ -8,7 +8,7 @@ import type { Week } from "@/lib/types";
 // Only maturities published through the whole period, so the surface has no holes.
 const TENORS = ["3M", "6M", "1Y", "2Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
 const WIDTH = 5, DEPTH = 11, HEIGHT = 2.6, TOP_YIELD = 6;
-const COLORS = ["#0d4a35", "#1c7a4f", "#5aa53a", "#b7e32e", "#f3fbd0"].map((c) => new THREE.Color(c));
+const COLORS = ["#3a3833", "#6d6a61", "#99958a", "#cfccc2", "#ffffff"].map((c) => new THREE.Color(c));
 
 function colorFor(yieldPct: number) {
   const position = Math.min(0.999, Math.max(0, yieldPct / TOP_YIELD)) * (COLORS.length - 1);
@@ -20,8 +20,8 @@ function label(text: string) {
   const canvas = document.createElement("canvas");
   canvas.width = 256; canvas.height = 96;
   const pen = canvas.getContext("2d")!;
-  pen.font = "500 52px system-ui, sans-serif";
-  pen.fillStyle = "#a9c2b4";
+  pen.font = "500 46px monospace";
+  pen.fillStyle = "#b9b5aa";
   pen.textAlign = "center"; pen.textBaseline = "middle";
   pen.fillText(text, 128, 48);
   const texture = new THREE.CanvasTexture(canvas);
@@ -86,7 +86,7 @@ export default function YieldSurface({ weeks, index }: { weeks: Week[]; index: n
     scene.add(new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({
       vertexColors: true, side: THREE.DoubleSide, roughness: 0.75,
     })));
-    scene.add(new THREE.HemisphereLight("#ffffff", "#0a3b2a", 2.2));
+    scene.add(new THREE.HemisphereLight("#ffffff", "#3a3833", 2.2));
     const sun = new THREE.DirectionalLight("#ffffff", 1.8);
     sun.position.set(6, 8, 3);
     scene.add(sun);
@@ -113,11 +113,11 @@ export default function YieldSurface({ weeks, index }: { weeks: Week[]; index: n
       const s = label(`${v}%`); s.position.set(-WIDTH / 2, py(v), DEPTH / 2 + 0.4); scene.add(s);
     });
     scene.add(new THREE.LineSegments(
-      new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: "#1d5140" }),
+      new THREE.BufferGeometry().setFromPoints(grid), new THREE.LineBasicMaterial({ color: "#3a3935" }),
     ));
 
     // The orange ridge marks the selected week
-    const ridge = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#ff6b3d" }));
+    const ridge = new THREE.Mesh(new THREE.BufferGeometry(), new THREE.MeshBasicMaterial({ color: "#ff4a1c" }));
     scene.add(ridge);
     const render = () => renderer.render(scene, camera);
     moveLine.current = (i) => {

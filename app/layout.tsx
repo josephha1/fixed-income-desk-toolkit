@@ -1,21 +1,24 @@
 import type { Metadata, Viewport } from "next";
-import { Archivo } from "next/font/google";
+import { Instrument_Sans, JetBrains_Mono, Syne } from "next/font/google";
 import Loader from "@/components/Loader";
 import Nav from "@/components/Nav";
 import Ticker from "@/components/Ticker";
 import "./globals.css";
 
-const archivo = Archivo({ subsets: ["latin"], axes: ["wdth"], variable: "--archivo" });
+// No automatic fallback font: it would be a resized Arial.
+const syne = Syne({ subsets: ["latin"], variable: "--syne", adjustFontFallback: false });
+const sans = Instrument_Sans({ subsets: ["latin"], variable: "--sans", adjustFontFallback: false });
+const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--jetbrains", adjustFontFallback: false });
 
 export const metadata: Metadata = {
   title: { default: "Fixed Income Desk Toolkit", template: "%s | Desk Toolkit" },
   description: "Interactive rates, bond and credit analytics built on official market data.",
 };
-export const viewport: Viewport = { themeColor: "#062a1d" };
+export const viewport: Viewport = { themeColor: "#f4f3ef" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={archivo.variable}>
+    <html lang="en" className={`${syne.variable} ${sans.variable} ${jetbrains.variable}`}>
       <body>
         <Loader />
         <Ticker />

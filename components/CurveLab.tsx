@@ -29,7 +29,7 @@ export default function CurveLab({ latest, opening }: { latest: Curve; opening: 
 
   return (
     <>
-      <Hero title="Curve lab" image="note" petals={20}>
+      <Hero title="Curve lab" image="note">
         Treasury publishes par yields. See what they imply: the rate for a single payment on any
         date, and the rate the market has built in for the future.
       </Hero>
