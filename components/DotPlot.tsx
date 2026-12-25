@@ -65,11 +65,14 @@ export default function DotPlot({ sep, market }: { sep: Sep; market: (number | n
         ))}
       </svg>
       <div className="years" role="group" aria-label="Compare the Fed and the market for" style={{ marginLeft: LEFT }}>
-        {sep.years.map((year, i) => (
-          <button key={year} aria-pressed={i === picked} aria-label={year} onClick={() => setPicked(i)}>
-            {wide < 100 && year.startsWith("Longer") ? "Later" : year}
-          </button>
-        ))}
+        {sep.years.map((year, i) => {
+          const short = wide < 100 && year.startsWith("Longer"); // no room for "Longer run" on a phone
+          return (
+            <button key={year} aria-pressed={i === picked} aria-label={short ? `Later: ${year.toLowerCase()}` : undefined} onClick={() => setPicked(i)}>
+              {short ? "Later" : year}
+            </button>
+          );
+        })}
       </div>
       <p className="compare" aria-live="polite">{compare(sep, market, picked)}</p>
       {motion && <button className="btn again" onClick={() => setDrop((n) => n + 1)}>Drop the dots again</button>}

@@ -74,10 +74,10 @@ export default function ComingUp({ calendar, now }: { calendar: BondCalendar; no
                 const own = soon.filter((e) => e.date === d), holiday = calendar.holidays.find((h) => h.date === d);
                 const number = <time dateTime={d} aria-current={now && d === clock.day ? "date" : undefined}>{Number(d.slice(8))}</time>;
                 return own.length ? (
-                  <button key={d} className="slot" aria-pressed={d === day} onClick={() => setPicked(d)} aria-label={`${longDay(d, FULL)}: ${and(own.map((e) => e.title))}`}>
-                    {number}
+                  <button key={d} className="slot" aria-pressed={d === day} onClick={() => setPicked(d)} aria-label={`${Number(d.slice(8))} ${own.map((e) => e.short).join(" ")}. ${longDay(d, FULL)}: ${and(own.map((e) => e.title))}`}>
+                    {number}{" "}
                     <span className="shapes">{own.map((e) => <i key={e.title} className={calendar.kinds[e.kind].group} style={{ "--size": calendar.kinds[e.kind].weight } as React.CSSProperties} />)}</span>
-                    <small>{own.map((e) => <span key={e.title}>{e.short}</span>)}</small>
+                    <small>{own.map((e) => <span key={e.title}>{e.short} </span>)}</small>
                   </button>
                 ) : (
                   <span key={d} className={d < clock.day ? "slot past" : "slot"}>{number}{holiday && <small title={holiday.name}>Holiday</small>}</span>

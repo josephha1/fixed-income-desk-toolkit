@@ -250,7 +250,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
         <button type="button" className="coin" aria-label={`${story ? `${live ? "Live" : "Saved"} news` : `${figure.name.split(" ")[0]} ${figure.value}`}. Open market figures and news`} onClick={() => change({ small: false })}>
           <Rim />
           <span key={turn} className="turn" aria-hidden="true">
-            {story ? <>{live ? "Live" : "Saved"}<b>News</b></> : <>{figure.name.split(" ")[0]}<b>{figure.value}</b></>}
+            {story ? <>{live ? "Live" : "Saved"} <b>News</b></> : <>{figure.name.split(" ")[0]} <b>{figure.value}</b></>}
           </span>
         </button>
       ) : (

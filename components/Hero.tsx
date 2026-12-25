@@ -1,5 +1,6 @@
 import Guilloche from "./Guilloche";
 import LiveField from "./LiveField";
+import Photo from "./Photo";
 import Reveal from "./Reveal";
 import { words } from "./Words";
 import { IMAGES, type ImageName } from "@/lib/images";
@@ -11,8 +12,7 @@ export default function Hero({ title, image, petals = 12, children }: Props) {
   return (
     <section className="hero">
       <Reveal as="figure">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" />
+        <Photo src={src} />
       </Reveal>
       <Guilloche petals={petals} color="#b7e32e" />
       <LiveField />

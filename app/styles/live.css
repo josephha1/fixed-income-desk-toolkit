@@ -19,6 +19,7 @@
 /* The floating figures */
 .bubble { position: relative; }
 .field-live li { width: var(--wide); height: var(--wide); }
+.field-live li:not([style]) { visibility: hidden; } /* not in its place yet */
 .bubble > span:first-child { max-width: calc(var(--wide, 115px) * 0.82); justify-self: center; line-height: 1.3; } /* a long name takes two lines */
 .bubble b { display: flex; align-items: center; justify-content: center; gap: 0.3em; font-size: clamp(17px, calc(var(--wide, 115px) * 0.2), 28px); }
 .bubble .number, .bubble .number span { font: inherit; white-space: nowrap; }

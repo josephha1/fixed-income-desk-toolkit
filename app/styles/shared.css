@@ -52,7 +52,7 @@ i.candle.up::before { background: var(--now); }
 
 /* The title pool: photograph, words, then the floating figures */
 .hero figure[data-reveal="go"] { animation: wipe 0.8s cubic-bezier(0.6, 0, 0.2, 1) both, swell 26s ease-in-out 0.8s infinite alternate; }
-.hero figure[data-reveal="go"] img { animation: photo 1.2s ease-out 0.45s both; }
+.hero figure[data-reveal="go"] .shot { animation: photo 1.2s ease-out 0.45s both; }
 @keyframes photo { from { opacity: 0; transform: scale(1.12); } }
 .hero [data-reveal="wait"] > p { opacity: 0; }
 .hero [data-reveal="go"] > p { animation: rise 0.6s ease-out 0.45s both; }
