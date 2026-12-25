@@ -57,7 +57,7 @@ export default function PaperDesk({ opening }: { opening: Trade }) {
 
   const cases: { name: string; hint: string; change: Partial<Inputs>; says: string }[] = [
     { name: "The rate shock", hint: "10-year rises, November 2021", change: {}, says: "The Fed had not raised its rate yet. Its first rise came in March 2022, and the 10-year yield almost tripled within the year." },
-    { name: "A crisis begins", hint: "The curve gets steeper, July 2007", change: { line: "2s10s", start: "2007-07-06" }, says: "From September 2007 the Fed cut its rate, from 5.25% to 2% by the next spring. Short yields fell much more than long ones, so the gap opened." },
+    { name: "A crisis begins", hint: "The curve gets steeper, July 2007", change: { line: "2s10s", start: "2007-07-06" }, says: "From September 2007 the Fed cut its rate, from 5.25% to 2% by the next spring. Short yields fell much more than long ones, so the gap opened. Most of the profit came from the loan behind the trade, which got much cheaper." },
     { name: "Right, but too early", hint: "The same bet in July 2022", change: { line: "2s10s", start: "2022-07-08" }, says: "The gap had just gone below zero. It did open again, but more than two years later. In between it went to −108 bp, and waiting cost money as well." },
     { name: "A rough ride", hint: "10-year falls, February 2020", change: { view: "down", start: "2020-02-14", months: "3" }, says: "The pandemic pushed the yield to 0.54%. Seven trading days later it was back at 1.18%, and most of the profit was gone. Then it fell again." },
     { name: "Paid to wait", hint: "10-year falls, January 2012", change: { view: "down", start: "2012-01-06" }, says: "The yield ended the year almost where it began. The trade made money anyway, because the note paid more than the loan cost and rolled down the curve." },
@@ -73,11 +73,13 @@ export default function PaperDesk({ opening }: { opening: Trade }) {
         </LabSay>;
 
   const [carry, roll, moves, bend] = r.parts;
+  const loans = held && held.length > 1 ? ` An overnight loan cost ${formatYield(held[0][2])} a year on the first day and ${formatYield(held[held.length - 1][2])} on the last.` : "";
+  const plain = (r.level[1] - r.level[0]) * size * (view === "up" ? 1 : -1); // a gap's move at the size of the first day
   const steps: Step[] = [
-    { name: "Carry", desk: "Interest", value: carry, about: `Interest on what you own, less interest on what you owe. ${carry < 0 ? "Holding this trade cost money every day." : "Holding this trade paid you every day."} If you sell a note short, you owe its interest, and you earn some on the cash from the sale.` },
+    { name: "Carry", desk: "Interest", value: carry, about: `Interest on what you own, less interest on what you owe. ${carry < 0 ? "Over the whole time, holding this trade cost money." : "Over the whole time, holding this trade paid you."} If you sell a note short, you owe its interest, and you earn some on the cash from the sale.${loans}` },
     { name: "Roll-down", desk: "Getting shorter", value: roll, about: "Every note gets shorter with time, so it moves to another point on the curve. This is what that alone was worth, on the curve of the first day." },
     { name: line.gap ? "Yields moved" : "The yield moved", desk: "DV01 × move", value: moves, about: line.gap
-      ? `${line.name} went from ${level(r.level[0])} to ${level(r.level[1])}. A shorter note reacts less and less to its yield as its end comes closer, so the sides of the trade drift apart in size.`
+      ? `${line.name} went from ${level(r.level[0])} to ${level(r.level[1])}. At ${dollars(size)} a basis point that would be ${signed(plain)}, if both sides had kept their size. But a note reacts less and less to its yield as its end comes closer, and the shortest one feels that first.`
       : `${line.name} went from ${level(r.level[0])} to ${level(r.level[1])}. Each basis point was worth ${dollars(size)} on the first day, and a little less as the note got shorter.` },
     { name: "The bend", desk: "Convexity", value: bend, about: "A price does not follow its yield in a straight line. The bend helps whoever owns a note and costs whoever sold it short, and it grows with the size of the move." },
     { name: made === "lost" ? "Your loss" : "Your profit", desk: formatDate(r.to), value: r.total, whole: true, about: "This is what you would keep, or owe, if you closed the trade at that day's yields, before any fees." },
