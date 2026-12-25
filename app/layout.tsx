@@ -5,6 +5,14 @@ import Loader from "@/components/Loader";
 import Nav from "@/components/Nav";
 import Ticker from "@/components/Ticker";
 import "./globals.css";
+import "./styles/shell.css";
+import "./styles/home.css";
+import "./styles/rates.css";
+import "./styles/time.css";
+import "./styles/deal.css";
+import "./styles/bonds.css";
+import "./styles/words.css";
+import "./styles/outlook.css";
 
 // No automatic fallback font: it would be a resized Arial.
 const syne = Syne({ subsets: ["latin"], variable: "--syne", adjustFontFallback: false });
@@ -15,7 +23,7 @@ export const metadata: Metadata = {
   title: { default: "Fixed Income Desk Toolkit", template: "%s | Desk Toolkit" },
   description: "Interactive rates, bond and credit analytics built on official market data.",
 };
-export const viewport: Viewport = { themeColor: "#f4f3ef" };
+export const viewport: Viewport = { themeColor: "#06291c" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
