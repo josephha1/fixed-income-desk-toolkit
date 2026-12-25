@@ -22,7 +22,7 @@ export const PAGES: Page[] = [
   { href: "/brief", name: "Morning brief", group: "Read", about: "One page on the market. Every number shows its source.", words: "summary trade idea print daily" },
   { href: "/lessons", name: "Lessons", group: "Learn", about: "Fourteen short days, from your first yield to a credit memo.", words: "course learn study beginner lesson day interview questions tutorial school" },
   { href: "/money", name: "Your money", group: "Learn", about: "See what a Treasury would pay you, and what could go wrong.", words: "savings calculator interest invest treasury bill inflation" },
-  { href: "/trainer", name: "Trainer", group: "Learn", about: "Three short games with real yields: curve moves, candles and desk math.", words: "quiz game steepener flattener interview practice" },
+  { href: "/trainer", name: "Trainer", group: "Learn", about: "Name curve moves, read candles, do desk math and practice an interview.", words: "quiz game steepener flattener interview questions practice clock" },
   { href: "/glossary", name: "Glossary", group: "Learn", about: "Desk words in plain English, with today's numbers.", words: "definition meaning dictionary terms" },
   { href: "/methodology", name: "How it works", group: "Learn", about: "Every formula, assumption and data source.", words: "methodology formula source assumptions data" },
 ];

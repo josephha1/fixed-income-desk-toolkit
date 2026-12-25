@@ -21,7 +21,7 @@ type Props<Q extends Question> = {
   onOther: () => void;
 };
 
-/** One round of ten questions. The three games share it: only the questions and the picture differ. */
+/** One round of ten questions. Every game but the interview uses it: only the questions and the picture differ. */
 export default function GameRound<Q extends Question>({ title, deal, how, picture, skills, best, onFinish, onOther }: Props<Q>) {
   const [round, setRound] = useState<Q[] | null>(null); // dealt in the browser, because the server and the browser would draw different questions
   const [picks, setPicks] = useState<number[]>([]);

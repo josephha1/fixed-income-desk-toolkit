@@ -15,7 +15,7 @@ import { formatDate, formatYield } from "@/lib/format";
 import * as home from "@/lib/home";
 import { IMAGES, type ImageName } from "@/lib/images";
 import { LESSONS } from "@/lib/lessonList";
-import { LENGTHS } from "@/lib/lessons";
+import { CHAPTERS, LENGTHS } from "@/lib/lessons";
 import { PAGES } from "@/lib/pages";
 import { longDate, monthOf } from "@/lib/stories";
 
@@ -54,7 +54,6 @@ function storySlides(): Slide[] {
 
 const { exits } = defaults.deal_lab.result.plan;
 const outlook = projections.recession.series[projections.recession.series.length - 1]; // the last month the New York Fed gives odds for, then the odds
-const slope = Math.round(latest.slopes["2s10s"]!);
 
 const reasons: Reason[] = [
   {
@@ -78,9 +77,9 @@ const reasons: Reason[] = [
     links: [["/lessons", "Start the first lesson"], ["/glossary", "Look up a word"], ["/trainer", "Practice on real moves"]],
   },
   {
-    ask: "Prepare for an interview", image: "hidden", value: `${slope} bp`, about: `between the 2-year and the 10-year yield, ${today}`,
-    text: "Know today's market, name a curve move on sight, and check how every number on this site is worked out.",
-    links: [["/trainer", "Take the quiz"], ["/brief", "Read the morning brief"], ["/methodology", "See every formula"]],
+    ask: "Prepare for an interview", image: "hidden", value: String(CHAPTERS.flatMap((chapter) => chapter.talks).length), about: "questions to answer out loud, against a clock",
+    text: "Speak while a candle burns down, then see which points of a strong answer you made. The morning brief gets you ready to talk about the market.",
+    links: [["/trainer?game=interview", "Start the interview"], ["/brief", "Read the morning brief"], ["/methodology", "See every formula"]],
   },
   {
     ask: "Test a buyout", image: "chrysler", value: `${exits[exits.length - 1].irr.toFixed(1)}%`, about: "a year for the buyer, if everything goes to plan. The company is made up",

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Token, Tokens } from "marked";
 import Notes from "./Notes";
-import Steps from "./Steps";
+import Ticks from "./Ticks";
 import { LESSONS } from "@/lib/lessonList";
 import { CODE } from "@/lib/owner";
 import { PAGES } from "@/lib/pages";
@@ -70,7 +70,7 @@ export default function LessonText({ blocks, tries }: { blocks: Token[]; tries?:
       const end = blocks.findIndex((later, at) => at > i && later.type === "html");
       shown.push(<details key={i}><summary>{summary[1]}</summary><div><LessonText blocks={blocks.slice(i + 1, end)} /></div></details>);
       i = end;
-    } else if (tries && token.type === "list") shown.push(<Steps key={i} lesson={tries} steps={(token as Tokens.List).items.map(item)} />);
+    } else if (tries && token.type === "list") shown.push(<Ticks key={i} of={tries} lines={(token as Tokens.List).items.map(item)} />);
     else shown.push(block(token, i));
   }
   if (tries && blocks.every((token) => token.type === "paragraph")) shown.push(<Notes key="notes" lesson={tries} />);

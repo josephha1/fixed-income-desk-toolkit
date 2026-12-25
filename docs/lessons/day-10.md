@@ -29,7 +29,7 @@ A **maintenance covenant** is tested every quarter. Most large term loans no lon
 
 <details><summary>What a strong answer includes</summary>
 
-1. Price and financing, sources and uses, cash flow paying down debt, then exit and return. Name the three drivers: growth, debt paydown and multiple.
+1. A sponsor buys a company with some of its own money and a lot of debt. The price is EBITDA times a multiple, and the debt and equity must add up to the price, the fees and some cash. Each year, the cash left after interest, tax and capex pays down debt. After about five years the sponsor sells, repays the debt that is left and keeps the rest. The IRR compares that with the equity it put in. Name the three drivers of the return: EBITDA growth, debt paydown and a higher multiple at the sale. Finish with a deal you know: Northline turns $1,012 million into $2,175 million, which is 2.15x and 16.5% a year.
 2. The IRR rises from 16.5% to 19.1%, and fixed charge cover falls from about 1.51x to 1.19x. The sponsor gains the upside while lenders carry more of the downside.
 3. Capex, working capital, taxes or rising floating interest can absorb the cash. EBITDA is before all four.
 

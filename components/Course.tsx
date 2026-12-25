@@ -22,7 +22,7 @@ export function CourseChart({ lengths, here, onPoint }: { lengths: number[]; her
             <Link href={address(lesson)} aria-current={lesson.slug === here ? "page" : undefined}
               aria-label={`${short(lesson)}, ${lesson.name}${done ? ", done" : ""}`}
               onPointerEnter={() => onPoint?.(i)} onFocus={() => onPoint?.(i)} onBlur={() => onPoint?.(null)}>
-              <i /><b>{short(lesson)}</b>
+              <i className="fill-candle" /><b>{short(lesson)}</b>
             </Link>
           </li>
         );

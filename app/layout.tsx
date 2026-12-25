@@ -20,6 +20,7 @@ import "./styles/home.css";
 import "./styles/rates.css";
 import "./styles/charts.css";
 import "./styles/time.css";
+import "./styles/interview.css";
 import "./styles/deal.css";
 import "./styles/bonds.css";
 import "./styles/news.css";

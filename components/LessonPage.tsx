@@ -33,6 +33,7 @@ export default function LessonPage({ slug }: { slug: string }) {
               <Words id={`${part.id}-title`}>{part.title}</Words>
               <LessonText blocks={part.blocks} tries={part.kind === "try" ? slug : undefined} />
               {part.kind === "try" && <div className="try-tools">{tools.map((tool) => <RingLink key={tool.href} href={tool.href}>{tool.name}</RingLink>)}</div>}
+              {part.kind === "questions" && <RingLink href="/trainer?game=interview">Answer them against the clock</RingLink>}
             </section>
           ))}
         </article>

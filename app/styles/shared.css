@@ -91,3 +91,18 @@ i.candle.up::before { background: var(--now); }
 .lost-links { display: flex; flex-wrap: wrap; gap: 20px 56px; padding-block: 64px 96px; }
 .lost { display: grid; justify-items: start; gap: 20px; padding-block: clamp(80px, 16vh, 180px); }
 .lost h1 { max-width: 14ch; }
+
+/* A candle that fills up from its foot. --from is where it opens and --size how tall it is, as shares of the room it has. --fill is how much of it is full */
+.fill-candle {
+  position: absolute; left: 50%; bottom: calc(var(--from) * 100%); width: min(62%, 46px); height: max(12px, calc(var(--size) * 100%)); margin: 0; translate: -50%;
+  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% var(--fill, 0%) no-repeat var(--hole, var(--paper)); border: 2px solid var(--line, var(--ink)); border-radius: 9px;
+  transition: scale 0.35s var(--float), background-size 0.6s cubic-bezier(0.3, 0, 0.2, 1);
+}
+.fill-candle::before { content: ""; position: absolute; z-index: -1; left: calc(50% - 1px); top: -13px; bottom: -13px; width: 2px; background: linear-gradient(var(--line, var(--ink)) 11px, transparent 11px calc(100% - 11px), var(--line, var(--ink)) calc(100% - 11px)); }
+
+/* A list with a candle to tick on every line */
+.tick-list { list-style: none; padding: 0; }
+.tick-list label { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 18px; padding: 12px 0; cursor: pointer; }
+.tick-list li + li { border-top: 1px solid var(--rule); }
+.tick-list input { appearance: none; width: 24px; height: 34px; margin: 0; border: 2px solid var(--ink); border-radius: 8px; background: linear-gradient(var(--tick, var(--ink)), var(--tick, var(--ink))) 0 100% / 100% 0 no-repeat; cursor: pointer; transition: background-size 0.4s cubic-bezier(0.3, 0, 0.2, 1); }
+.tick-list input:checked { background-size: 100% 100%; }

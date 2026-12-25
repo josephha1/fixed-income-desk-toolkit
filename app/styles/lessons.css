@@ -4,12 +4,6 @@
   .course-chart { --line: var(--ink); --hole: var(--paper); display: flex; list-style: none; padding: 0 0 34px; }
   .course-chart li { flex: 1; min-width: 0; }
   .course-chart a { position: relative; display: block; height: 100%; border-radius: 12px; text-decoration: none; }
-  .course-chart i {
-    position: absolute; left: 50%; bottom: calc(var(--from) * 100%); width: min(62%, 46px); height: max(12px, calc(var(--size) * 100%)); margin: 0; translate: -50%;
-    background: linear-gradient(var(--accent), var(--accent)) 0 100% / 100% var(--fill, 0%) no-repeat var(--hole); border: 2px solid var(--line); border-radius: 9px;
-    transition: scale 0.35s var(--float), background-size 0.6s cubic-bezier(0.3, 0, 0.2, 1);
-  }
-  .course-chart i::before { content: ""; position: absolute; z-index: -1; left: calc(50% - 1px); top: -13px; bottom: -13px; width: 2px; background: linear-gradient(var(--line) 11px, transparent 11px calc(100% - 11px), var(--line) calc(100% - 11px)); }
   .course-chart b { position: absolute; left: 50%; top: calc(100% + 8px); translate: -50%; min-width: 26px; padding: 0 5px; border-radius: 99px; text-align: center; font: 500 14px/26px var(--mono); }
   .course-chart .done { --fill: 100%; }
   .course-chart a:is(:hover, :focus-visible, [aria-current]) b { background: var(--line); color: var(--hole); }
@@ -72,11 +66,7 @@
   .lesson-text .try, .lesson-text .questions { margin-top: 72px; padding: clamp(28px, 4.4vw, 60px); }
   .try { background: var(--accent); border-radius: 48px 48px 48px 130px; }
   .try > p + p { margin-top: 18px; } .try a:hover { background: var(--ink); color: var(--accent); }
-  .try .steps { list-style: none; padding: 0; }
-  .steps label { display: grid; grid-template-columns: 30px minmax(0, 1fr); gap: 18px; padding: 12px 0; cursor: pointer; }
-  .steps li + li { margin-top: 0; border-top: 1px solid #7fa51a; }
-  .steps input { appearance: none; width: 24px; height: 34px; margin: 0; border: 2px solid var(--ink); border-radius: 8px; background: linear-gradient(var(--ink), var(--ink)) 0 100% / 100% 0 no-repeat; cursor: pointer; transition: background-size 0.4s cubic-bezier(0.3, 0, 0.2, 1); }
-  .steps input:checked { background-size: 100% 100%; }
+  .lesson-text .tick-list { --rule: #7fa51a; padding: 0; } .lesson-text .tick-list li + li { margin-top: 0; }
   .notes { display: block; margin-top: 24px; } .notes span { font: 13px/1.5 var(--mono); }
   .notes textarea { display: block; width: 100%; margin-top: 8px; padding: 18px 20px; font: 18px/1.5 var(--body); color: var(--ink); background: var(--note); border: 2px solid var(--ink); border-radius: 26px; resize: vertical; }
   .try-tools { display: flex; flex-wrap: wrap; gap: 14px 40px; margin-top: 28px; padding: 22px 0 0 clamp(0px, 3vw, 36px); }

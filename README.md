@@ -21,7 +21,7 @@ Python does the finance, and Next.js draws the pages.
 | Chart desk | Candle charts of 13 lines, such as the 10-year yield, with zoom, measuring, replay and event flags |
 | Time machine | Tells seven turning points as a story, then replays any week since 2006 |
 | Lessons | Teaches the subject in 14 short days and one extra, each with something to try. Your browser remembers what you finished |
-| Trainer | Three short games: name the curve move, read the candle, and desk math |
+| Trainer | Three short games (name the curve move, read the candle, desk math) and a practice interview against a clock |
 | Curve lab | Turns par yields into zero rates and forward rates, and checks what past curves said |
 | Credit | Shows SOFR inside the Fed's range, corporate spreads and a market stress index, and builds a borrowing cost |
 | Bond lab | Prices a bond, measures its risk and sizes a Treasury hedge |

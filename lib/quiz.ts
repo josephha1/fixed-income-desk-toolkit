@@ -1,11 +1,11 @@
-// What the three games on /trainer share. This file has no imports, so plain Node can test it: tests/deskMath.test.mjs.
+// What the games on /trainer share. This file has no imports, so plain Node can test it: tests/deskMath.test.mjs.
 
 /** slip says what went wrong when a wrong answer is picked. The right answer has none. */
 export type Answer = { text: string; slip: string; /** What to practise after this mistake. Without it, the kind of the question. */ skill?: string };
 export type Question = { kind: string; ask: string; source: string; answers: Answer[]; right: number; working: string[] };
 export type Skill = { name: string; tip: string; href: string; link: string };
 export type Result = { question: Question; picked: number };
-export type GameId = "moves" | "candles" | "math";
+export type GameId = "moves" | "candles" | "math" | "interview";
 export type Random = () => number;
 
 export const ROUND = 10; // questions
@@ -49,6 +49,7 @@ export function weakest(results: Result[]): { skill: string; missed: number } | 
 }
 
 // The best score of each game stays in this browser. A browser may block storage, and then there is no best score.
+// The interview has no score: lib/progress.ts keeps the points that were made.
 const KEY = "trainer-best";
 export type Best = Partial<Record<GameId, number>>;
 export function readBest(): Best {

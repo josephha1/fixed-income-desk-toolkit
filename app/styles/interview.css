@@ -1,0 +1,56 @@
+/* The interview in the trainer: the question, the candle that burns down while you answer, and a small candle for every question */
+:where(main[data-page="trainer"]) {
+  .talk { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); grid-template-rows: auto 1fr; gap: 30px clamp(32px, 5vw, 88px); align-items: start; }
+  .talk-ask { animation: rise 0.45s ease-out; } .talk-ask p { margin-bottom: 14px; font: 14px/1.5 var(--mono); color: var(--quiet); }
+  .talk-ask h3 { margin: 0; font: 700 clamp(26px, 3.1vw, 52px)/1.06 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .talk-told { min-height: 260px; max-width: 720px; } .talk-told > p { font-size: 18px; text-wrap: pretty; }
+  .talk-told h4 { margin-bottom: 6px; font: 700 clamp(24px, 2.3vw, 36px)/1.1 var(--display); letter-spacing: -0.03em; outline: 0; }
+  .talk-told .tick-list { --tick: var(--accent); margin-top: 14px; font-size: 18px; line-height: 1.45; }
+  .talk-next { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; margin-top: 22px; }
+
+  /* The clock */
+  .talk-clock { grid-area: 1 / 2 / 3; position: sticky; top: 96px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(172px, 1fr); grid-template-rows: 1fr auto; gap: 18px 20px; align-items: end; padding: 24px 30px 30px; overflow: clip; background: var(--ink); color: var(--paper); border-radius: 64px 36px 84px 42px; }
+  .burning { grid-row: 1 / 3; }
+  .talk-clock b { display: block; font: 500 clamp(50px, 5.4vw, 92px)/1 var(--mono); letter-spacing: -0.09em; } .talk-clock [role="timer"] { font-size: 16px; line-height: 1.35; color: #cfe3d6; }
+  .talk-clock [role="timer"] b { margin: 0 0 8px -0.05em; color: #fff; } .talk-clock .late b { color: var(--accent); }
+  .talk-clock > :nth-child(n + 4) { position: relative; grid-column: 1 / -1; }
+  .talk-buttons { position: relative; display: grid; gap: 10px; } .talk-clock .btn { min-height: 50px; padding-inline: 14px; border-color: #6fae92; } .talk-next .btn { min-height: 50px; padding-inline: 26px; }
+  .talk-clock .btn:hover { background: #17503a; } .talk-clock .btn.primary { border-color: var(--accent); color: var(--ink); } .talk-clock .btn.primary:hover { background: #fff; }
+  .talk-clock :focus-visible { outline-color: var(--accent); }
+  .talk-clock label { display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 12px; align-items: center; min-height: 44px; font-size: 15px; line-height: 1.4; color: #cfe3d6; cursor: pointer; }
+  .talk-clock input { appearance: none; width: 26px; height: 26px; margin: 0; border: 2px solid #6fae92; border-radius: 50%; cursor: pointer; } .talk-clock input:checked { border-color: var(--accent); background: radial-gradient(var(--accent) 48%, transparent 54%); }
+  .on-air::before { content: ""; display: inline-block; width: 12px; height: 12px; margin-right: 10px; border-radius: 50%; background: var(--accent); animation: on-air 1.2s ease-in-out infinite alternate; }
+
+  .burning { display: block; width: 100%; height: auto; overflow: visible; } .burning text { font: 15px var(--mono); fill: #a9c6b6; }
+  .burning .level { stroke: #2f6b52; stroke-width: 1.5; stroke-dasharray: 2 6; } .burnt { fill: none; stroke: #2f6b52; stroke-width: 2; }
+  .burning .wick { stroke: #fff; stroke-width: 5; stroke-linecap: round; } .burning .body { fill: var(--accent); }
+  .flame { transform: scale(0); transform-origin: 0 -20px; transition: transform 0.2s ease-in; } .lit .flame { transform: none; transition: transform 0.6s var(--float); }
+  .flame path { fill: #fff; transform-origin: 0 -20px; } .flame path + path { fill: var(--accent); }
+  .lit .flame path { animation: flicker 1.3s ease-in-out infinite alternate; } .lit .flame path + path { animation-duration: 0.8s; }
+  .glow { opacity: 0; transition: opacity 0.5s; } .lit .glow { opacity: 1; }
+  .smoke { fill: none; stroke: #a9c6b6; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.5 2; opacity: 0; } .smoking .smoke { animation: smoke 1.8s ease-out both; }
+
+  /* A small candle for every question */
+  .board { display: grid; grid-template-columns: minmax(200px, 3fr) minmax(0, 9fr); gap: 20px clamp(32px, 5vw, 88px); align-items: end; margin-top: clamp(48px, 6vw, 96px); padding-top: 36px; border-top: 1px solid var(--rule); }
+  .board h3 { margin: 0 0 10px; font: 700 clamp(24px, 2.3vw, 36px)/1.1 var(--display); letter-spacing: -0.03em; }
+  .talks { --line: var(--ink); display: flex; gap: clamp(10px, 2vw, 40px); list-style: none; padding: 14px 0 0; }
+  .talks li { flex: 1; min-width: 0; text-align: center; } .talks div { display: flex; height: 126px; }
+  .talks button { position: relative; flex: 1; min-width: 24px; padding: 0; border: 0; border-radius: 12px; background: none; }
+  .talks button:not(.tried) { --line: var(--quiet); } .talks button:not(.tried) i { border-style: dashed; }
+  .talks button:is(:hover, :focus-visible) i { scale: 1.12; }
+  .talks [aria-current] i { --line: var(--ink); border-width: 3px; }
+  .talks [aria-current]::after { content: ""; position: absolute; left: calc(50% - 5px); top: calc(100% + 16px); width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+  .talks a { display: inline-block; margin-top: 30px; font: 14px/1.7 var(--mono); }
+
+  @media (max-width: 960px) {
+    .talk { grid-template-columns: minmax(0, 1fr); gap: 20px; } .talk-told { min-height: 200px; } .talk-told > p, .talk-told .tick-list { font-size: 17px; } .talk-told h4 { scroll-margin-top: 90px; }
+    .talk-clock { grid-area: auto; position: static; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 16px 20px; margin-inline: calc(-1 * var(--gutter)); padding: 10px var(--gutter) 24px; border-radius: 34px 26px 54px 28px; }
+    .burning text { font-size: 20px; }
+    .board { grid-template-columns: minmax(0, 1fr); margin-top: 44px; padding-top: 28px; }
+    .talks { flex-wrap: wrap; gap: 20px 14px; } .talks li { flex: 0 0 calc((100% - 42px) / 4); } .talks div { height: 92px; } .talks a { font-size: 13px; }
+  }
+  [data-still] & :is(.talk-ask, .flame path, .smoke, .on-air::before) { animation: none; } [data-still] & :is(.flame, .glow) { transition: none; }
+}
+@keyframes flicker { 0% { transform: none; } 30% { transform: scale(0.93, 1.08) skewX(3deg); } 60% { transform: scale(1.05, 0.93) skewX(-4deg); } 100% { transform: scale(0.97, 1.05) skewX(2deg); } }
+@keyframes smoke { from { stroke-dashoffset: 0.5; opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes on-air { to { opacity: 0.25; } }
