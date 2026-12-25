@@ -6,7 +6,7 @@ import CurveChart from "./CurveChart";
 import Hero from "./Hero";
 import SlopeChart from "./SlopeChart";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
-import { MOVE_MEANING } from "@/lib/moves";
+import { explainMove } from "@/lib/moves";
 import type { Curve, Tenor, Week } from "@/lib/types";
 
 const YieldSurface = dynamic(() => import("./YieldSurface"), {
@@ -91,7 +91,7 @@ export default function TimeMachine({ tenors, latest, weeks }: Props) {
           {move && (
             <>
               <h3>Prior 3 months: {move.name.toLowerCase()}</h3>
-              <p>2Y {formatBp(move.short_bp)}, 10Y {formatBp(move.long_bp)}. {MOVE_MEANING[move.name]}</p>
+              <p>2Y {formatBp(move.short_bp)}, 10Y {formatBp(move.long_bp)}. {explainMove(move)}</p>
             </>
           )}
         </aside>

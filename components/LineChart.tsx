@@ -23,6 +23,8 @@ type Props = {
   markers?: number[];
   zero?: boolean;
   height?: number;
+  /** Filled ranges: a CSS class, then [x, low, high] points. The edges must also be series. */
+  areas?: { color: string; points: [number, number, number][] }[];
 };
 
 const LEFT = 58, RIGHT = 16, TOP = 12, BOTTOM = 28;
@@ -32,7 +34,7 @@ function niceStep(span: number) {
   return [1, 2, 2.5, 5, 10].map((n) => n * power).find((n) => n >= rough)!;
 }
 
-export default function LineChart({ label, series, formatX, formatY, xTicks, tickX = formatX, bands = [], markers = [], zero = false, height: H = 280 }: Props) {
+export default function LineChart({ label, series, formatX, formatY, xTicks, tickX = formatX, bands = [], markers = [], zero = false, height: H = 280, areas = [] }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(760);
   const [active, setActive] = useState<number | null>(null);
@@ -69,6 +71,9 @@ export default function LineChart({ label, series, formatX, formatY, xTicks, tic
             <line x1={LEFT} x2={W - RIGHT} y1={y(t)} y2={y(t)} className={Math.abs(t) < step / 100 ? "zero" : "gridline"} />
             <text x={LEFT - 8} y={y(t) + 4} textAnchor="end">{formatY(Math.abs(t) < step / 100 ? 0 : t)}</text>
           </g>
+        ))}
+        {areas.map((a) => (
+          <path key={a.color} className={a.color} d={`M${a.points.map(([px, , top]) => `${x(px)},${y(top)}`).join("L")}L${[...a.points].reverse().map(([px, low]) => `${x(px)},${y(low)}`).join("L")}Z`} />
         ))}
         {xTicks.filter((_, i) => (xTicks.length - 1 - i) % every === 0).map((t) => (
           <text key={t} x={x(t)} y={H - 8} textAnchor="middle">{tickX(t)}</text>

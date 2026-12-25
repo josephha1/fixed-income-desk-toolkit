@@ -4,7 +4,7 @@ EBITDA is not cash. In year 1 Northline earns $214 million of EBITDA. Taxes, cap
 
 ## The cash sweep
 
-The term loan requires 1% a year. After that, 75% of spare cash must also repay the loan. This is the **cash sweep**. Every dollar repaid cuts next year's interest, so free cash flow grows from $53 million to $122 million by year 5.
+The term loan requires 1% a year. After that, 75% of spare cash must also repay the loan. This is the **cash sweep**. Every dollar repaid cuts next year's interest, so free cash flow grows from $53 million to $123 million by year 5.
 
 If cash runs short, the company draws its revolver. If that is full too, it has run out of money. The model shows this as a gap and never hides it.
 

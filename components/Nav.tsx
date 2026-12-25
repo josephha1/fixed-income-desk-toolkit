@@ -5,6 +5,9 @@ import { usePathname } from "next/navigation";
 
 const PAGES = [
   ["/rates", "Rates"],
+  ["/news", "News"],
+  ["/projections", "Projections"],
+  ["/brief", "Brief"],
   ["/deal-lab", "Deal lab"],
   ["/time-machine", "Time machine"],
   ["/curve-lab", "Curve lab"],

@@ -4,7 +4,7 @@ Open the **Bond lab**. Numbers use Treasury yields from December 24, 2026.
 
 ## Price is a sum of discounted payments
 
-A bond is a list of payments. Its price is what those payments are worth today. The example bond pays a 6.5% coupon for eight years while the market wants 7.5%. Buyers will not pay $100 for a below-market coupon, so it trades at **94.07**. The $5.93 discount makes up for the lower coupon.
+A bond is a list of payments. Its price is what those payments are worth today. The example bond pays a 6.5% coupon for eight years while the market wants 7.5%. Buyers will not pay $100 for a below-market coupon, so it trades at **94.06**. The $5.94 discount makes up for the lower coupon.
 
 Price and yield always move in opposite directions. A trader hears "yields are up" and knows bond holders lost money.
 

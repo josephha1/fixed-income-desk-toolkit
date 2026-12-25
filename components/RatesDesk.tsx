@@ -4,7 +4,7 @@ import { useState } from "react";
 import CurveChart from "./CurveChart";
 import Hero from "./Hero";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
-import { MOVE_MEANING } from "@/lib/moves";
+import { explainMove } from "@/lib/moves";
 import type { Comparison, Curve, Tenor } from "@/lib/types";
 
 type Props = { tenors: Tenor[]; latest: Curve; comparisons: Comparison[] };
@@ -66,7 +66,7 @@ export default function RatesDesk({ tenors, latest, comparisons }: Props) {
       {base.move && (
         <p className="move">
           <b>{base.move.name}</b> since {formatDate(base.curve.date)}: 2Y {formatBp(base.move.short_bp)},
-          10Y {formatBp(base.move.long_bp)}. {MOVE_MEANING[base.move.name]}
+          10Y {formatBp(base.move.long_bp)}. {explainMove(base.move)}
         </p>
       )}
 

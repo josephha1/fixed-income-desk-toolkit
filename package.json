@@ -6,6 +6,8 @@
     "build": "next build",
     "start": "next start",
     "prepare-engine": "node scripts/prepare-engine.mjs",
+    "snapshot-news": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/snapshot-news.mjs",
+    "test:news": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/news.test.mjs",
     "predev": "npm run prepare-engine",
     "prebuild": "npm run prepare-engine"
   },

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import Link from "next/link";
 import { Instrument_Sans, JetBrains_Mono, Syne } from "next/font/google";
 import Loader from "@/components/Loader";
 import Nav from "@/components/Nav";
@@ -28,7 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <strong>Desk Toolkit</strong>
           <p>
             Treasury yields: <a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">US Treasury daily par yield curve</a>.
-            Educational project, not investment advice.
+            Educational project, not investment advice. <Link href="/methodology">Methodology and data sources</Link>.
           </p>
         </footer>
       </body>

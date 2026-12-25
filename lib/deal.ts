@@ -34,5 +34,6 @@ export type Table = { rows: number[]; columns: number[]; cells: (number | null)[
 export type Tables = Record<"entry_exit" | "growth_margin" | "leverage_rates" | "leverage_irr", Table | null>;
 
 export const million = (v: number) => `${v < -0.5 ? "−" : ""}$${Math.abs(Math.round(v)).toLocaleString("en-US")}m`;
-export const times = (v: number, digits = 1) => `${v.toFixed(digits)}x`;
+/** "n/m" means not meaningful: a ratio to EBITDA says nothing once EBITDA is zero or negative. */
+export const times = (v: number, digits = 1) => (Math.abs(v) > 9999 ? "n/m" : `${v.toFixed(digits)}x`);
 export const percent = (v: number, digits = 1) => `${v < 0 ? "−" : ""}${Math.abs(v).toFixed(digits)}%`;

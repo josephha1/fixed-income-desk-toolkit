@@ -1,5 +1,7 @@
 // Official US recession months from the National Bureau of Economic Research, nber.org
 export const RECESSIONS: [string, string][] = [
+  ["1960-04-01", "1961-02-28"],
+  ["1969-12-01", "1970-11-30"],
   ["1973-11-01", "1975-03-31"],
   ["1980-01-01", "1980-07-31"],
   ["1981-07-01", "1982-11-30"],

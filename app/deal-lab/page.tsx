@@ -13,6 +13,7 @@ export default function Page() {
     <DealLab
       latest={latest} sofr={sofr} companies={deals}
       opening={defaults.deal_lab.result as never} openingTables={defaults.sensitivities.result as never}
+      openingMemo={defaults.credit_memo.result as never}
     />
   );
 }

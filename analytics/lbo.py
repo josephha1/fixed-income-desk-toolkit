@@ -28,7 +28,7 @@ def rate_path(par_yields, sofr, follow_forwards, shock_bp=0):
     """
     if follow_forwards:
         curve = build_zero_curve(par_yields)
-        base = [forward_rate(curve, year, year + 1) for year in range(HOLD_LIMIT)]
+        base = [forward_rate(curve, year, 1) for year in range(HOLD_LIMIT)]
     else:
         base = [sofr] * HOLD_LIMIT
     return [max(rate + shock_bp / 100, 0) for rate in base]
@@ -146,7 +146,8 @@ def run_deal(deal, par_yields, sofr, ebitda_shock=0, rate_shock=0):
             "fixed_charge_cover": (ebitda - capex - tax) / fixed_charges if fixed_charges else 99.0,
             "fcf_to_debt": free_cash / debt * 100 if debt else 100.0,
             "liquidity": cash + deal["revolver_size"] - revolver,
-            "covenant_tested": revolver > SPRING * deal["revolver_size"],
+            # With no first lien debt at closing there is no leverage level to test against
+            "covenant_tested": covenant > 0 and revolver > SPRING * deal["revolver_size"],
             # How far EBITDA could fall before first lien leverage hits the covenant level
             "headroom": (1 - max(first_lien - cash, 0) / covenant / safe) * 100 if covenant > 0 else 100.0,
             "balance_check": cash + working_capital + long_term_assets + fees_left - debt - book_equity,
@@ -175,7 +176,12 @@ def value_bridge(deal, result):
         "Debt paid down": (result["debt"] - deal["min_cash"]) - (last["debt"] - last["cash"]),
         "Fees": -(result["deal_fees"] + result["financing_costs"]),
     }
-    parts["Total gain"] = end["equity"] - result["equity"]
+    total = end["equity"] - result["equity"]
+    # Equity cannot go below zero. If the company is worth less than its debt, lenders take the rest.
+    lenders = total - sum(parts.values())
+    if lenders > 1e-6:
+        parts["Loss left with lenders"] = lenders
+    parts["Total gain"] = total
     return parts
 
 
@@ -229,8 +235,10 @@ def recovery(result, stressed_ebitda, multiple):
     last = result["years"][-1]
     left = max(stressed_ebitda, 0) * multiple * 0.95 + last["cash"]     # 5% goes on the bankruptcy process
     first_lien = last["loan"] + last["revolver"] + last["secured"]
+    # Unpaid bills have no security, so they stand in the queue beside the unsecured notes
+    junior = "Unsecured notes and unpaid bills" if last["unpaid"] else "Unsecured notes"
     rows = []
-    for name, owed in (("Revolver, term loan and secured notes", first_lien), ("Unsecured notes", last["unsecured"])):
+    for name, owed in (("Revolver, term loan and secured notes", first_lien), (junior, last["unsecured"] + last["unpaid"])):
         paid = min(left, owed)
         left -= paid
         rows.append({"name": name, "owed": owed, "paid": paid, "share": paid / owed * 100 if owed else None})
@@ -292,7 +300,7 @@ def sensitivities(deal, par_yields, sofr):
     entry = [deal["entry_multiple"] + step for step in (-2, -1, 0, 1, 2)]
     leaving = [deal["exit_multiple"] + step for step in (-2, -1, 0, 1, 2)]
     turns = deal["loan_turns"] + deal["secured_turns"] + deal["unsecured_turns"]
-    leverage = [turns + step for step in (-1.5, -0.75, 0, 0.75, 1.5)] if turns > 1.5 else [1, 2, 3, 4, 5]
+    leverage = [turns + step for step in (-1.5, -0.75, 0, 0.75, 1.5)] if turns > 1.5 else [turns * s for s in (0.5, 0.75, 1, 1.25, 1.5)]
     return {
         "entry_exit": table("entry_multiple", entry, "exit_multiple", leaving, irr),
         "growth_margin": table("growth", [deal["growth"] + s for s in (-4, -2, 0, 2, 4)],

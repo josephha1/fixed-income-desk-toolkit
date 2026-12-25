@@ -1,0 +1,327 @@
+{
+ "checked": "2026-12-25T04:42:29.465Z",
+ "sources": [
+  {
+   "id": "fed",
+   "ok": true,
+   "checked": "2026-12-25T04:42:29.465Z"
+  },
+  {
+   "id": "treasury",
+   "ok": true,
+   "checked": "2026-12-25T04:42:29.465Z"
+  },
+  {
+   "id": "bls",
+   "ok": false,
+   "checked": null
+  },
+  {
+   "id": "bea",
+   "ok": false,
+   "checked": null
+  },
+  {
+   "id": "sec",
+   "ok": false,
+   "checked": null
+  },
+  {
+   "id": "ecb",
+   "ok": false,
+   "checked": null
+  },
+  {
+   "id": "boe",
+   "ok": false,
+   "checked": null
+  }
+ ],
+ "items": [
+  {
+   "title": "Treasury Issues GENIUS Act Final Rule Providing Clarity for State-level Regulatory Regimes and Establishing a Transitional Safe Harbor",
+   "link": "https://home.treasury.gov/news/press-releases/sb0721/",
+   "source": "treasury",
+   "date": "2026-12-23T18:30:00.000Z"
+  },
+  {
+   "title": "Treasury, IRS Issue Final Rules to Protect Refundable Tax Credits from Abuse by Illegal Aliens",
+   "link": "https://home.treasury.gov/news/press-releases/sb0720/",
+   "source": "treasury",
+   "date": "2026-12-21T21:30:00.000Z"
+  },
+  {
+   "title": "Federal Reserve Board announces that its additional capital requirement for the largest and most complex banks will be maintained at 2026 levels through December 31, 2027, until its final rule revising the requirement takes effect",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261221a.htm",
+   "source": "fed",
+   "date": "2026-12-21T21:00:00.000Z"
+  },
+  {
+   "title": "Treasury Takes Final Step to Begin Whistleblower Awards",
+   "link": "https://home.treasury.gov/news/press-releases/sb0719/",
+   "source": "treasury",
+   "date": "2026-12-21T16:00:00.000Z"
+  },
+  {
+   "title": "FinCEN Analysis Reveals $319 Billion Linked to Identity-Related Suspicious Activity",
+   "link": "https://home.treasury.gov/news/press-releases/sb0718/",
+   "source": "treasury",
+   "date": "2026-12-18T19:00:00.000Z"
+  },
+  {
+   "title": "Bowman, Opening Remarks",
+   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261218a.htm",
+   "source": "fed",
+   "date": "2026-12-18T16:00:00.000Z",
+   "summary": "Speech At the Policy Roundtable: A Discussion with Federal and State Financial Regulators and Industry Leaders, Little Rock, Arkansas"
+  },
+  {
+   "title": "Federal Reserve Board invites comment on proposal to update more than 20 fixed-dollar thresholds across its banking regulations to reflect changes in the economy",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261217a.htm",
+   "source": "fed",
+   "date": "2026-12-17T20:30:00.000Z"
+  },
+  {
+   "title": "Federal Reserve Board issues enforcement action with former employee of Heritage State Bank",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261217a.htm",
+   "source": "fed",
+   "date": "2026-12-17T16:00:00.000Z"
+  },
+  {
+   "title": "Federal Reserve Board announces termination of enforcement action with Peoples-Marion Bancorp, Inc. and The Peoples Bank",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261217b.htm",
+   "source": "fed",
+   "date": "2026-12-17T16:00:00.000Z"
+  },
+  {
+   "title": "Treasury Announces Draft IRA Provider Criteria For TrumpIRA.gov",
+   "link": "https://home.treasury.gov/news/press-releases/sb0717/",
+   "source": "treasury",
+   "date": "2026-12-16T15:00:00.000Z"
+  },
+  {
+   "title": "Treasury Sanctions Corruption-Fueled Bahamian Drug Trafficking Network Threatening the United States",
+   "link": "https://home.treasury.gov/news/press-releases/sb0716/",
+   "source": "treasury",
+   "date": "2026-12-16T14:57:00.000Z"
+  },
+  {
+   "title": "Bowman, Cross Currents in the U.S. Economy and Outlook for Monetary Policy",
+   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261216a.htm",
+   "source": "fed",
+   "date": "2026-12-16T14:00:00.000Z",
+   "summary": "Speech At \"Balancing Innovation with Ideals and Integrity: Evolution and Revolution with Lessons from Legacies\" Yale CEO Summit hosted by the Chief Executive Leadership Institute, Yale School of Management, New York, New York"
+  },
+  {
+   "title": "READOUT: Secretary Bessent’s Meeting with UK Chancellor of the Exchequer John Healey",
+   "link": "https://home.treasury.gov/news/press-releases/sb0715/",
+   "source": "treasury",
+   "date": "2026-12-16T13:30:00.000Z"
+  },
+  {
+   "title": "READOUT: Secretary Bessent’s Meeting with French President Emmanuel Macron",
+   "link": "https://home.treasury.gov/news/press-releases/sb0714/",
+   "source": "treasury",
+   "date": "2026-12-16T13:15:00.000Z"
+  },
+  {
+   "title": "READOUT: Secretary Bessent’s Meeting with Argentina Minister of Economy Luis Caputo",
+   "link": "https://home.treasury.gov/news/press-releases/sb0713/",
+   "source": "treasury",
+   "date": "2026-12-15T23:35:00.000Z"
+  },
+  {
+   "title": "Treasury International Capital Data for October",
+   "link": "https://home.treasury.gov/news/press-releases/sb0712/",
+   "source": "treasury",
+   "date": "2026-12-15T21:00:00.000Z"
+  },
+  {
+   "title": "Bowman, Introductory Remarks",
+   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm",
+   "source": "fed",
+   "date": "2026-12-15T12:00:00.000Z",
+   "summary": "Speech At the Financial Stability Board Virtual Outreach Event on the Consultation Report for Regulatory and Supervisory Modernisation (via pre-recorded video)"
+  },
+  {
+   "title": "Cook, Continuous Improvement in Financial Stability Analysis",
+   "link": "https://www.federalreserve.gov/newsevents/speech/cook20261211a.htm",
+   "source": "fed",
+   "date": "2026-12-11T19:15:00.000Z",
+   "summary": "Speech At the New York Association for Business Economics, New York, New York"
+  },
+  {
+   "title": "Federal Reserve Board issues enforcement actions with former employee of BancFirst, former employee of Bank of Hawaii, and former employee of Frost Bank",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261211a.htm",
+   "source": "fed",
+   "date": "2026-12-11T16:00:00.000Z"
+  },
+  {
+   "title": "Agencies issue final rules to modernize the regulatory capital framework and maintain the strength of the banking system",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261210a.htm",
+   "source": "fed",
+   "date": "2026-12-10T16:45:00.000Z"
+  },
+  {
+   "title": "Federal Reserve issues FOMC statement",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209a.htm",
+   "source": "fed",
+   "date": "2026-12-09T19:00:00.000Z"
+  },
+  {
+   "title": "Federal Reserve Board and Federal Open Market Committee release economic projections from the December 8-9 FOMC meeting",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261209b.htm",
+   "source": "fed",
+   "date": "2026-12-09T19:00:00.000Z"
+  },
+  {
+   "title": "Federal Reserve Board announces approval of application by First Bancorp",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261204a.htm",
+   "source": "fed",
+   "date": "2026-12-04T21:30:00.000Z"
+  },
+  {
+   "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261201a.htm",
+   "source": "fed",
+   "date": "2026-12-01T21:00:00.000Z"
+  },
+  {
+   "title": "Agencies announce dollar thresholds for smaller loan exemption from appraisal requirements for higher-priced mortgage loans",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125a.htm",
+   "source": "fed",
+   "date": "2026-11-25T20:00:00.000Z"
+  },
+  {
+   "title": "Agencies announce dollar thresholds for applicability of truth in lending and consumer leasing rules for consumer credit and lease transactions",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125b.htm",
+   "source": "fed",
+   "date": "2026-11-25T20:00:00.000Z"
+  },
+  {
+   "title": "Bowman, Modernizing Banking Supervision: A Shared Agenda for the Americas",
+   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261125a.htm",
+   "source": "fed",
+   "date": "2026-11-25T12:25:00.000Z",
+   "summary": "Speech At the ASBA–BCBS–FSI High-Level Meeting for the Americas on Banking Supervision, Bras&iacute;lia, Brazil (via pre-recorded video)"
+  },
+  {
+   "title": "Minutes of the Board's discount rate meetings on October 19 and October 28, 2026",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
+   "source": "fed",
+   "date": "2026-11-24T19:00:00.000Z"
+  },
+  {
+   "title": "Federal Reserve announces College Fed Challenge winners",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261120b.htm",
+   "source": "fed",
+   "date": "2026-11-20T21:15:00.000Z"
+  },
+  {
+   "title": "Cook, The U.S. Economy in Global Context",
+   "link": "https://www.federalreserve.gov/newsevents/speech/cook20261120a.htm",
+   "source": "fed",
+   "date": "2026-11-20T17:15:00.000Z",
+   "summary": "Speech At the XXIX Annual Conference of the Central Bank of Chile, Santiago, Chile"
+  },
+  {
+   "title": "Federal Reserve Board releases results from survey of senior financial officers at banks about their strategies and practices for managing reserve balances",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261120a.htm",
+   "source": "fed",
+   "date": "2026-11-20T15:00:00.000Z"
+  },
+  {
+   "title": "Waller, Opening Remarks",
+   "link": "https://www.federalreserve.gov/newsevents/speech/waller20261120a.htm",
+   "source": "fed",
+   "date": "2026-11-20T13:25:00.000Z",
+   "summary": "Speech At the 2026 College Fed Challenge Finals, Board of Governors of the Federal Reserve System, Washington, D.C."
+  },
+  {
+   "title": "Federal Reserve Board issues enforcement action with former employee of First Security Bancorp",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/enforcement20261119a.htm",
+   "source": "fed",
+   "date": "2026-11-19T16:00:00.000Z"
+  },
+  {
+   "title": "Jefferson, Monetary Policy amid Frequent and Complex Shocks",
+   "link": "https://www.federalreserve.gov/newsevents/speech/jefferson20261119a.htm",
+   "source": "fed",
+   "date": "2026-11-19T14:25:00.000Z",
+   "summary": "Speech At the International Monetary Fund and Central Bank of Brazil Conference “A Quarter Century of Inflation Targeting in Latin America: Progress, Challenges, and the Road Ahead,” Bras&iacute;lia, Brazil"
+  },
+  {
+   "title": "Minutes of the Federal Open Market Committee, October 27-28, 2026",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261118a.htm",
+   "source": "fed",
+   "date": "2026-11-18T19:00:00.000Z"
+  },
+  {
+   "title": "Barr, Investing in America’s Underserved Communities",
+   "link": "https://www.federalreserve.gov/newsevents/speech/barr20261118a.htm",
+   "source": "fed",
+   "date": "2026-11-18T18:35:00.000Z",
+   "summary": "Speech At Making Missing Markets: Catalyzing Capital and Igniting Innovation, Federal Reserve Bank of New York, New York, New York"
+  },
+  {
+   "title": "Waller, Considerations at the Intersection of Payments and Tokenized Markets",
+   "link": "https://www.federalreserve.gov/newsevents/speech/waller20261117a.htm",
+   "source": "fed",
+   "date": "2026-11-17T14:10:00.000Z",
+   "summary": "Speech At “Navigating the Future of Banking and Payments,” The Clearing House Annual Conference 2026, New York, New York"
+  },
+  {
+   "title": "Warsh, Opening Remarks",
+   "link": "https://www.federalreserve.gov/newsevents/speech/warsh20261116a.htm",
+   "source": "fed",
+   "date": "2026-11-16T17:00:00.000Z",
+   "summary": "Speech At the Productivity and Jobs Task Force Conference, hosted by the Federal Reserve Board and the Federal Reserve Bank of San Francisco, San Francisco, California"
+  },
+  {
+   "title": "Barr, Some Potential Financial Stability Implications of Artificial Intelligence",
+   "link": "https://www.federalreserve.gov/newsevents/speech/barr20261116a.htm",
+   "source": "fed",
+   "date": "2026-11-16T10:00:00.000Z",
+   "summary": "Speech At the Seventh Annual Association for Computing Machinery International Conference on Artificial Intelligence in Finance, Milan, Italy"
+  },
+  {
+   "title": "Jefferson, New Technology, Old Questions: Productivity Puzzles and the Macroeconomy",
+   "link": "https://www.federalreserve.gov/newsevents/speech/jefferson20261113a.htm",
+   "source": "fed",
+   "date": "2026-11-14T00:00:00.000Z",
+   "summary": "Speech At the University of California, San Diego Economic Roundtable, San Diego, California"
+  },
+  {
+   "title": "Agencies extend comment period for proposed third-party risk management guidance",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261113a.htm",
+   "source": "fed",
+   "date": "2026-11-13T21:15:00.000Z"
+  },
+  {
+   "title": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
+   "source": "fed",
+   "date": "2026-11-12T18:30:00.000Z"
+  },
+  {
+   "title": "Federal Reserve announces revised tentative schedule of Federal Open Market Committee meetings in 2027",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261112a.htm",
+   "source": "fed",
+   "date": "2026-11-12T17:45:00.000Z"
+  },
+  {
+   "title": "Barr, American Inequality and the Future of AI",
+   "link": "https://www.federalreserve.gov/newsevents/speech/barr20261112a.htm",
+   "source": "fed",
+   "date": "2026-11-12T15:00:00.000Z",
+   "summary": "Speech At Yale University, New Haven, Connecticut"
+  },
+  {
+   "title": "Bowman, The U.S. Economy and Considerations for Monetary Policy",
+   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261110a.htm",
+   "source": "fed",
+   "date": "2026-11-10T20:30:00.000Z",
+   "summary": "Speech At the C. Peter McColough Series on International Economics Council on Foreign Relations, Washington, D.C."
+  }
+ ]
+}

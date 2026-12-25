@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import CreditMemo, { type Memo } from "./CreditMemo";
 import { Bridge, DebtColumns, HeatTable, SourcesAndUses } from "./DealCharts";
 import Hero from "./Hero";
 import Slider from "./Slider";
@@ -10,7 +11,7 @@ import { formatBp, formatDate, formatYield } from "@/lib/format";
 import { signed } from "@/lib/money";
 import type { Curve } from "@/lib/types";
 
-type Props = { latest: Curve; sofr: { date: string; sofr: number }; companies: Company[]; opening: DealResult; openingTables: Tables };
+type Props = { latest: Curve; sofr: { date: string; sofr: number }; companies: Company[]; opening: DealResult; openingTables: Tables; openingMemo: Memo };
 type Field = [key: keyof Deal, label: string, unit: string, min: number, max: number, step: number];
 
 const GROUPS: Record<string, Field[]> = {
@@ -39,10 +40,10 @@ const GROUPS: Record<string, Field[]> = {
     ["undrawn_fee", "Fee on unused part", "%", 0, 1, 0.125], ["covenant_cushion", "Covenant cushion", "%", 10, 60, 5],
   ],
 };
-const TABS = ["Structure", "Cash flow", "Returns", "Stress test", "Sensitivity"] as const;
+const TABS = ["Structure", "Cash flow", "Returns", "Stress test", "Sensitivity", "Credit memo"] as const;
 const DISTRESS = 6;
 
-export default function DealLab({ latest, sofr, companies, opening, openingTables }: Props) {
+export default function DealLab({ latest, sofr, companies, opening, openingTables, openingMemo }: Props) {
   const [company, setCompany] = useState(companies[0]);
   const [deal, setDeal] = useState(companies[0].deal);
   const [group, setGroup] = useState("Term loan");
@@ -198,6 +199,14 @@ export default function DealLab({ latest, sofr, companies, opening, openingTable
             {tables.leverage_rates && <HeatTable title="And what it does to safety" note="Lowest fixed charge cover in any year. Below 1.00x, cash flow does not cover interest and scheduled payments." table={tables.leverage_rates} rowName="Debt" columnName="Change in rates" row={(v) => times(v, 2)} column={(v) => (v ? formatBp(v) : "None")} show="cover" />}
             {tables.growth_margin && <HeatTable title="Is the plan realistic?" note="Sponsor IRR under different operating plans." table={tables.growth_margin} rowName="Growth" columnName="Margin gain a year" row={(v) => percent(v)} column={(v) => `${signed(v, 1)} pts`} />}
           </>}
+
+          {tab === "Credit memo" && (
+            <CreditMemo
+              opening={openingMemo} blocked={error}
+              isOpening={deal === companies[0].deal && miss === 20 && shock === 100 && distress === DISTRESS}
+              args={{ deal, company: company.company, result: r, ebitda_shock: miss, rate_shock: shock, distress_multiple: distress, curve_date: latest.date, sofr_date: sofr.date, sofr: sofr.sofr }}
+            />
+          )}
         </div>
       </div>
 
@@ -225,7 +234,7 @@ function YearTable({ years, covenant, title = "Year by year" }: { years: Year[];
     ["Fixed charge cover", (y) => times(y.fixed_charge_cover, 2), (y) => y.fixed_charge_cover < 1],
     ["Free cash flow to debt", (y) => percent(y.fcf_to_debt)],
     ["Cash plus unused revolver", (y) => million(y.liquidity), (y) => y.liquidity < 1],
-    ["EBITDA cushion to covenant", (y) => percent(y.headroom, 0), (y) => y.headroom < 0],
+    ["EBITDA cushion to covenant", (y) => (y.headroom < -9999 ? "n/m" : percent(y.headroom, 0)), (y) => y.headroom < 0],
   ];
   return (
     <section className="panel">
@@ -239,8 +248,10 @@ function YearTable({ years, covenant, title = "Year by year" }: { years: Year[];
         </table>
       </div>
       <p className="lead">
-        The working capital change is included in free cash flow. The revolver covenant is first lien debt, less cash, of no more than {times(covenant)} EBITDA.
-        {years.some((y) => y.covenant_tested) ? " It is being tested in this case, because over 40% of the revolver is drawn." : " It is not being tested here, because 40% or less of the revolver is drawn."}
+        The working capital change is included in free cash flow.{" "}
+        {covenant <= 0 ? "There is no first lien debt beyond cash at closing, so the revolver has no covenant to test." : `The revolver covenant is first lien debt, less cash, of no more than ${times(covenant)} EBITDA.`}
+        {covenant > 0 && (years.some((y) => y.covenant_tested) ? " It is being tested in this case, because over 40% of the revolver is drawn." : " It is not being tested here, because 40% or less of the revolver is drawn.")}
+        {years.some((y) => y.ebitda <= 0) && " n/m means not meaningful, because EBITDA is zero or negative."}
       </p>
     </section>
   );

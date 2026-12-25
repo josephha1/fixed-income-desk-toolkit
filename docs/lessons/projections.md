@@ -1,0 +1,45 @@
+# Projections: what is priced in, and what is not known
+
+Figures use the Treasury curve of December 24, 2026, and the Fed projections of December 9, 2026.
+
+## The implied curve
+
+Two ways to invest for two years: buy the 2-year, or buy the 1-year and reinvest. The **forward rate** makes them pay the same. Do this for every maturity and you get a whole future curve. One year ahead, it puts the 10-year at 5.12%, against 5.04% today.
+
+That is a **breakeven**. If the 10-year ends below 5.12%, owning it beat holding cash. Forwards also contain a **term premium**, extra pay for the risk of a longer bond, so they are not a clean reading of what investors expect.
+
+## The Fed's projections
+
+Each official writes down a rate for the end of each year. The **median** is the middle one. The **central tendency** drops the three highest and three lowest. The median for the end of 2027 is 4.6%. The matching 3-month Treasury rate implied by the curve is 4.91%. Part of that gap was there at the start: the 3-month Treasury already paid 34 bp more than the middle of the Fed's range.
+
+## The fan chart
+
+A **block bootstrap** copies random 13-week pieces of past yield changes and joins them into 1,000 paths. Whole pieces keep the way yields trend from week to week. The middle 80% of paths puts the 10-year between 3.93% and 5.97% in a year.
+
+A **back-test** asks whether that band deserves its name. Run on past dates since 2009, with only the data known then, it held the 10-year 84% of the time at one year. For the 2-year at two years it held only 70%, because the Fed moved further than the past suggested. The start dates overlap, so two-year results are worth only about 9 separate tests.
+
+## Recession odds
+
+The New York Fed's model uses one input, the 10-year minus the 3-month. Its reading for November 2027 is 15.7%. It reached 71% for May 2024, after the 2022 inversion, and the NBER has dated no recession since 2020.
+
+## Total return
+
+- **Carry:** coupon income while you wait.
+- **Roll-down:** the bond gets shorter and is priced off a different point on the curve.
+- **Price change:** what yields and spreads do to the price.
+
+If yields rise 50 bp over a year, the 10-year earns 5.10% carry and 0.27% roll-down, and loses 3.52% on price. The total is 1.85%. Its yield could rise 77 bp before the return reached zero, but only 8 bp before Treasury bills would have been better.
+
+# Interview questions
+
+1. The curve implies higher yields in a year. Does the market expect yields to rise?
+2. Why can a 2-year Treasury survive a bigger rise in yields than a 30-year?
+3. Your 80% band held the real yield 70% of the time. What does that tell you?
+
+<details><summary>What a strong answer includes</summary>
+
+1. Not necessarily. The forward is a breakeven that mixes expected rates with term premium.
+2. Its duration is short, so the same rise costs less price, and its coupon covers more of the loss. After one year the breakevens are 537 bp and 39 bp.
+3. The band was too narrow, so real risk was larger than the model showed. Mention that overlapping tests make the 70% itself uncertain.
+
+</details>

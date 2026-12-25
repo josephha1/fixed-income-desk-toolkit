@@ -1,0 +1,2 @@
+# Only for the optional AI version of the morning brief: scripts/write_brief.py
+anthropic>=2.25,<3

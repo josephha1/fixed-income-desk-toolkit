@@ -4,7 +4,7 @@ Open the **Stress test** tab.
 
 ## Limits break in an order
 
-Northline's EBITDA can miss the plan by about 25% before cash flow stops covering interest and scheduled payments. That is with rates 100 bp higher. The revolver covenant breaks at about 37%, and cash runs out at about 44%. The order matters: a covenant breach brings lenders to the table while the company still has money.
+Northline's EBITDA can miss the plan by about 25% before cash flow stops covering interest and scheduled payments. That is with rates 100 bp higher. The revolver covenant breaks at about 36%, and cash runs out at about 44%. The order matters: a covenant breach brings lenders to the table while the company still has money.
 
 ## EBITDA hurts more than rates
 

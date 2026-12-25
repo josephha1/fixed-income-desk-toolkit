@@ -9,7 +9,7 @@
 
 ## What a sponsor checks
 
-The sponsor puts in $1,012 million and gets back $2,173 million after five years. That is **2.15x its money** and an **IRR of 16.5%**. The Returns tab splits the gain: $808 million from EBITDA growth, $426 million from paying down debt, less $71 million of fees. Many sponsors target around 20%, so this deal looks fully priced.
+The sponsor puts in $1,012 million and gets back $2,175 million after five years. That is **2.15x its money** and an **IRR of 16.5%**. The Returns tab splits the gain: $808 million from EBITDA growth, $427 million from paying down debt, less $72 million of fees. Many sponsors target around 20%, so this deal looks fully priced.
 
 ## Covenants
 

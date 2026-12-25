@@ -5,12 +5,18 @@ import { latest } from "@/lib/data";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
 import defaults from "@/data/defaults.json";
 import markets from "@/data/markets.json";
+import news from "@/data/news.json";
+import projections from "@/data/projections.json";
 
 export default function Home() {
   const funding = markets.funding[markets.funding.length - 1];
   const deal = defaults.deal_lab.result.plan;
+  const odds = Number(projections.recession.series[projections.recession.series.length - 1][1]);
   const tools: Tool[] = [
     { href: "/rates", name: "Rates", image: "treasury", figure: formatYield(latest.yields["10Y"]), note: "10-year Treasury yield" },
+    { href: "/news", name: "News", image: "newspaper", figure: `${news.items.length} headlines`, note: "from official sources, checked again while you read" },
+    { href: "/projections", name: "Projections", image: "exchange", figure: `${odds.toFixed(0)}%`, note: "New York Fed recession odds, beside what the market and the Fed expect" },
+    { href: "/brief", name: "Morning brief", image: "offices", figure: "2 trade ideas", note: "and a market summary where every number shows its source" },
     { href: "/deal-lab", name: "Deal lab", image: "woolworth", figure: `${deal.exits[deal.exits.length - 1].irr.toFixed(1)}%`, note: "sponsor return on a sample buyout, before you stress it" },
     { href: "/time-machine", name: "Time machine", image: "floor", figure: "20 years", note: "of curves, crises and recessions in 3D" },
     { href: "/credit", name: "Credit", image: "fed", figure: formatYield(funding.sofr), note: "SOFR, the base rate for loans" },

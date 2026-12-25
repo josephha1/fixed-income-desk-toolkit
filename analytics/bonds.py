@@ -132,7 +132,7 @@ def bond_lab(coupon, years, quote, value, face_millions, shift_bp, par_yields):
                        "face_millions": risk["dv01"] * face_millions / hedge_risk["dv01"]})
 
     growth = 1 + yield_pct / 200
-    lowest = max(0.0, yield_pct - 4)
+    lowest = min(max(0.0, yield_pct - 4), yield_pct)  # start at zero, unless the yield is negative
     line = [lowest + i * (yield_pct + 4 - lowest) / 80 for i in range(81)]
     return {
         "yield": yield_pct, "clean": clean, "accrued": accrued, "dirty": dirty, **risk,

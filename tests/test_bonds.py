@@ -65,6 +65,14 @@ def test_hedge_matches_position_dv01():
     assert ten["face_millions"] * ten["dv01"] == pytest.approx(lab["position_dv01"])
 
 
+def test_chart_still_covers_a_negative_yield():
+    """A zero-coupon bond priced over 100 has a negative yield. The chart must still include it."""
+    lab = bond_lab(0, 5, "price", 150, 10, 100, CURVE | {"7Y": 4.2})
+    yields = [y for y, _, _ in lab["curve"]]
+    assert yields == sorted(yields)
+    assert yields[0] <= lab["yield"] <= yields[-1]
+
+
 def test_impossible_price_is_refused():
     with pytest.raises(ValueError):
         yield_from_price(5, 10, -3)

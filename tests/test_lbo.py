@@ -3,7 +3,8 @@ from pathlib import Path
 
 import pytest
 
-from analytics.lbo import breaking_points, close_deal, deal_lab, problems, rate_path, run_deal, sensitivities, value_bridge
+from analytics.lbo import breaking_points, close_deal, deal_lab, problems, rate_path, run_deal, sensitivities, value_bridge, recovery
+from analytics.zero_curve import build_zero_curve, discount
 
 YIELDS = {"6M": 4, "1Y": 4, "2Y": 4, "5Y": 4, "10Y": 4, "30Y": 4}
 DEALS = json.loads((Path(__file__).parent.parent / "data" / "deals.json").read_text())
@@ -66,6 +67,45 @@ def test_breaking_point_is_where_the_test_flips():
 def test_flat_curve_gives_flat_forwards():
     assert rate_path(YIELDS, 3, True) == pytest.approx([4] * 7)
     assert rate_path(YIELDS, 3, False, 100) == [4] * 7
+
+
+def test_each_forward_covers_one_year():
+    """On a sloped curve, year 3's rate is the one that links the year 2 and year 3 discount factors."""
+    sloped = {"6M": 3, "1Y": 3.2, "2Y": 3.5, "5Y": 4, "10Y": 4.5, "30Y": 5}
+    curve = build_zero_curve(sloped)
+    for year, rate in enumerate(rate_path(sloped, 3, True)):
+        assert (1 + rate / 200) ** 2 == pytest.approx(discount(curve, year) / discount(curve, year + 1))
+
+
+def test_no_first_lien_debt_means_no_covenant():
+    """With only unsecured notes there is no first lien leverage to test, however far the revolver is drawn."""
+    deal = {**DEAL, "loan_turns": 0, "secured_turns": 0, "unsecured_turns": 5}
+    result = run_deal(deal, YIELDS, 4, 50)
+    assert result["years"][-1]["revolver"] > 0.4 * deal["revolver_size"]
+    assert "Breaks the revolver covenant" not in [text for _, _, text in problems(result)]
+
+
+def test_bridge_adds_up_when_equity_is_wiped_out():
+    result = run_deal({**DEAL, "growth": -10, "exit_multiple": 4}, YIELDS, 4)
+    assert result["exits"][-1]["equity"] == 0
+    bridge = value_bridge(DEAL | {"growth": -10, "exit_multiple": 4}, result)
+    total = bridge.pop("Total gain")
+    assert sum(bridge.values()) == pytest.approx(total)
+
+
+def test_unpaid_bills_are_paid_before_the_sponsor():
+    result = run_deal(DEAL, YIELDS, 4, 60)
+    unpaid = result["years"][-1]["unpaid"]
+    assert unpaid > 0
+    rows = recovery(result, 1000, 10)      # a price high enough to pay everyone
+    assert sum(row["owed"] for row in rows[:-1]) == pytest.approx(result["years"][-1]["debt"])
+
+
+def test_leverage_table_has_the_deal_in_the_middle_row():
+    deal = {**DEAL, "loan_turns": 1, "secured_turns": 0, "unsecured_turns": 0}
+    table = sensitivities(deal, YIELDS, 4)["leverage_irr"]
+    assert table["rows"][2] == 1
+    assert table["cells"][2][2] == pytest.approx(run_deal(deal, YIELDS, 4)["exits"][-1]["irr"])
 
 
 def test_too_much_debt_is_refused():

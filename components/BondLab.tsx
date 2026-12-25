@@ -126,14 +126,14 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
         <section className="panel">
           <h2>Hedge the rate risk</h2>
           <p className="lead">Short this much of one new Treasury and a parallel 1 bp move in yields nets to about zero.</p>
-          <table>
+          <div className="scroll"><table>
             <thead><tr><th>Treasury</th><th>DV01 per $1 million</th><th>Short</th></tr></thead>
             <tbody>
               {r.hedges.map((h) => (
                 <tr key={h.label}><td>{h.label}</td><td>{dollars(h.dv01)}</td><td><b>${h.face_millions.toFixed(1)} million</b></td></tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
           <p className="lead">The hedge leaves you with credit risk: if this bond&apos;s spread widens, you still lose.</p>
         </section>
       </div>
