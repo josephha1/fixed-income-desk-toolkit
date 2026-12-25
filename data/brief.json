@@ -16,7 +16,7 @@
    {
     "title": "2s10s steepener",
     "idea": "Buy the 2-year Treasury and sell the 10-year, sized so both sides have the same DV01. A parallel move in yields then nets to about zero, and only the gap matters.",
-    "reasoning": "2s10s is [19 bp|slope], the [24th percentile|slope_rank] since [January 2006|slope_start]. The middle reading is [86 bp|slope_median]. The trade bets that the gap moves back towards it. History does not promise that.",
+    "reasoning": "2s10s is [19 bp|slope], the [24th percentile|slope_rank] since [January 2006|slope_start]. The middle reading is [86 bp|slope_median]. The trade bets that the gap moves back toward it. History does not promise that.",
     "risk": "The gap can keep narrowing. It narrowed [9 bp|month_slope] over the month, so recent moves are against this idea.",
     "wrong": "2s10s moves under [14 bp|slope_low], its lowest weekly reading of the past year, set on [December 11, 2026|slope_low_date]."
    },

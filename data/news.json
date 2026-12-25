@@ -1,45 +1,45 @@
 {
- "checked": "2026-12-25T19:04:48.227Z",
+ "checked": "2026-12-25T22:30:06.546Z",
  "sources": [
   {
    "id": "fed",
    "ok": true,
-   "checked": "2026-12-25T19:04:48.227Z"
+   "checked": "2026-12-25T22:30:06.546Z"
   },
   {
    "id": "nyfed",
    "ok": true,
-   "checked": "2026-12-25T19:04:48.227Z"
+   "checked": "2026-12-25T22:30:06.546Z"
   },
   {
    "id": "treasury",
    "ok": true,
-   "checked": "2026-12-25T19:04:48.227Z"
+   "checked": "2026-12-25T22:30:06.546Z"
   },
   {
    "id": "bls",
    "ok": true,
-   "checked": "2026-12-25T19:04:48.227Z"
+   "checked": "2026-12-25T22:30:06.546Z"
   },
   {
    "id": "bea",
-   "ok": true,
+   "ok": false,
    "checked": "2026-12-25T19:04:48.227Z"
   },
   {
    "id": "sec",
    "ok": true,
-   "checked": "2026-12-25T19:04:48.227Z"
+   "checked": "2026-12-25T22:30:06.546Z"
   },
   {
    "id": "ecb",
    "ok": true,
-   "checked": "2026-12-25T19:04:48.227Z"
+   "checked": "2026-12-25T22:30:06.546Z"
   },
   {
    "id": "boe",
    "ok": true,
-   "checked": "2026-12-25T19:04:48.227Z"
+   "checked": "2026-12-25T22:30:06.546Z"
   }
  ],
  "items": [
