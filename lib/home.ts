@@ -14,7 +14,7 @@ import treasury from "@/data/treasury.json";
 import type { Row } from "./candles";
 import { comparisons, latest, tenors, weeks } from "./data";
 import { formatBp, formatDate, formatYield } from "./format";
-import { SOURCES, type NewsItem } from "./news";
+import { SOURCES, topStories, type NewsItem } from "./news";
 import * as stories from "./stories";
 
 /** One candle: the day it ends, then open, high, low and close. */
@@ -87,7 +87,7 @@ function companyStory() {
 export const newsDay = (item: NewsItem) =>
   item.date ? new Date(item.date).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) : null;
 export const officeOf = (item: NewsItem) => SOURCES.find((s) => s.id === item.source)?.name ?? item.source.toUpperCase();
-export const headlines = (news.items as NewsItem[]).slice(0, 3);
+export const headlines = topStories(news.items as NewsItem[], 3);
 export const newsChecked = newsDay({ ...headlines[0], date: news.checked })!;
 
 function newsStory() {
@@ -111,7 +111,7 @@ const yearAgo = comparisons.find((c) => c.label === "1 year")!.curve;
 const shared = curve.filter(({ label }) => yearAgo.yields[label] != null).map(({ label }) => label);
 export const twoCurves = [latest, yearAgo].map((c) => ({ date: formatDate(c.date), values: shared.map((t) => c.yields[t]!) }));
 
-export const slips = news.items.slice(0, 3).map((item) => {
+export const slips = headlines.map((item) => {
   const name = SOURCES.find((s) => s.id === item.source)?.name ?? item.source;
   return { source: name.length > 15 ? item.source.toUpperCase() : name, date: item.date ? formatDate(item.date.slice(0, 10)) : "" };
 });

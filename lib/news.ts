@@ -77,7 +77,27 @@ export function topicsOf(item: Pick<NewsItem, "title" | "source">): string[] {
   const always = SOURCES.find((s) => s.id === item.source)?.topic;
   // "Federal Reserve Bank" and "Bank of England" are names, not stories about banks.
   const title = item.title.replace(/Federal Reserve Banks?|Bank of England|European Central Bank/gi, "");
-  return RULES.filter(({ id, rule }) => id === always || rule.test(title)).map(({ id }) => id);
+  // The first topic is about the Fed, so a rate decision in Frankfurt or London does not belong there.
+  return RULES.filter(({ id, rule }) => id === always || (rule.test(title) && !(id === "fed" && always === "global"))).map(({ id }) => id);
+}
+
+/** Which topics come first at the top of a page. The order is our own judgement of what moves Treasury yields most. */
+const FIRST = ["fed", "inflation", "supply", "credit"];
+const RECENT = 3 * 86_400_000;
+
+/**
+ * The stories to read first. Of those within three days of the newest one, stories about the Fed lead, then US inflation
+ * and jobs, Treasury supply, and credit. Inside a topic, and after it, the newest comes first.
+ */
+export function topStories<Item extends NewsItem>(items: Item[], count: number): Item[] {
+  const rank = (item: Item) => {
+    const topics = topicsOf(item), place = FIRST.findIndex((id) => topics.includes(id));
+    return place < 0 || topics.includes("global") ? FIRST.length : place;
+  };
+  const newest = Math.max(...items.map((item) => Date.parse(item.date ?? "") || 0));
+  const recent = items.filter((item) => item.date != null && newest - Date.parse(item.date) <= RECENT);
+  const rest = items.filter((item) => !recent.includes(item));
+  return [...recent.map((item) => ({ item, place: rank(item) })).sort((a, b) => a.place - b.place).map(({ item }) => item), ...rest].slice(0, count);
 }
 
 /** Speeches have short titles, such as "Opening Remarks", so the page says what they are. The address tells us. */

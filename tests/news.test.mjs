@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import fs from "node:fs";
 import { calendarFile, fromNewYork, inNewYork, twelveHour, upcoming, weekdays } from "../lib/calendar.ts";
-import { kindOf, loadNews, parseFeed, parseList, plainText, safeLink, SOURCES, tidy, TOPICS, topicsOf } from "../lib/news.ts";
+import { kindOf, loadNews, parseFeed, parseList, plainText, safeLink, SOURCES, tidy, TOPICS, topicsOf, topStories } from "../lib/news.ts";
 
 const NOW = Date.parse("2026-12-25T00:00:00Z");
 const rss = (items) => `\uFEFF<?xml version="1.0"?><rss version="2.0"><channel><title>Channel</title><link>https://a.gov/</link>${items}</channel></rss>`;
@@ -75,8 +75,26 @@ test("sorts headlines into topics", () => {
   assert.deepEqual(topics("Treasury announces quarterly refunding"), ["supply"]);
   assert.deepEqual(topics("CPI for all items decreases 0.1% in November", "bls"), ["inflation"]);
   assert.deepEqual(topics("Agencies finalize rule on bank loans", "fed"), ["credit"]);
-  assert.deepEqual(topics("Monetary policy decisions", "ecb"), ["fed", "global"]);
+  assert.deepEqual(topics("Monetary policy decisions", "ecb"), ["global"]);
   assert.deepEqual(topics("Report reveals $319 billion in payments"), []);
+});
+
+test("the stories to read first are about the Fed, then prices and jobs, unless they are old", () => {
+  const story = (title, source, date) => ({ title, source, date, link: `https://a.gov/${title.length}` });
+  const items = [
+    story("Interview about monetary policy", "ecb", "2026-12-24T07:00:00.000Z"),
+    story("Treasury sanctions a network", "treasury", "2026-12-23T18:00:00.000Z"),
+    story("Personal Income and Outlays, November 2026", "bea", "2026-12-23T13:30:00.000Z"),
+    story("CPI for all items decreases 0.1%", "bls", "2026-12-22T13:30:00.000Z"),
+    story("Federal Reserve issues FOMC statement", "fed", "2026-12-09T19:00:00.000Z"),
+    story("A page without a date", "nyfed", null),
+  ];
+  const order = (list, count = 9) => topStories(list, count).map((s) => items.indexOf(s));
+  assert.deepEqual(order(items), [2, 3, 0, 1, 4, 5]);
+  assert.deepEqual(order(items, 1), [2]);
+  assert.deepEqual(order([items[0], items[4]]), [0, 4]); // the Fed's is two weeks older
+  assert.deepEqual(order([items[5]]), [5]);
+  assert.deepEqual(order([]), []);
 });
 
 test("one failing feed keeps its old stories and does not stop the rest", async () => {

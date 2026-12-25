@@ -9,6 +9,7 @@ import Passage, { Arrival } from "@/components/Passage";
 import Search from "@/components/Search";
 import Ticker from "@/components/Ticker";
 import news from "@/data/news.json";
+import { topStories, type NewsItem } from "@/lib/news";
 import "./globals.css";
 import "./styles/shell.css";
 import "./styles/loader.css";
@@ -47,7 +48,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Nav />
         <Page><Arrival>{children}</Arrival></Page>
         <Footer />
-        <Dock snapshot={news.items.slice(0, 5)} />
+        <Dock snapshot={topStories(news.items as NewsItem[], 5)} />
         <Search />
         <Passage />
       </body>

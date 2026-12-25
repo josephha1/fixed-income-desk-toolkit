@@ -112,7 +112,7 @@
   .slot { position: relative; display: grid; grid-template-rows: 18px 52px auto; justify-items: center; padding: 0 0 8px; background: none; border: 0; color: #fff; border-radius: 26px 10px 26px 10px; }
   .slot time { font: 11px/18px var(--mono); color: #a9c6b6; padding: 0 5px; }
   .slot time[aria-current] { background: #fff; color: var(--ink); border-radius: 9px; }
-  .slot.past { opacity: 0.45; }
+  .slot.past { opacity: 0.7; }
   .shapes { display: flex; align-items: center; transform: translateY(-8px); } .slot:nth-child(2n) .shapes { transform: translateY(8px); }
   /* The svg and the week's name come first, so Tuesday and Thursday are the even slots */
   .week .slot:nth-child(3n + 1) .shapes i { border-radius: 40% 60% 62% 38% / 58% 40% 60% 42%; }

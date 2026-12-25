@@ -303,7 +303,7 @@ function Seals({ asked, onPick }: { asked: LineId; onPick: (id: LineId) => void 
         <div key={group} role="group" aria-label={group}>
           <span>{group}</span>
           <div>{LINES.filter((line) => line.group === group).map((line) => (
-            <button key={line.id} aria-pressed={line.id === asked} aria-label={line.name} title={line.name} onClick={() => onPick(line.id)}>{line.tag}</button>
+            <button key={line.id} aria-pressed={line.id === asked} aria-label={`${line.tag}, ${line.name}`} title={line.name} onClick={() => onPick(line.id)}>{line.tag}</button>
           ))}</div>
         </div>
       ))}

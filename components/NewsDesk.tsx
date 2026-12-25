@@ -12,7 +12,7 @@ import { words } from "./Words";
 import { inNewYork, longDay, twelveHour, type BondCalendar } from "@/lib/calendar";
 import { IMAGES, type ImageName } from "@/lib/images";
 import { useMotion } from "@/lib/motion";
-import { safeLink, SOURCES, tidy, TOPICS, topicsOf, type News, type NewsItem } from "@/lib/news";
+import { safeLink, SOURCES, tidy, TOPICS, topicsOf, topStories, type News, type NewsItem } from "@/lib/news";
 import { saveVisit, startVisit, type Visit } from "@/lib/visit";
 
 const FIVE_MINUTES = 300_000;
@@ -112,6 +112,7 @@ export default function NewsDesk({ snapshot, calendar }: { snapshot: News; calen
     const before = visit?.before && new Set(visit.before);
     return new Set([...arrived, ...(before ? items.filter((item) => !before.has(item.link)).map((item) => item.link) : [])]);
   }, [visit, items, arrived]);
+  const [lead] = useMemo(() => topStories(stories, 1), [stories]);
   const older = useMemo(() => {
     const own = stories.slice(ALL.count, ALL.count + 24);
     return [0, 1].map((lane) => ({ id: `older-${lane}`, name: ["From earlier weeks", "More from earlier weeks"][lane], items: own.filter((_, i) => i % 2 === lane) })).filter((c) => c.items.length);
@@ -136,7 +137,7 @@ export default function NewsDesk({ snapshot, calendar }: { snapshot: News; calen
 
   return (
     <>
-      {stories[0] && <TopStory story={stories[0]} fresh={fresh.has(stories[0].link)} />}
+      {lead && <TopStory story={lead} fresh={fresh.has(lead.link)} />}
 
       <div className="arrivals" role="status">
         {held.length > 0 && (
@@ -181,7 +182,8 @@ export default function NewsDesk({ snapshot, calendar }: { snapshot: News; calen
         This page only links to the offices. It copies the headline, the date and the address, and for the Federal Reserve, whose text is
         in the public domain, a short description to search in. Our server reads each source at most once every ten minutes, and this page asks
         our server every five. Topics are picked by matching words in the headline, so some will be wrong. The notes on why a topic
-        matters are general background, not comments on a story. Sources:{" "}
+        matters are general background, not comments on a story. The story at the top comes from the last three days of headlines: one about
+        the Fed if there is one, or else about US prices and jobs, Treasury supply or credit. Sources:{" "}
         {SOURCES.map((s, i) => <span key={s.id}>{i > 0 && (i === SOURCES.length - 1 ? " and " : ", ")}<a href={s.home} rel="noreferrer">{s.name}</a></span>)}.
         New York Fed headlines are used subject to the Terms of Use at newyorkfed.org. None of these offices is connected to this site.
       </p>
@@ -189,14 +191,14 @@ export default function NewsDesk({ snapshot, calendar }: { snapshot: News; calen
   );
 }
 
-/** The newest headline, set as large as its length allows, beside a picture. */
+/** The story to read first, set as large as its length allows, beside a picture. */
 function TopStory({ story, fresh }: { story: Story; fresh: boolean }) {
   const { time, from, topic: topicName, day } = labels(story);
   const topic = TOPICS.find((t) => t.id === story.topics[0]);
   const { src, credit } = IMAGES[PICTURES[story.topics[0]] ?? "newspaper"];
   const fit = Math.min(1, Math.sqrt(46 / story.title.length)); // a headline twice as long gets letters 0.7 times the size
   return (
-    <section className="top-story" aria-label="The newest headline">
+    <section className="top-story" aria-label="The story to read first">
       <Wipe key={src} className="top-picture">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={src} alt="" />

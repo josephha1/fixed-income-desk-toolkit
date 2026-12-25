@@ -43,7 +43,7 @@ function storySlides(): Slide[] {
       picture: <RangePicture image="chrysler" bars={company.bars} low={0} high={Math.max(...company.bars.map((b) => b[2]))} value={`${Math.round(company.spread)} bp`}>over Treasuries</RangePicture>,
     },
     wire && {
-      topic: "News", label: "Newest official headline", ...wire.words, href: wire.item.link, link: "Read it at the source",
+      topic: "News", label: "Official headline to read first", ...wire.words, href: wire.item.link, link: "Read it at the source",
       how: `Each step up is one of the ${wire.days.length} headlines saved on this site, from ${longDate(wire.days[0])} to ${longDate(wire.days[wire.days.length - 1])}.`,
       picture: <StepsPicture image="newspaper" days={wire.days}>headlines</StepsPicture>,
     },
@@ -98,7 +98,7 @@ const pictures: Record<string, [shows: string, picture: React.ReactNode]> = {
   "/bond-lab": ["Picture: a made-up bond, yield up, price down", <Pictures.SeesawPicture key="" tilts={home.tilts} />],
   "/relative-value": ["Picture: 70 made-up bonds against a fair line", <Pictures.GapsPicture key="" bonds={home.gaps} />],
   "/curve-lab": ["Picture: two 5-year steps equal one 10-year step", <Pictures.HopsPicture key="" {...home.hops} />],
-  "/news": ["Picture: the newest headlines", <Pictures.NewsPicture key="" slips={home.slips} />],
+  "/news": ["Picture: the headlines to read first", <Pictures.NewsPicture key="" slips={home.slips} />],
   "/brief": ["Picture: a number tied to its source", <Pictures.BriefPicture key="" facts={home.sourced} />],
   "/money": [`Picture: a year of interest at ${formatYield(home.oneYear)}`, <Pictures.MoneyPicture key="" interest={home.interest} />],
   "/trainer": ["Picture: the latest real example of each move", <Pictures.MovesPicture key="" moves={home.moves} />],
@@ -138,8 +138,8 @@ export default function Home() {
       <Reasons reasons={reasons} />
       <section className="latest" aria-labelledby="latest">
         <div className="latest-top">
-          <Words id="latest">Newest headlines</Words>
-          <p>Straight from the offices that make the news. Saved on {longDate(home.newsChecked)}. The news page checks again while you read.</p>
+          <Words id="latest">Read these first</Words>
+          <p>Straight from the offices that make the news, with the Fed, prices and jobs on top. Saved on {longDate(home.newsChecked)}. The news page checks again while you read.</p>
           <RingLink href="/news">All news</RingLink>
         </div>
         <Reveal as="ol">

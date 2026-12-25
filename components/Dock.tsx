@@ -7,7 +7,7 @@ import MotionButton from "./MotionButton";
 import { formatDate } from "@/lib/format";
 import { describeMove } from "@/lib/live";
 import { animateWhileVisible, useMotion } from "@/lib/motion";
-import { safeLink, SOURCES, type News, type NewsItem } from "@/lib/news";
+import { safeLink, SOURCES, topStories, type News, type NewsItem } from "@/lib/news";
 import { useFigures } from "@/lib/useFigures";
 
 const FIVE_MINUTES = 300_000;
@@ -44,7 +44,7 @@ async function getHeadlines(signal: AbortSignal) {
   if (!items.length) throw new Error("News was not readable");
   // The server can answer with old headlines when it could not reach an office. Those are not live.
   const reached = (news.sources ?? []).filter((s) => s.ok && s.checked && Date.now() - Date.parse(s.checked) < 1_800_000).map((s) => s.id);
-  return { items: items.slice(0, HEADLINES), reached };
+  return { items: topStories(items, HEADLINES), reached };
 }
 function newsDate(iso: string | null) {
   return iso ? new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" }) : "No date given";
@@ -56,7 +56,7 @@ function inUse(dock: HTMLElement, held: boolean) {
   return held || dock.querySelector(":focus-visible") != null || (matchMedia("(hover: hover)").matches && dock.matches(":hover"));
 }
 
-/** A small floating object that takes turns showing market figures and the newest headlines. */
+/** A small floating object that takes turns showing market figures and the headlines to read first. */
 export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
   const path = usePathname();
   const moving = useMotion();

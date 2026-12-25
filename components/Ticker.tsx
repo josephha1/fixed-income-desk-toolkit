@@ -101,7 +101,7 @@ export default function Ticker() {
   }, [moving]);
 
   return (
-    <div className="tape" ref={box} role="group" tabIndex={0} aria-label="Latest market levels. Left and right arrow keys move the ribbon.">
+    <div className="tape" ref={box} role="region" tabIndex={0} aria-label="Latest market levels. Left and right arrow keys move the ribbon.">
       <ul className="unseen">
         {items.map(({ name, value, move, date, week }) => (
           <li key={name}>{name}: {value}{move != null && `, ${say(move)}`}{date && `, ${date}`}{week && `, ${describeWeek(week)}`}</li>

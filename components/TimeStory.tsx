@@ -93,7 +93,7 @@ export default memo(function TimeStory({ chapters, weeks, tenors, onExplore }: P
       >
         {/* Every chapter lies in the same place, so the story never changes its height */}
         {chapters.map((c, i) => (
-          <article key={c.name} className={i === at ? "chapter now" : "chapter"} data-tone={c.tone} role="tabpanel" id={`chapter-${i}`} aria-labelledby={`dot-${i}`} inert={i !== at}>
+          <div key={c.name} className={i === at ? "chapter now" : "chapter"} data-tone={c.tone} role="tabpanel" id={`chapter-${i}`} aria-labelledby={`dot-${i}`} inert={i !== at}>
             <div className="chapter-sheet">
               <div className="chapter-text">
                 <p className="chapter-date"><b>{formatDate(c.date)}</b> {c.name}</p>
@@ -110,7 +110,7 @@ export default memo(function TimeStory({ chapters, weeks, tenors, onExplore }: P
               )}
               {c.photo && <small className="credit">Photo: {IMAGES[c.photo].credit}</small>}
             </div>
-          </article>
+          </div>
         ))}
         <TimeCurve chapter={chapters[at]} week={weeks[at]} tenors={tenors} top={top} />
       </div>

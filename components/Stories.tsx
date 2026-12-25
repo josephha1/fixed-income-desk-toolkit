@@ -72,7 +72,7 @@ export default function Stories({ slides }: { slides: Slide[] }) {
         <button type="button" className="turner" onClick={() => go(at + 1)}>Next<Ring size={40} /></button>
         <div className="dots" role="tablist" aria-label="Choose a story" ref={dots}>
           {slides.map((s, i) => (
-            <button key={s.topic} type="button" role="tab" id={`dot-${i}`} aria-controls={`story-${i}`} aria-selected={i === at} tabIndex={i === at ? 0 : -1} onClick={() => go(i)}>
+            <button key={s.topic} type="button" role="tab" id={`dot-${i}`} aria-label={s.topic} aria-controls={`story-${i}`} aria-selected={i === at} tabIndex={i === at ? 0 : -1} onClick={() => go(i)}>
               <svg viewBox="0 0 24 24" aria-hidden="true">
                 <circle className="spot" cx="12" cy="12" r="4" />
                 {i === at && <><circle className="track" cx="12" cy="12" r="9.5" /><circle className="fill" ref={ring} cx="12" cy="12" r="9.5" pathLength={1} strokeDasharray="1" strokeDashoffset="1" /></>}

@@ -70,7 +70,7 @@ export function companyStory({ month, spread, wider, since }: { month: string; s
   };
 }
 
-/** The newest official headline, word for word. `date` is the day it came out in Washington. */
+/** An official headline, word for word. `date` is the day it came out in Washington. */
 export function newsStory({ title, source, date }: { title: string; source: string; date: string | null }): Story {
   return { title, text: `Published by the ${source}${date ? ` on ${longDate(date)}` : ""}.` };
 }
