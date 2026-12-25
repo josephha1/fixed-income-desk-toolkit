@@ -65,10 +65,11 @@ def parse_distress(xlsx_bytes):
     sheet = openpyxl.load_workbook(io.BytesIO(xlsx_bytes), data_only=True).worksheets[0]
     rows = sheet.iter_rows(values_only=True)
     column = {name: i for i, name in enumerate(next(rows))}
+    # Two decimals, as the New York Fed publishes it. Some weeks of 2023 come with a dozen.
     return [
         {"date": row[column["eow_friday"]].date().isoformat(),
-         "market": row[column["Market CMDI"]],
-         "ig": row[column["IG CMDI"]], "hy": row[column["HY CMDI"]]}
+         "market": round(row[column["Market CMDI"]], 2),
+         "ig": round(row[column["IG CMDI"]], 2), "hy": round(row[column["HY CMDI"]], 2)}
         for row in rows if row[column["eow_friday"]]
     ]
 
