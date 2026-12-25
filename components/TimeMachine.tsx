@@ -1,52 +1,44 @@
 "use client";
 
-import dynamic from "next/dynamic";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import DriftCurve, { type CurveHandle } from "./DriftCurve";
-import Hero from "./Hero";
-import River, { type Moment } from "./River";
+import River from "./River";
+import SlopeCandles from "./SlopeCandles";
 import SlopeChart from "./SlopeChart";
+import Term from "./Term";
+import TimeStory from "./TimeStory";
+import TimeSurface from "./TimeSurface";
+import Words from "./Words";
+import type { Row } from "@/lib/candles";
+import { CHAPTERS, latestChapter } from "@/lib/chapters";
+import { useWidth } from "@/lib/chart";
 import { formatBp, formatDate, formatYield } from "@/lib/format";
 import { explainMove } from "@/lib/moves";
 import { useMotion } from "@/lib/motion";
 import { createTravel, yieldsAt, type Mode, type Travel } from "@/lib/travel";
 import type { Curve, Tenor, Week } from "@/lib/types";
 
-const YieldSurface = dynamic(() => import("./YieldSurface"), {
-  ssr: false,
-  loading: () => <div className="surface" />,
-});
-
-const MOMENTS: Moment[] = [
-  { date: "2006-11-17", name: "Pre-crisis inversion", story: "The 2-year paid more than the 10-year. Investors expected the Fed's next moves to be cuts. The recession began about a year later, in December 2007." },
-  { date: "2008-09-19", name: "Lehman week", story: "Lehman Brothers filed for bankruptcy on Monday, September 15. Money ran to the safest, shortest Treasuries, so look at the far left of the curve." },
-  { date: "2011-02-04", name: "Steepest curve", story: "The widest weekly 2s10s here. The Fed held short rates near zero while long yields rose on hopes of recovery and worries about inflation." },
-  { date: "2020-03-20", name: "Covid crash", story: "The Fed had just cut its target range to 0–0.25% on March 15. Short yields fell almost to zero within weeks." },
-  { date: "2022-10-21", name: "Rate shock", story: "The Fed was raising rates in steps of 0.75%. Two-year yields jumped faster than ten-year yields, and the curve inverted." },
-  { date: "2023-06-30", name: "Deepest inversion", story: "The lowest weekly 2s10s here. Markets priced a high Fed rate now and lower rates later." },
-];
 const TRAIL = [4, 8, 12, 16]; // weeks behind the picked week
+const OPENS_AT = "Deepest inversion"; // where the machine stands before anyone touches it
 
-type Props = { tenors: Tenor[]; latest: Curve; weeks: Week[] };
+type Props = { tenors: Tenor[]; latest: Curve; weeks: Week[]; fed: { low: number; high: number }; quarters: Row[] };
 
-const OPENING = (
-  <Hero title="Curve time machine" image="floor">
-    Twenty years of the Treasury curve. Press play, throw the river, or jump straight to a crisis.
-  </Hero>
-);
-
-export default function TimeMachine({ tenors, latest, weeks }: Props) {
+export default function TimeMachine({ tenors, latest, weeks, fed, quarters }: Props) {
   const last = weeks.length - 1;
-  const moments = useMemo(() => MOMENTS.map((m) => ({ ...m, i: Math.max(0, weeks.findIndex((w) => w.date >= m.date)) })), [weeks]);
-  const start = moments[moments.length - 1].i;
+  const chapters = useMemo(() => [...CHAPTERS, latestChapter(weeks, fed)], [weeks, fed]);
+  const moments = useMemo(() => chapters.map(({ name, date }) => ({ name, i: weeks.findIndex((w) => w.date === date) })), [chapters, weeks]);
+  const told = useMemo(() => moments.map((m) => weeks[m.i]), [moments, weeks]);
+  const start = moments.find((m) => m.name === OPENS_AT)!.i;
   const [index, setIndex] = useState(start);
   const [mode, setMode] = useState<Mode>("rest");
+  const [lines, setLines] = useState(false); // the slope as weekly lines instead of candles
   const playing = mode === "play";
   const [travel] = useState(() => createTravel({ last, start, slowNear: moments.map((m) => m.i), onIndex: setIndex, onMode: setMode }));
 
   const moving = useMotion();
-  const page = useRef<HTMLElement>(null), curve = useRef<CurveHandle>(null);
-  useEffect(() => { travel.setMoving(moving, page.current!.closest("main")!); }, [travel, moving]);
+  const machine = useRef<HTMLElement>(null), curve = useRef<CurveHandle>(null), chart = useRef<HTMLDivElement>(null);
+  const phone = useWidth(chart, 700) < 560;
+  useEffect(() => { travel.setMoving(moving, machine.current!.closest("main")!); }, [travel, moving]);
   useEffect(() => () => travel.stop(), [travel]);
 
   // The picked curve glides. The fainter ones are the real curves 4, 8, 12 and 16 weeks before it.
@@ -57,112 +49,151 @@ export default function TimeMachine({ tenors, latest, weeks }: Props) {
     ));
   }, [travel, tenors, weeks]);
 
+  const show = useCallback(() => {
+    machine.current!.scrollIntoView({ behavior: moving ? "smooth" : "auto", block: "start" });
+    machine.current!.focus({ preventScroll: true });
+  }, [moving]);
+  const explore = useCallback((chapter: number) => { travel.glideTo(moments[chapter].i, 0.35); show(); }, [travel, moments, show]);
+  // The last weekly close in a quarter
+  const toQuarter = useCallback((quarter: number) => travel.glideTo(weeks.findLastIndex((w) => w.date <= quarters[quarter][1]), 0.3), [travel, weeks, quarters]);
+
   const week = weeks[index], move = week.quarter_move;
-  const moment = moments.find((m) => m.i === index);
-  // While the river plays, the story of the last stone stays up until the next one, so there is time to read it
-  const story = moment ?? (playing ? moments.findLast((m) => m.i - index < 8) : undefined);
+  // While the river plays, the name of the last stone stays up until the next one, so there is time to read it
+  const near = moments.findIndex((m) => m.i === index), passed = near < 0 && playing ? moments.findLastIndex((m) => m.i - index < 8) : near;
   const top = useMemo(() => Math.ceil(Math.max(...weeks.flatMap((w) => Object.values(w.yields) as number[])) - 0.1), [weeks]);
+  const quarter = quarters.findLastIndex(([from]) => from <= week.date);
+  const [, , open, , , close] = quarters[quarter];
 
   return (
     <>
-      {OPENING}
-      <section className="voyage" ref={page} aria-label="Pick a week">
-        <River weeks={weeks} travel={travel} moments={moments} />
+      <TimeStory chapters={chapters} weeks={told} tenors={tenors} onExplore={explore} />
+
+      <section className="machine" id="machine" ref={machine} tabIndex={-1} aria-labelledby="machine-title">
+        <Words id="machine-title">Go to any week</Words>
+        <div className="machine-top">
+          <div>
+            <p className="machine-date">{formatDate(week.date)}</p>
+            <Beam week={week} weeks={weeks} travel={travel} />
+            <Shape slope={week.slopes["2s10s"] ?? 0} />
+          </div>
+          <div ref={chart}>
+            <div className="legend">
+              <span><i className="now" />{formatDate(week.date)}</span>
+              <span><i className="now faint" />4 to 16 weeks earlier</span>
+              <span><i className="then" />{formatDate(latest.date)}</span>
+            </div>
+            <DriftCurve
+              ref={curve} tenors={tenors} main={week} still={latest} range={[0, top]} height={phone ? 270 : 350}
+              mainName={formatDate(week.date)} stillName={formatDate(latest.date)}
+            />
+          </div>
+        </div>
         <div className="player">
           <button className="btn primary" onClick={() => (playing ? travel.pause() : travel.play())}>{playing ? "Pause" : "Play"}</button>
+          <label htmlFor="week">Week</label>
           <input
-            type="range" min={0} max={last} value={index} aria-label="Week"
+            id="week" type="range" min={0} max={last} value={index}
             aria-valuetext={formatDate(week.date)} onChange={(e) => travel.glideTo(Number(e.target.value), 0.07)}
           />
-          <output aria-live={mode === "rest" ? "polite" : "off"}>{formatDate(week.date)}</output>
         </div>
-        <div className="moments">
-          {moments.map((m) => (
-            <button key={m.date} className="btn" aria-pressed={m === moment} onClick={() => travel.glideTo(m.i)}>{m.name}</button>
-          ))}
+        <River weeks={weeks} travel={travel} moments={moments} />
+        <div className="moments" role="group" aria-label="Go to the week of a chapter">
+          {moments.map((m, i) => <button key={m.name} className="btn" aria-pressed={i === near} onClick={() => travel.glideTo(m.i)}>{m.name}</button>)}
         </div>
-        <p className="story">
-          {story ? <><b>{story.name}, {formatDate(weeks[story.i].date)}.</b> {story.story}</>
-            : <>Drag or throw the river, tap a stone, or use the slider. The river is wider when the <span>10-year</span> yield is higher, and hatched during a recession. Play slows down near each stone.</>}
-        </p>
-      </section>
-
-      <div className="grid">
-        <section className="panel pool">
-          <div className="legend">
-            <span><i className="now" />{formatDate(week.date)}</span>
-            <span><i className="now faint" />4 to 16 weeks earlier</span>
-            <span><i className="then" />{formatDate(latest.date)}</span>
-          </div>
-          <DriftCurve
-            ref={curve} tenors={tenors} main={week} still={latest} range={[0, top]}
-            mainName={formatDate(week.date)} stillName={formatDate(latest.date)}
-          />
-        </section>
-        <aside className="panel">
-          <h2>{formatDate(week.date)}</h2>
-          <Beam weeks={weeks} travel={travel} slope={week.slopes["2s10s"] ?? 0} />
+        <div className="machine-notes">
+          <p>
+            {passed >= 0 ? <><b>{chapters[passed].name}, {formatDate(chapters[passed].date)}.</b> {chapters[passed].title}.</>
+              : <><b>How to read the river.</b> It is wider when the 10-year yield is higher, and hatched during a recession.</>}
+            {" "}Drag the river, throw it, or tap a stone. Play slows down near each stone.
+          </p>
           {/* Long text stays still while time runs, and comes back when it stops */}
-          <div className="quarter">
-            {mode !== "rest" ? <p className="lead">The move over the prior 3 months is explained here when you stop.</p> : move && (
-              <>
-                <h3>Prior 3 months: {move.name.toLowerCase()}</h3>
-                <p>2Y {formatBp(move.short_bp)}, 10Y {formatBp(move.long_bp)}. {explainMove(move)}</p>
-              </>
-            )}
-          </div>
-        </aside>
-      </div>
-
-      <section className="panel pool other">
-        <h2>Slope of the curve</h2>
-        <p className="lead">
-          Think of zero as the tide line. When a slope goes under water, the curve is inverted: the shorter bond pays more than the longer one.
-          Drag across the chart to travel through time.
-        </p>
-        <div className="legend">
-          <span><i className="now" />2s10s</span>
-          <span><i className="then" />5s30s</span>
-          <span><i className="box tide-key" />Below zero, inverted</span>
-          <span><i className="box" />Recession (<a href="https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions">NBER</a>)</span>
+          <p>
+            {mode !== "rest" ? "The three months before this week are explained here when you stop."
+              : move ? <><b>The three months before: {move.name.toLowerCase()}.</b> The 2-year moved {formatBp(move.short_bp)} and the 10-year {formatBp(move.long_bp)}. {explainMove(move)}</>
+                : "The numbers begin in January 2006, so there are no three months before this week to compare."}
+          </p>
         </div>
-        <SlopeChart weeks={weeks} index={index} travel={travel} />
       </section>
 
-      <section className="panel pool">
-        <h2>Two decades of yields in one shape</h2>
-        <p className="lead">
-          Taller and lighter mean higher yields. Each contour line marks half a percentage point, with a heavier line at every whole one.
-          The bright lime line is the week you picked. Drag sideways to turn it.
+      <section className="slope" aria-labelledby="slope-title">
+        <Words id="slope-title">Ten years minus two years</Words>
+        <p className="say">
+          A longer loan usually pays more, so this gap is usually above zero. Desks call it <Term id="2s10s">2s10s</Term>. It fell below zero before both
+          recessions here. It did so again from July 2022 to September 2024, and no recession has been dated since.
         </p>
-        <YieldSurface weeks={weeks} travel={travel} />
+        <div className="switch">
+          <button aria-pressed={!lines} onClick={() => setLines(false)}>Candles, by quarter</button>
+          <button aria-pressed={lines} onClick={() => setLines(true)}>Lines, by week</button>
+        </div>
+        <div className="panel pool">
+          {lines ? (
+            <>
+              <div className="legend">
+                <span><i className="now" />2s10s: ten years minus two</span>
+                <span><i className="then" />5s30s: thirty years minus five</span>
+                <span><i className="box tide-key" />Below zero, inverted</span>
+              </div>
+              <SlopeChart weeks={weeks} index={index} travel={travel} />
+            </>
+          ) : <SlopeCandles quarters={quarters} picked={quarter} onPick={toQuarter} />}
+        </div>
+        {!lines && (
+          <div className="slope-notes">
+            <div>
+              <p aria-live={mode === "rest" ? "polite" : "off"}>
+                <b>Q{Math.floor((Number(quarters[quarter][0].slice(5, 7)) + 2) / 3)} {quarters[quarter][0].slice(0, 4)}.</b> The gap went from {level(open)} to {level(close)}, so the
+                curve {close > open ? "got steeper" : close < open ? "got flatter" : "kept its slope"}. The machine is at {formatDate(week.date)}.
+              </p>
+              <div className="moments">
+                <button className="btn" disabled={quarter === 0} onClick={() => toQuarter(quarter - 1)}>Quarter before</button>
+                <button className="btn" disabled={quarter === quarters.length - 1} onClick={() => toQuarter(quarter + 1)}>Quarter after</button>
+                <button className="btn primary" onClick={show}>See this week in the machine</button>
+              </div>
+            </div>
+            <p>
+              Tap a candle to move the machine to the last week of that quarter. A <Term id="candle">candle</Term> opens at the last daily gap before the quarter and
+              closes at the last one in it. Its thin line reaches the widest and the narrowest daily gap. Daily yields are from the US Treasury.
+            </p>
+          </div>
+        )}
+      </section>
+
+      <section className="twenty" aria-labelledby="twenty-title">
+        <Words id="twenty-title">Twenty years in one shape</Words>
+        <p className="say">
+          Time runs from left to right, and taller means a higher yield. Each engraved line marks half a percentage point, with a heavier line at every
+          whole one. The bright line is the week in the machine. Drag sideways to turn it.
+        </p>
+        <TimeSurface weeks={weeks} travel={travel} />
       </section>
     </>
   );
 }
 
-/** The 2-year and 10-year yields at the two ends of a beam. The higher yield rides higher. */
-function Beam({ weeks, travel, slope }: { weeks: Week[]; travel: Travel; slope: number }) {
+/** A gap in basis points, without a plus sign. */
+const level = (bp: number) => formatBp(bp).replace("+", "");
+
+/** What the two yields say about the shape of the curve, in words. */
+function Shape({ slope }: { slope: number }) {
+  if (slope > 0) return <p className="machine-shape">Ten years pay more than two. That is the usual shape: <Term id="yield-curve">the curve</Term> slopes up.</p>;
+  if (slope < 0) return <p className="machine-shape">Two years pay more than ten. That is unusual, and desks call it an <Term id="inversion">inverted</Term> curve.</p>;
+  return <p className="machine-shape">Two and ten years pay the same, so <Term id="yield-curve">the curve</Term> is flat between them.</p>;
+}
+
+/** The 2-year and 10-year yields. The higher one rides higher. The heights glide, but the numbers are always those of the date on show. */
+function Beam({ week, weeks, travel }: { week: Week; weeks: Week[]; travel: Travel }) {
   const box = useRef<HTMLDListElement>(null);
   useLayoutEffect(() => travel.watch((at) => {
     const [short, long] = yieldsAt(weeks, at, ["2Y", "10Y"]);
     if (short == null || long == null) return;
-    const [two, ten, gap] = box.current!.querySelectorAll("dd");
-    const tilt = Math.max(-45, Math.min(45, (long - short) * 16)); // pixels for each percentage point
+    const tilt = Math.max(-34, Math.min(34, (long - short) * 14)); // pixels for each percentage point
     box.current!.style.setProperty("--tilt", `${tilt.toFixed(1)}px`);
-    box.current!.style.setProperty("--lean", (-tilt / 96).toFixed(3)); // the circles are 192 pixels apart
-    two.textContent = formatYield(short); ten.textContent = formatYield(long);
-    gap.textContent = formatBp(Math.round((long - short) * 100));
   }), [travel, weeks]);
   return (
-    <>
-      <dl className="beam" ref={box}>
-        <div><dt>2Y yield</dt><dd /></div>
-        <div><dt>10Y yield</dt><dd /></div>
-        <div><dt>2s10s</dt><dd /></div>
-        <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none"><line x1="0" x2="100" y1="50" y2="50" /></svg>
-      </dl>
-      <p>{slope > 0 ? "The 10-year pays more than the 2-year, so this slope is normal." : slope < 0 ? "The 2-year pays more than the 10-year, so the curve is inverted." : "The 2-year and 10-year pay the same, so the curve is flat."}</p>
-    </>
+    <dl className="beam" ref={box}>
+      <div><dt>Two years pay</dt><dd>{formatYield(week.yields["2Y"])}</dd></div>
+      <div><dt>The gap</dt><dd>{formatBp(week.slopes["2s10s"] ?? 0)}</dd></div>
+      <div><dt>Ten years pay</dt><dd>{formatYield(week.yields["10Y"])}</dd></div>
+    </dl>
   );
 }

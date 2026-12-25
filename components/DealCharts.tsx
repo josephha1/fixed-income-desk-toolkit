@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Swatch } from "./DealParts";
+import { Part, Swatch } from "./DealParts";
 import { million, percent, times, type DealResult, type Run, type Table, type Year } from "@/lib/deal";
 import { useGlide, useSlosh, useWidth } from "@/lib/dealMotion";
 import { animateWhileVisible, useMotion } from "@/lib/motion";
@@ -52,12 +52,12 @@ export function SourcesAndUses({ run }: { run: Run }) {
   const capacity = SIZES.find((s) => s * power >= total * 1.06)! * power || total * 1.1;
   const amounts = VESSELS.map((v) => v.layers.map(([name]) => run[v.side][name]));
 
-  const wide = W >= 600, H = 400, top = 14, floor = H - 12, r = 34;
-  const side = wide ? 186 : 6, gap = wide ? 56 : 24, w = (W - 2 * side - gap) / 2;
+  const wide = W >= 640, H = 400, top = 14, floor = H - 12, r = 34;
+  const side = wide ? 198 : 6, gap = wide ? 56 : 24, w = (W - 2 * side - gap) / 2;
   // Where each label rests: beside the middle of its layer, or as near as its neighbors allow
   const labels = amounts.flatMap((values) => {
     const middles = values.map((v, i) => floor - ((sum(values.slice(i)) - v / 2) * (floor - top - 14)) / capacity);
-    const placed = spread(middles.filter((_, i) => values[i] > 0), 48, 22, floor - 22);
+    const placed = spread(middles.filter((_, i) => values[i] > 0), 60, 22, floor - 26);
     let next = 0;
     return middles.map((m, i) => (values[i] > 0 ? placed[next++] : m));
   });
@@ -269,49 +269,6 @@ export function CashPipes({ run, year: number }: { run: Run; year: number }) {
   );
 }
 
-/* ---------- Returns ---------- */
-
-/** Steps from the sponsor's cheque to what it gets back. Each bar pours into the next. */
-export function Bridge({ start, parts, end }: { start: number; parts: [string, number][]; end: number }) {
-  const [frame, W] = useWidth();
-  const steps = [["Equity in", start], ...parts, ["Equity out", end]] as [string, number][];
-  const [box, shown] = useGlide<SVGSVGElement>(steps.map(([, v]) => v));
-  // Runs from 0 to 1 once, when the chart is first opened
-  const [opening, [poured]] = useGlide<HTMLDivElement>([1], { from: [0], opening: 1.1 });
-
-  const ROW = 66, last = steps.length - 1;
-  let level = shown[0];
-  const bars = shown.map((v, i) => {
-    if (i === 0 || i === last) return { low: Math.min(0, v), high: Math.max(0, v), from: 0, to: v };
-    const from = level; level += v;
-    return { low: Math.min(from, level), high: Math.max(from, level), from, to: level };
-  });
-  const top = Math.max(...bars.map((b) => b.high), 1), bottom = Math.min(0, ...bars.map((b) => b.low));
-  const x = (v: number) => 4 + ((W - 90) * (v - bottom)) / (top - bottom);     // the right edge is kept clear for the amounts
-  return (
-    <div className="chart pour" ref={frame}>
-      <div ref={opening}><svg ref={box} viewBox={`0 0 ${W} ${ROW * steps.length}`} role="img" aria-label={steps.map(([name, v]) => `${name} ${million(v)}`).join(", ")}>
-        {bars.map((b, i) => {
-          const y = ROW * i, open = clamp(poured * steps.length - i);   // bars open one after another, the first time only
-          const tip = b.from + (b.to - b.from) * open, whole = i === 0 || i === last, value = steps[i][1];
-          return (
-            <g key={steps[i][0]}>
-              {i < last && open === 1 && <>
-                <path className="stream" d={`M${x(b.to)} ${y + 40}V${y + ROW + 30}`} />
-                <circle className="drop" cx={x(b.to)} cy={y + 46} r="4" style={{ animationDelay: `${i * 0.35}s` }} />
-              </>}
-              {open > 0 && <rect className={whole ? "whole" : value < 0 ? "minus" : "plus"} x={Math.min(x(b.from), x(tip)) - 2} width={Math.abs(x(tip) - x(b.from)) + 4} y={y + 24} height="24" rx="12" />}
-              <text className="name" x="2" y={y + 16}>{steps[i][0]}</text>
-              <text className="amount" x={W - 2} y={y + 41} textAnchor="end">{whole || Math.round(value) <= 0 ? million(value) : `+${million(value)}`}</text>
-            </g>
-          );
-        })}
-      </svg></div>
-      <p className="lead">Solid pale bars add to the sponsor&apos;s money. Hatched bars take away from it. Each step starts at the level where the last one ended.</p>
-    </div>
-  );
-}
-
 /* ---------- Stress ---------- */
 
 const RING = 118, DIAL_MAX = 60;
@@ -425,9 +382,7 @@ export function HeatTable({ title, note, table, rowName, columnName, row, column
   const [ripple, setRipple] = useState({ table, count: 0 });
   if (ripple.table !== table) setRipple({ table, count: ripple.count + 1 });
   return (
-    <section className="panel soft">
-      <h2>{title}</h2>
-      <p className="lead">{note}</p>
+    <Part title={title} look={note}>
       <div className="scroll">
         <table className={`ripples wave-${ripple.count % 2}`}>
           <thead>
@@ -449,7 +404,7 @@ export function HeatTable({ title, note, table, rowName, columnName, row, column
         </table>
       </div>
       <ul className="shades">{words.map((w, i) => <li key={w}><span className={`h${i}`} />{w}</li>)}</ul>
-    </section>
+    </Part>
   );
 }
 

@@ -1,13 +1,13 @@
 "use client";
 
 import { memo, useLayoutEffect, useMemo, useRef } from "react";
-import { formatDate, formatYield } from "@/lib/format";
 import { RECESSIONS } from "@/lib/recessions";
 import { positionOf, type Travel } from "@/lib/travel";
 import type { Week } from "@/lib/types";
 
-export type Moment = { date: string; name: string; story: string };
-type Props = { weeks: Week[]; travel: Travel; moments: (Moment & { i: number })[] };
+/** A stone in the river: the week of a chapter. */
+export type Moment = { name: string; i: number };
+type Props = { weeks: Week[]; travel: Travel; moments: Moment[] };
 
 const STEP = 5;   // pixels per week
 const TALL = 236; // height of the river bed
@@ -23,20 +23,17 @@ const half = (tenYear: number) => 7 + tenYear * 8.5;
 export default memo(function River({ weeks, travel, moments }: Props) {
   const box = useRef<HTMLDivElement>(null), bed = useRef<HTMLDivElement>(null);
   const boat = useRef<HTMLDivElement>(null), wake = useRef<HTMLDivElement>(null);
-  const date = useRef<HTMLElement>(null), tenYear = useRef<HTMLElement>(null);
   const last = weeks.length - 1;
 
   useLayoutEffect(() => {
     const stones = [...bed.current!.querySelectorAll<HTMLElement>(".stone")];
     const off = travel.watch((at, speed) => {
-      const near = Math.round(at), slope = (bend(at + 1) - bend(at - 1)) / (2 * STEP);
+      const slope = (bend(at + 1) - bend(at - 1)) / (2 * STEP);
       bed.current!.style.transform = `translate3d(${(-at * STEP).toFixed(2)}px, 0, 0)`;
       const fast = Math.min(1, Math.abs(speed) / 160), turn = speed < 0 ? Math.PI : 0;
       boat.current!.style.transform = `translate(-50%, -50%) translateY(${bend(at).toFixed(2)}px) rotate(${(Math.atan(slope) + turn).toFixed(3)}rad) scale(${(1 + fast * 0.35).toFixed(3)}, ${(1 - fast * 0.15).toFixed(3)})`;
       wake.current!.style.opacity = fast.toFixed(2);
       stones.forEach((stone, n) => stone.classList.toggle("lit", Math.abs(moments[n].i - at) < REACH));
-      date.current!.textContent = formatDate(weeks[near].date);
-      tenYear.current!.textContent = formatYield(weeks[near].yields["10Y"]);
     });
 
     // Drag, throw, or tap a place to go there
@@ -127,19 +124,16 @@ export default memo(function River({ weeks, travel, moments }: Props) {
   }, [weeks, last]);
 
   return (
-    <>
-      <p className="passing"><b ref={date} /> <span>10Y <b ref={tenYear} /></span></p>
-      <div className="river" ref={box} aria-hidden="true">
-        <div className="bed" ref={bed} style={{ width: last * STEP, height: TALL }}>
-          {water}
-          {moments.map((m, n) => (
-            <div key={m.date} className="stone" style={{ left: m.i * STEP, top: bend(m.i) + (n % 2 ? 40 : -40) }}>
-              <i /><span>{m.name}</span>
-            </div>
-          ))}
-        </div>
-        <div className="boat" ref={boat}><div ref={wake} /><svg width="46" height="24" viewBox="0 0 46 24"><path d="M2 5Q22-2 44 12Q22 26 2 19Q7 12 2 5Z" /><circle cx="19" cy="12" r="3.5" /></svg></div>
+    <div className="river" ref={box} aria-hidden="true">
+      <div className="bed" ref={bed} style={{ width: last * STEP, height: TALL }}>
+        {water}
+        {moments.map((m, n) => (
+          <div key={m.name} className="stone" style={{ left: m.i * STEP, top: bend(m.i) + (n % 2 ? 40 : -40) }}>
+            <i /><span>{m.name}</span>
+          </div>
+        ))}
       </div>
-    </>
+      <div className="boat" ref={boat}><div ref={wake} /><svg width="46" height="24" viewBox="0 0 46 24"><path d="M2 5Q22-2 44 12Q22 26 2 19Q7 12 2 5Z" /><circle cx="19" cy="12" r="3.5" /></svg></div>
+    </div>
   );
 });

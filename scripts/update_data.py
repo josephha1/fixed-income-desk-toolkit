@@ -7,6 +7,7 @@ Writes:
   data/markets.json   SOFR and corporate credit conditions
   data/candles/       weekly to yearly candles, one file for each line on the chart desk
   data/line_facts.json  where each of those lines stands, and its largest moves
+  data/forwards.json  the past of the 5y5y forward rate, and how close it came to what happened
 
 The first run downloads every year. Later runs only download the last two and read the rest from
 public/daily.csv. If a download fails, the old files are left untouched.
@@ -21,6 +22,7 @@ from analytics.candles import candles, range_since
 from analytics.curve_moves import (
     curve_days_ago, describe_move, last_curve_each_week, slopes,
 )
+from analytics.forward_history import forwards_view
 from analytics.line_facts import line_facts
 from analytics.money_and_credit import (
     AVERAGES_URL, CMDI_URL, EBP_URL, EFFR_URL, SOFR_URL, download, parse_averages,
@@ -78,6 +80,7 @@ def main():
     write_days(days)
     save("treasury.json", latest_view(daily))
     save("history.json", history_view(last_curve_each_week(daily)))
+    save("forwards.json", forwards_view(daily))
     save("markets.json", markets)
     save_candles(days, markets)
     print(f"Latest curve: {daily[-1]['date']} {daily[-1]['yields']}")

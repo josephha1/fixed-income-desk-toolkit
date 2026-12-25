@@ -2,14 +2,16 @@
 
 None of this is a forecast. Three different ideas are kept apart:
   - Implied curve: the future yields that make every Treasury earn the same as cash.
-  - Fan chart:     how far yields have wandered in the past, drawn from today.
+  - Range:         how far yields have wandered in the past, drawn from today.
   - Scenario:      what a bond returns if you are right about yields.
 
 Rates are in percent. Prices and returns are per 100 invested.
 """
 
-import random
+from bisect import bisect_left
+from collections import Counter
 from datetime import date
+from itertools import accumulate
 
 from analytics.bonds import price_from_yield, treasury_yield, yield_from_price
 from analytics.treasury import TENORS
@@ -62,106 +64,118 @@ def market_policy_path(par_yields, curve_date, years):
 # ---------- 3. The statistical range ----------
 
 BLOCK = 13     # weeks. Copying whole quarters keeps the way yields trend from week to week.
-PATHS = 1000   # number of made-up futures
-SEED = 2026    # fixed, so the same inputs always draw the same chart
 FEWEST_WEEKS = 156   # the back-test waits for three years of data before its first try
 TEST_MONTHS = (3, 6, 9, 12, 15, 18, 21, 24)
+SHARES = (10, 25, 50, 75, 90)   # the percentiles a projected candle is drawn from
 
 
 def weeks_in(months):
     return round(months * 52 / 12)
 
 
-def simulate(changes, weeks, paths=PATHS):
-    """Block bootstrap: glue together random 13-week pieces of real history.
+def every_future(history, horizons):
+    """Where could a yield end up, if the future is made of 13-week pieces of its past? (A block bootstrap.)
 
-    Returns, for each number of weeks asked for, the sorted total change on every path.
-    The average change is removed first, so the past trend is not carried forward.
+    A year is four pieces in a row, and each can be any piece of the history. With 1,000 pieces that makes
+    1,000 x 1,000 x 1,000 x 1,000 futures, a trillion. Drawing some at random would leave luck in the answer.
+    This counts all of them, the way you work out the odds of two dice.
+
+    Multiplying does the counting. A coin shows 0 or 1, one way each: write that as 11. Two coins are
+    11 x 11 = 121: one way to get 0, two ways to get 1, one way to get 2. Here the "coin" has one side for each
+    piece, a digit's place is the change in yield in basis points, and a digit is wide enough never to spill over.
+
+    Returns for each horizon, in weeks: the lowest change in points, and how many futures end at or below
+    that change, 0.01 higher, 0.02 higher, and so on.
     """
-    if len(changes) < BLOCK:
+    level = [round(value * 100) for value in history]   # basis points, the steps that Treasury publishes in
+    pieces = range(len(level) - BLOCK)                  # the week each piece starts in
+    if not pieces:
         raise ValueError("There is not enough history for this yield.")
-    average = sum(changes) / len(changes)
-    level = [0.0]  # running total, so any piece's change is one subtraction
-    for change in changes:
-        level.append(level[-1] + change - average)
+    average = (level[-1] - level[0]) / (len(level) - 1)   # taken out below, so an old trend is not carried forward
+    width = 8 * ((len(pieces) ** (max(horizons) // BLOCK + 1)).bit_length() // 8 + 1)   # bits in one digit
 
-    # Which weeks fall inside the first block, the second block, and so on
-    columns = [[] for _ in weeks]
-    blocks = [[(column, week - first) for column, week in zip(columns, weeks) if first < week <= first + BLOCK]
-              for first in range(0, max(weeks), BLOCK)]
+    def as_digits(weeks):
+        """The change over the first `weeks` weeks of every piece: the lowest one, and how often each one came up."""
+        changes = Counter(level[start + weeks] - level[start] for start in pieces)
+        lowest = min(changes)
+        return lowest, sum(times << width * (change - lowest) for change, times in changes.items())
 
-    draw = random.Random(SEED).random
-    starts = len(level) - BLOCK
-    for _ in range(paths):
-        total = 0.0
-        for inside in blocks:
-            start = int(draw() * starts)
-            before = level[start]
-            for column, step in inside:
-                column.append(total + level[start + step] - before)
-            total += level[start + BLOCK] - before
-    return [sorted(column) for column in columns]
+    lowest_whole, whole = as_digits(BLOCK)
+    joined = [1]                                  # joined[n] holds every way to put n whole pieces in a row
+    futures = []
+    for weeks in horizons:
+        count, rest = divmod(weeks, BLOCK)        # so many whole pieces, then the first weeks of one more
+        while len(joined) <= count:
+            joined.append(joined[-1] * whole)
+        lowest, ways = count * lowest_whole, joined[count]
+        if rest:
+            lowest_rest, part = as_digits(rest)
+            lowest, ways = lowest + lowest_rest, ways * part
+        futures.append(((lowest - average * weeks) / 100, list(accumulate(read_digits(ways, width // 8)))))
+    return futures
 
 
-def quantile(ordered, share):
-    """The value with `share` of the list below it."""
-    place = share * (len(ordered) - 1)
-    low = int(place)
-    high = min(low + 1, len(ordered) - 1)
-    return ordered[low] + (place - low) * (ordered[high] - ordered[low])
+def read_digits(number, size):
+    """Cut a whole number into digits of `size` bytes each, the smallest place first."""
+    data = number.to_bytes(number.bit_length() // 8 + 1, "little")
+    return [int.from_bytes(data[place:place + size], "little") for place in range(0, len(data), size)]
+
+
+def edge(future, share):
+    """The smallest change that at least this share of all futures end at or below."""
+    lowest, at_or_below = future
+    return lowest + bisect_left(at_or_below, share * at_or_below[-1]) / 100
 
 
 def fan_chart(tenor, months, centre, par_yields, history):
-    """A range for one yield. `history` is that yield week by week, `centre` is "today" or "forward"."""
-    last = weeks_in(months)
-    weeks = [*range(4, last, 4), last]
-    outcomes = simulate(weekly_changes(history), weeks)
-    today = par_yields[tenor]
+    """The range for one yield at the end of each coming month, up to `months` months ahead.
+
+    `history` is that yield week by week. `centre` is "today" to build the range around today's yield,
+    or "forward" to build it around the yields the curve implies. Each row also gives that implied yield.
+    """
     curve = build_zero_curve(par_yields)
-
-    rows = [[0, today, today, today, today, today]]
-    for week, ordered in zip(weeks, outcomes):
-        middle = implied_par_yield(curve, week / 52, YEARS[tenor]) if centre == "forward" else today
-        rows.append([week, middle] + [middle + quantile(ordered, share) for share in (0.1, 0.25, 0.75, 0.9)])
-    return {"rows": rows, "weeks_of_history": len(history)}
-
-
-def weekly_changes(history):
-    return [after - before for before, after in zip(history, history[1:])]
+    horizons = [weeks_in(month) for month in range(1, months + 1)]
+    rows = []
+    for weeks, future in zip(horizons, every_future(history, horizons)):
+        implied = implied_par_yield(curve, weeks / 52, YEARS[tenor])
+        middle = implied if centre == "forward" else par_yields[tenor]
+        rows.append({"months": len(rows) + 1, "weeks": weeks, "centre": middle, "implied": implied,
+                     **{f"p{share}": middle + edge(future, share / 100) for share in SHARES}})
+    return {"tenor": tenor, "centre": centre, "pieces": len(history) - BLOCK, "rows": rows}
 
 
 def backtest(weeks, tenor):
-    """Would the 80% band have worked? Stand at past dates and use only the data known by then.
+    """Would the 80% range have worked? Stand at past dates and use only the data known by then.
 
-    Every fourth week is a start date. Returns one row per horizon and centre.
+    Every fourth week is a start date. Returns the dates, and one row per horizon and centre. Its "record" has a
+    letter for each start date: i if the yield ended inside the range, a if above it, b if below it.
     """
     weeks = [week for week in weeks if tenor in week["yields"]]
     values = [week["yields"][tenor] for week in weeks]
     horizons = [weeks_in(months) for months in TEST_MONTHS]
-    counts = {(centre, months): {"tests": 0, "above": 0, "below": 0}
-              for centre in ("today", "forward") for months in TEST_MONTHS}
+    starts = range(FEWEST_WEEKS, len(values) - horizons[0], 4)
+    records = {(centre, months): "" for centre in ("today", "forward") for months in TEST_MONTHS}
 
-    for now in range(FEWEST_WEEKS, len(values) - horizons[0], 4):
-        outcomes = simulate(weekly_changes(values[:now + 1]), horizons)
+    for now in starts:
+        futures = every_future(values[:now + 1], horizons)
         curve = build_zero_curve(weeks[now]["yields"])
-        for months, ahead, ordered in zip(TEST_MONTHS, horizons, outcomes):
+        for months, ahead, future in zip(TEST_MONTHS, horizons, futures):
             if now + ahead >= len(values):
                 continue  # this future has not happened yet
-            low, high, actual = quantile(ordered, 0.1), quantile(ordered, 0.9), values[now + ahead]
+            low, high = edge(future, 0.1) - 1e-9, edge(future, 0.9) + 1e-9   # the margin is for computer rounding
             for centre in ("today", "forward"):
                 middle = values[now] if centre == "today" else implied_par_yield(curve, ahead / 52, YEARS[tenor])
-                row = counts[centre, months]
-                row["tests"] += 1
-                row["above"] += actual > middle + high
-                row["below"] += actual < middle + low
+                change = values[now + ahead] - middle
+                records[centre, months] += "a" if change > high else "b" if change < low else "i"
     return {
-        "from": weeks[FEWEST_WEEKS]["date"],
+        "starts": [weeks[now]["date"] for now in starts],
         "rows": [
-            {"centre": centre, "months": months, **row,
-             "inside": 100 * (row["tests"] - row["above"] - row["below"]) / row["tests"],
+            {"centre": centre, "months": months, "tests": len(record), "record": record,
+             "above": record.count("a"), "below": record.count("b"),
+             "inside": 100 * record.count("i") / len(record),
              # Start dates four weeks apart share most of their future. This counts separate ones.
              "separate": (len(values) - 1 - FEWEST_WEEKS) // weeks_in(months)}
-            for (centre, months), row in counts.items() if row["tests"]
+            for (centre, months), record in records.items() if record
         ],
     }
 

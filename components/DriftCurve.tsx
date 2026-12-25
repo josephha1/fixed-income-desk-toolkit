@@ -16,16 +16,17 @@ type Props = {
   mainName: string;
   stillName: string;
   range?: [number, number];
+  height?: number;
   /** Maturities to point at, with the size of their move. */
   measure?: string[];
   ref?: Ref<CurveHandle>;
 };
 
-const H = 380, LEFT = 52, RIGHT = 20, TOP = 26, BOTTOM = 34;
+const LEFT = 52, RIGHT = 20, TOP = 26, BOTTOM = 34;
 const GHOSTS = [0.5, 0.34, 0.22, 0.13]; // how strong each trailing curve is, nearest first
 
 /** A curve chart whose main line can be moved many times a second without redrawing the page. */
-export default function DriftCurve({ tenors, main, still, mainName, stillName, range, measure = [], ref }: Props) {
+export default function DriftCurve({ tenors, main, still, mainName, stillName, range, height: H = 380, measure = [], ref }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const line = useRef<SVGPathElement>(null), trail = useRef<SVGGElement>(null), beads = useRef<SVGGElement>(null);
   const drawn = useRef<{ main: Drawn; ghosts: Drawn[] } | null>(null);
@@ -105,11 +106,13 @@ export default function DriftCurve({ tenors, main, still, mainName, stillName, r
         {measure.map((label) => {
           const i = tenors.findIndex((t) => t.label === label), from = still.yields[label], to = main.yields[label];
           if (from == null || to == null) return null;
+          // The label goes to the side where the curve is lower
+          const next = main.yields[tenors[i + 1]?.label] ?? to, side = next > to ? -1 : 1;
           return (
             <g key={label} className="stem">
               <line x1={x(i)} x2={x(i)} y1={y(from)} y2={y(to)} />
               <circle cx={x(i)} cy={y(from)} r="5" className="from" /><circle cx={x(i)} cy={y(to)} r="7" className="to" />
-              <text x={x(i)} y={Math.max(14, Math.min(y(from), y(to)) - 16)} textAnchor="middle">{label} {formatBp((to - from) * 100)}</text>
+              <text x={x(i) - side * 10} y={Math.max(14, Math.min(y(from), y(to)) - 16)} textAnchor={side > 0 ? "start" : "end"}>{label} {formatBp((to - from) * 100)}</text>
             </g>
           );
         })}

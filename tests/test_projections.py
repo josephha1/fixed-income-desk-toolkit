@@ -1,10 +1,12 @@
 import random
+from itertools import product
 from pathlib import Path
 
 import pytest
 
 from analytics.projections import (
-    backtest, fan_chart, future_curve, market_policy_path, scenario_returns, simulate, total_return,
+    BLOCK, backtest, edge, every_future, fan_chart, future_curve, market_policy_path, read_digits,
+    scenario_returns, total_return,
 )
 from scripts.update_projections import low_high, newest_sep_page, parse_sep, summarize_recession
 
@@ -54,53 +56,114 @@ def fan(months, centre="today"):
     return fan_chart("10Y", months, centre, SLOPED, HISTORY)["rows"]
 
 
-def test_fan_is_repeatable():
-    assert fan(12) == fan(12)
+def rebuilt(history, weeks, starts):
+    """One future by hand: walk along the pieces that begin at `starts`, then take out the past trend."""
+    change = 0
+    for start in starts:
+        steps = min(BLOCK, weeks)
+        change += history[start + steps] - history[start]
+        weeks -= steps
+    return change
 
 
-def test_fan_widens_with_horizon_and_80_holds_50():
+def test_multiplying_counts_two_dice():
+    die = sum(1 << 16 * side for side in range(1, 7))       # a 1 in places one to six, with 2 bytes for each digit
+    ways = read_digits(die * die, 2)
+    assert ways[2:13] == [1, 2, 3, 4, 5, 6, 5, 4, 3, 2, 1]  # totals of 2 to 12, as in any book of games
+
+
+@pytest.mark.parametrize("weeks", [4, 13, 22, 39])
+def test_every_future_is_counted_once(weeks):
+    history = [round(value, 2) for value in HISTORY[:22]]   # short enough to list all nine pieces in every order
+    starts = range(len(history) - BLOCK)
+    by_hand = [rebuilt(history, weeks, order) for order in product(starts, repeat=-(-weeks // BLOCK))]
+    trend = (history[-1] - history[0]) / (len(history) - 1) * weeks
+    [(lowest, at_or_below)] = every_future(history, [weeks])
+    assert at_or_below[-1] == len(by_hand) == len(starts) ** -(-weeks // BLOCK)
+    for place, ways in enumerate(at_or_below):
+        assert ways == sum(change - trend <= lowest + place / 100 + 1e-6 for change in by_hand)
+
+
+def test_counting_agrees_with_drawing_at_random():
+    draw, history = random.Random(3), [round(value, 2) for value in HISTORY]
+    trend = (history[-1] - history[0]) / (len(history) - 1) * 52
+    drawn = [rebuilt(history, 52, [draw.randrange(len(history) - BLOCK) for _ in range(4)]) - trend for _ in range(20_000)]
+    [future] = every_future(history, [52])
+    for share in (0.1, 0.25, 0.5, 0.75, 0.9):
+        assert sum(change <= edge(future, share) + 1e-6 for change in drawn) / 20_000 == pytest.approx(share, abs=0.012)
+
+
+def test_range_holds_the_share_it_claims():
+    [(lowest, at_or_below)] = every_future(HISTORY, [52])
+    place = {share: round((edge((lowest, at_or_below), share) - lowest) * 100) for share in (0.1, 0.25, 0.75, 0.9)}
+    held = {(a, b): (at_or_below[place[b]] - at_or_below[place[a] - 1]) / at_or_below[-1] for a, b in ((0.1, 0.9), (0.25, 0.75))}
+    assert 0.80 <= held[0.1, 0.9] < 0.82 and 0.50 <= held[0.25, 0.75] < 0.52
+
+
+def test_fan_widens_with_time_and_the_wick_holds_the_body():
     rows = fan(24)
-    widths = [high - low for _, _, low, _, _, high in rows]
-    assert widths[0] == 0
-    assert widths[0] < widths[3] < widths[13] < widths[-1]
-    assert all(row[2] < row[3] < row[4] < row[5] for row in rows[1:])
+    assert [row["months"] for row in rows] == list(range(1, 25)) and rows[-1]["weeks"] == 104
+    widths = [row["p90"] - row["p10"] for row in rows]
+    assert widths[0] < widths[2] < widths[11] < widths[23]
+    assert all(row["p10"] < row["p25"] < row["p50"] < row["p75"] < row["p90"] for row in rows)
+
+
+def test_asking_for_fewer_months_changes_nothing_else():
+    assert fan(24)[:6] == fan(6)
 
 
 def test_fan_can_be_centred_on_the_forward():
     today, forward = fan(12)[-1], fan(12, "forward")[-1]
-    assert today[1] == SLOPED["10Y"]
-    assert forward[1] > today[1]  # an upward curve implies higher yields
-    assert forward[5] - forward[2] == pytest.approx(today[5] - today[2])
+    assert today["centre"] == SLOPED["10Y"]
+    assert forward["centre"] > today["centre"]  # an upward curve implies higher yields
+    assert forward["centre"] == forward["implied"] == today["implied"]
+    assert forward["p90"] - forward["p10"] == pytest.approx(today["p90"] - today["p10"])
 
 
 def test_steady_trend_is_not_carried_forward():
-    assert simulate([0.01] * 100, [26], paths=50)[0] == pytest.approx([0.0] * 50)
+    [future] = every_future([4 + week / 100 for week in range(100)], [26])
+    assert [edge(future, share) for share in (0.1, 0.5, 0.9)] == pytest.approx([0, 0, 0])
 
 
 def test_fan_matches_known_width_for_random_changes():
     # Independent weekly moves of 0.10 spread out with the square root of time
-    numbers = random.Random(5)
-    ordered = simulate([numbers.gauss(0, 0.1) for _ in range(5000)], [52], paths=4000)[0]
-    assert ordered[3600] == pytest.approx(1.28 * 0.1 * 52**0.5, rel=0.1)
+    numbers, history = random.Random(5), [50.0]
+    for _ in range(5000):
+        history.append(history[-1] + numbers.gauss(0, 0.1))
+    [future] = every_future(history, [52])
+    assert edge(future, 0.9) == pytest.approx(1.28 * 0.1 * 52**0.5, rel=0.05)
+
+
+def test_too_little_history_is_refused():
+    with pytest.raises(ValueError):
+        every_future(HISTORY[:BLOCK], [4])
+
+
+def weekly(history):
+    return [{"date": str(i), "yields": {**SLOPED, "10Y": y}} for i, y in enumerate(history)]
 
 
 def test_backtest_counts_every_try():
-    weeks = [{"date": str(i), "yields": {**SLOPED, "10Y": y}} for i, y in enumerate(HISTORY)]
-    result = backtest(weeks, "10Y")
-    assert result["from"] == "156"
+    result = backtest(weekly(HISTORY), "10Y")
+    assert result["starts"][:2] == ["156", "160"]
     for row in result["rows"]:
+        assert len(row["record"]) == row["tests"]
         assert row["inside"] == pytest.approx(100 * (1 - (row["above"] + row["below"]) / row["tests"]))
     first = result["rows"][0]
-    assert first["months"] == 3 and first["tests"] == 58  # weeks 156, 160 ... 384, of 401
+    assert first["months"] == 3 and first["tests"] == len(result["starts"]) == 58  # weeks 156, 160 ... 384, of 401
 
 
 def test_backtest_only_uses_the_past():
     # Rewriting everything after week 200 must not change a test that ended by week 169
-    def run(history):
-        weeks = [{"date": str(i), "yields": {**SLOPED, "10Y": y}} for i, y in enumerate(history)]
-        return backtest(weeks[:170], "10Y"), weeks
     changed = HISTORY[:200] + [9.0] * 201
-    assert run(HISTORY)[0] == run(changed)[0]
+    assert backtest(weekly(HISTORY)[:170], "10Y") == backtest(weekly(changed)[:170], "10Y")
+
+
+def test_backtest_sees_a_jump_it_could_not_expect():
+    # Calm for 170 weeks, then a jump of three points: everyone who started just before it is caught out
+    calm = [4 + (week % 2) / 100 for week in range(170)]
+    first = backtest(weekly(calm + [7.0] * 20), "10Y")["rows"][0]
+    assert first["record"][:5] == "iaaaa"   # from week 156, three months ends at week 169, a week too early to see it
 
 
 # Your view

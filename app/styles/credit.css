@@ -1,81 +1,131 @@
-/* Credit conditions */
+/* Credit conditions: what cash costs, what a company pays, and whether the bond market is working.
+   Full-width bands, one idea each. Every band slides over the end of the one before, and its edge is never the same curve twice in a row. */
 :where(main[data-page="credit"]) {
+  &[data-page] { gap: 0; --tuck: 96px; --edge-room: max(var(--gutter), calc((100% - 1360px) / 2)); }
+  & > section { margin-inline: 0; }
 
+  .cr-open { padding: clamp(56px, 7vw, 104px) var(--edge-room) calc(var(--tuck) + 72px); }
+  .cr-band { position: relative; margin-top: calc(-1 * var(--tuck)); padding: clamp(84px, 9vw, 140px) var(--edge-room) calc(clamp(72px, 8vw, 124px) + var(--tuck)); }
+  .cr-band.paper { background: var(--paper); }
+  .cr-band.lime { background: var(--accent); --rule: #7fa51a; --quiet: var(--ink); }
+  .deep {
+    --quiet: #a9c6b6; --edge: #1d4f3b; --wash: #0f3d2b; --rule: #2f6b52;
+    background: var(--ink); color: var(--paper);
+    :focus-visible { outline-color: var(--accent); }
+    .switch button { border-color: #6fae92; }
+    .switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  }
+  .cr-arch { border-radius: 50% 50% 0 0 / 80px 80px 0 0; }
+  .cr-slope { border-radius: 0 100% 0 0 / 0 var(--tuck) 0 0; }
+  .cr-bend { border-radius: 100% 0 0 0 / var(--tuck) 0 0 0; }
 
-  /* The calm reading list */
-  .front { border: 0; gap: 48px; }
+  .cr-big { font-size: clamp(40px, 6.6vw, 108px); font-weight: 800; line-height: 0.95; max-width: 14ch; text-wrap: balance; }
+  .cr-mid { font-size: clamp(24px, 2.6vw, 38px); }
+  .cr-say { margin-top: 20px; max-width: 24ch; font: 700 clamp(30px, 5vw, 80px)/1.04 var(--display); letter-spacing: -0.03em; text-wrap: pretty; }
+  .cr-say b { font: 500 1em/1 var(--mono); letter-spacing: -0.07em; white-space: nowrap; }
+  .deep .cr-say { font-size: clamp(26px, 3.4vw, 52px); max-width: 32ch; } .deep .cr-say b { color: var(--accent); }
+  .cr-lede { margin-top: 22px; max-width: 60ch; font-size: 19px; }
+  .cr-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px clamp(24px, 5vw, 88px); margin: 34px 0; font-size: 18px; } .cr-pair p { max-width: 58ch; }
+  .cr-top { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 22px 32px; }
+  .switch { position: relative; z-index: 1; } /* the words of a title slide over it for a moment while they settle, and must not catch a click */
+  .switch button { min-height: 44px; padding: 9px 18px; }
+  .cr-how { margin: 14px 0 0; max-width: 92ch; font-size: 15px; color: var(--quiet); }
+  .cr-small { font-size: 14px; }
+  .legend { margin: 28px 0 14px; font-size: 14px; }
+  .cr-key { width: 22px; height: 14px; border-radius: 4px; background: #17503a; border-block: 1.5px solid #3f8567; }
+  .deep .ring-link { margin-top: 40px; }
 
-  /* Short notes that step along a bend. Used on News and Credit */
-  .meanders { display: grid; gap: 34px; }
-  .meanders > div { max-width: 660px; }
-  .meanders > div:nth-child(2), .meanders > div:nth-child(4) { margin-left: 18%; }
-  .meanders > div:nth-child(3) { margin-left: 34%; }
-  .meanders p { margin-top: 8px; font-size: 17px; }
+  /* Drawn after the candles, but "lighten" keeps the brighter colour of the two, so it looks as if it lies behind them */
+  .cr-channel { mix-blend-mode: lighten; pointer-events: none; }
+  .cr-channel rect { fill: #17503a; } .cr-channel path { fill: none; stroke: #3f8567; stroke-width: 1.5; }
+  .cr-flag { cursor: pointer; }
+  .cr-flag line { stroke: #cfe3d6; stroke-dasharray: 2 4; } .cr-flag circle { fill: var(--ink); stroke: #fff; stroke-width: 1.5; } .cr-flag text { text-anchor: middle; fill: #fff; }
+  .cr-flag:hover circle { fill: #17503a; }
+  .cr-flag.on circle { fill: var(--accent); stroke: var(--accent); } .cr-flag.on text { fill: var(--ink); font-weight: 700; } .cr-flag.on line { stroke: var(--accent); }
+  .cr-peak { font-size: 14px; fill: #fff; }
 
-  /* Credit conditions: three instruments */
-  .instrument { display: grid; gap: 20px 48px; align-items: center; }
-  .instrument .figure { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; margin-top: 12px; font: 14px/1.5 var(--mono); }
-  .instrument .figure b { font: 500 clamp(40px, 24px + 5vw, 84px)/1.1 var(--mono); letter-spacing: -0.07em; }
-  .instrument .reading > p:not(.figure, .legend) { max-width: 56ch; margin-top: 8px; }
-  .instrument [aria-live] { min-height: 3em; }
-  /* room for two lines, so nothing below moves while you drag a date */
-  .instrument .legend { color: var(--quiet); margin: 14px 0 0; }
-  .instrument .legend i { width: 14px; height: 14px; border-radius: 50%; border: 1.5px solid var(--ink); }
-  .dates { display: grid; gap: 6px; }
-  .reading .dates { margin-top: 14px; }
+  /* The days worth knowing, as stops on a line */
+  .cr-sub { margin-top: 36px; font: 600 17px/1.4 var(--body); }
+  .cr-moments { list-style: none; padding: 0; margin-top: 20px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .cr-moments button { position: relative; width: 100%; height: 100%; padding: 0 16px 8px 0; display: grid; justify-items: start; align-content: start; gap: 3px; text-align: left; background: none; border: 0; }
+  .cr-moments button::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 1.5px; background: var(--rule); }
+  .cr-moments li:last-child button::before { right: 60%; }
+  .cr-moments i { position: relative; width: 44px; height: 44px; margin: 0 0 10px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid #6fae92; background: var(--ink); font: 500 16px/1 var(--mono); transition: background 0.2s, color 0.2s, scale 0.35s var(--float); }
+  .cr-moments button:hover i { scale: 1.12; } .cr-moments [aria-pressed="false"]:hover i { background: #17503a; }
+  .cr-moments [aria-pressed="true"] i { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  .cr-moments span { font: 14px/1.5 var(--mono); color: var(--quiet); } .cr-moments b { font: 700 clamp(18px, 1.8vw, 26px)/1.1 var(--display); letter-spacing: -0.03em; }
+  .cr-under { display: grid; }
+  .cr-story { margin-top: 26px; min-height: 8em; font-size: 20px; line-height: 1.5; } .cr-story p { max-width: 74ch; animation: credit-in 0.45s ease-out both; }
+  .cr-story small { display: block; margin-top: 10px; font-size: 14px; color: var(--quiet); }
 
-  .channel { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
-  .channel .dates { grid-column: 2; }
-  .tube { position: relative; overflow: hidden; border-radius: 160px; background: #1d5a43; color: #fff; }
-  .tube .shore { position: absolute; inset: 0; background: var(--ink); border-bottom: 2px solid #6fae92; }
-  .tube .shore.low { border: 0; border-top: 2px solid #6fae92; }
-  .tube .shore span { position: absolute; bottom: 8px; left: 62px; font: 13px/1.5 var(--mono); }
-  .tube .low span { bottom: auto; top: 8px; }
-  .tube .level { position: absolute; inset: -1px 0 auto; border-top: 2px dashed var(--accent); }
-  .bead { position: absolute; left: 50%; top: 0; touch-action: pan-y; user-select: none; }
-  .bead.free { cursor: grab; }
-  .bead.free:active { cursor: grabbing; }
-  .bead i { position: absolute; width: 72px; height: 72px; margin: -36px; border-radius: 50%; background: var(--accent); }
-  .bead b { position: absolute; width: 72px; left: -36px; top: -14px; text-align: center; color: var(--ink); font: 500 20px/28px var(--mono); letter-spacing: -0.05em; }
+  /* Build a loan */
+  .cr-build { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px clamp(24px, 5vw, 88px); align-items: end; }
+  .cr-ask .slider { margin-top: 28px; max-width: 620px; } .cr-ask .slider label, .cr-years span { font-size: 18px; font-weight: 600; } .cr-ask .slider span { color: var(--ink); font-size: 14px; }
+  .cr-ask .slider input[type="number"] { width: 92px; min-height: 44px; font-size: 16px; } .cr-ask .slider input[type="range"] { height: 44px; }
+  .cr-years { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 22px; } .cr-years span { flex-basis: 100%; }
+  .cr-years button { width: 54px; height: 54px; border-radius: 50%; border: 1.5px solid var(--ink); background: none; font: 500 18px/1 var(--mono); letter-spacing: -0.05em; transition: scale 0.35s var(--float), background 0.2s, color 0.2s; }
+  .cr-years button:hover { scale: 1.08; } .cr-years button[aria-pressed="true"] { background: var(--ink); color: var(--accent); }
+  .cr-marks { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); padding-top: 30px; max-width: 620px; }
+  .cr-lead { --a: calc(13px + (100% - 26px) * var(--from)); --b: calc(100% * var(--to)); position: absolute; top: -10px; height: 42px; left: min(var(--a), var(--b)); width: max(var(--a) - var(--b), var(--b) - var(--a)); pointer-events: none; }
+  .cr-lead svg { display: block; width: 100%; height: 100%; overflow: visible; } .cr-lead path { fill: none; stroke: var(--ink); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
+  .cr-lead::before { content: ""; position: absolute; top: -4px; left: -4px; width: 8px; height: 8px; border-radius: 50%; background: var(--ink); } .cr-lead.back::before { left: auto; right: -4px; }
+  .cr-marks button { justify-self: center; min-width: 92px; padding: 8px 12px 10px; display: grid; justify-items: center; border: 0; border-radius: 22px; background: none; font: 13px/1.5 var(--mono); transition: background 0.2s, color 0.2s; }
+  .cr-marks button b { font: 500 20px/1.3 var(--mono); letter-spacing: -0.05em; white-space: nowrap; } .cr-marks button:hover { background: #a4cf23; } .cr-marks button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .cr-rare { margin-top: 18px; max-width: 58ch; min-height: 3em; }
+  .cr-stack svg { display: block; overflow: visible; }
+  .cr-coin { stroke-width: 1.25; } .cr-coin.base { fill: var(--ink); stroke: var(--accent); } .cr-coin.extra { fill: var(--note); stroke: var(--ink); } .cr-shadow { fill: #9cc522; }
+  .cr-record { transition: opacity 0.25s; } .cr-record ellipse { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 5; stroke-linecap: round; } .cr-record text { font: 14px var(--body); fill: var(--ink); }
+  .cr-tag path { fill: none; stroke: var(--ink); stroke-width: 1.5; } .cr-tag text { font: 14px var(--body); fill: var(--ink); } .cr-tag .cr-tag-value { font: 500 22px var(--mono); letter-spacing: -0.05em; }
+  .cr-total { font: 500 86px/1 var(--mono); letter-spacing: -0.07em; fill: var(--ink); }
+  .cr-bill { margin-top: 64px; } .cr-bill b { display: block; font: 500 clamp(40px, 13.4vw, 176px)/1 var(--mono); letter-spacing: -0.07em; } .cr-bill > span { display: block; margin-top: 14px; max-width: 62ch; font-size: 20px; }
+  .cr-warn { margin-top: 36px; max-width: 900px; padding: 24px 30px; border: 2px solid var(--ink); border-radius: 26px 64px 26px 64px; }
+  .cr-warn strong { display: block; font: 700 22px/1.2 var(--display); letter-spacing: -0.03em; margin-bottom: 6px; }
 
-  .spread { gap: 12px; overflow-x: clip; padding-inline: 14px; margin-inline: calc(var(--gutter) - 14px); }
-  .band { position: relative; touch-action: pan-y; cursor: crosshair; }
-  .band svg { width: 100%; height: 100%; display: block; }
-  .band path { fill: var(--ink); animation: credit-open 1.2s var(--float) both; transform-origin: 0 50%; }
-  [data-still] & .band path { animation: none; }
-  /* Two pointers pinch the band at the chosen month */
-  .caliper, .rail > div { position: absolute; left: 0; top: 0; width: 100%; height: 0; pointer-events: none; }
-  .caliper i { position: absolute; left: -13px; bottom: 0; width: 26px; height: 15px; margin: 0; background: var(--ink); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-  .caliper i::after { content: ""; position: absolute; inset: 2px 4px 4px; background: var(--accent); clip-path: polygon(0 0, 100% 0, 50% 100%); }
-  .caliper.under i { bottom: auto; top: 0; transform: scaleY(-1); }
-  .years { position: relative; height: 20px; font: 12px/1.6 var(--mono); color: var(--quiet); }
-  .years span { position: absolute; transform: translateX(-50%); }
-  .rank { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 52px; align-items: center; font: 13px/1.5 var(--mono); margin-top: 26px; }
-  .rank > :last-child { text-align: right; }
-  .rail { position: relative; height: 14px; border-radius: 9px; background: var(--wash); border: 1.5px solid var(--ink); }
-  .rail b { position: absolute; left: -29px; top: -24px; width: 58px; height: 58px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); border: 2px solid var(--ink); font: 500 16px/1 var(--mono); letter-spacing: -0.04em; }
+  /* Is the bond market working? */
+  .cr-health .cr-big { font-size: clamp(38px, 5.3vw, 88px); }
+  .cr-health { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 32px clamp(24px, 5vw, 80px); align-items: center; } .cr-health .switch { margin-top: 28px; }
+  .cr-dial { position: relative; container-type: inline-size; width: 100%; max-width: 580px; justify-self: center; } .cr-dial svg { display: block; width: 100%; overflow: visible; }
+  .cr-rim, .cr-fill { fill: none; stroke-width: 54; stroke-linecap: round; } .cr-rim { stroke: #c3d8bf; } .cr-fill { stroke: var(--ink); }
+  .cr-edge { stroke: var(--ink); stroke-width: 3; } .cr-bead { fill: var(--accent); stroke: var(--ink); stroke-width: 6; }
+  .cr-dial-text { position: absolute; inset: auto 0 17cqi; text-align: center; } .cr-dial-text b { display: block; font: 500 23cqi/1 var(--mono); letter-spacing: -0.07em; } .cr-dial-text > span { font-size: 16px; }
+  .cr-dial-ends { display: flex; justify-content: space-between; font: 14px/1.5 var(--mono); }
+  .cr-screen { margin-top: 48px; padding: 12px clamp(16px, 3.4vw, 48px) 40px; border-radius: 40px 130px 40px 130px; }
 
-  .swell { grid-template-columns: minmax(280px, 5fr) minmax(0, 6fr); }
-  .basin { width: 100%; max-width: 480px; aspect-ratio: 1; border-radius: 50%; overflow: hidden; background: var(--ink); }
-  .basin svg { display: block; width: 100%; height: 100%; }
-  .basin rect { fill: var(--ink); }
-  .basin text { fill: #cfe3d6; font: 15px var(--mono); }
-  .basin .calm { fill: var(--ink); font-weight: 600; }
-  .basin .depth { stroke: #1d4f3b; }
-  .basin .ig { fill: var(--s1); }
-  .basin .hy { fill: var(--accent); opacity: 0.93; }
-  .basin .crest { stroke: #fff; stroke-width: 2; stroke-dasharray: 5 5; }
+  /* Desk notes, one to a band */
+  .cr-note .cr-big { max-width: 15ch; }
+  .cr-sum { list-style: none; padding: 0; margin: 48px 0 36px; display: flex; flex-wrap: wrap; gap: 24px clamp(14px, 2.4vw, 40px); }
+  .cr-sum li { display: grid; column-gap: clamp(14px, 2.4vw, 40px); align-content: start; } .cr-sum li:has(i) { grid-template-columns: auto auto; } .cr-sum li:has(i) span { grid-column: 2; }
+  .cr-sum b, .cr-sum i { width: auto; height: auto; margin: 0; font: 500 clamp(56px, 7.4vw, 124px)/1 var(--mono); letter-spacing: -0.07em; } .cr-sum i { color: #6fae92; } .cr-sum li:last-child b { color: var(--accent); }
+  .cr-sum span { margin-top: 8px; font-size: 16px; color: var(--quiet); }
+  [data-reveal="wait"]:is(.cr-sum, .cr-ages) li { opacity: 0; } [data-reveal="go"]:is(.cr-sum, .cr-ages) li { animation: rise 0.6s ease-out both; } [data-reveal="go"]:is(.cr-sum, .cr-ages) li:nth-child(2) { animation-delay: 0.12s; } [data-reveal="go"]:is(.cr-sum, .cr-ages) li:nth-child(3) { animation-delay: 0.24s; }
+  .cr-hundred { margin-top: 48px; } .cr-hundred > div { display: flex; align-items: end; gap: clamp(1px, 0.32vw, 5px); height: clamp(170px, 25vw, 360px); }
+  .cr-hundred i { flex: 1; width: auto; min-width: 0; margin: 0; border-radius: 99px 99px 0 0; background: #9fb8a6; transform-origin: 0 100%; } .cr-hundred i.on { background: var(--ink); }
+  .cr-hundred[data-reveal="wait"] i { transform: scaleY(0); } .cr-hundred[data-reveal="go"] i { animation: credit-grow 0.5s ease-out calc(var(--i) * 8ms) both; }
+  .cr-hundred p { display: flex; justify-content: space-between; margin-top: 8px; font: 14px/1.5 var(--mono); } .cr-hundred p b { min-width: max-content; padding-top: 6px; border-top: 3px solid var(--ink); font-weight: 500; } .cr-hundred p span { padding-top: 9px; }
+  .cr-ages { list-style: none; padding: 0; margin: 44px 0 34px; } .cr-ages li { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 4px 32px; align-items: baseline; padding: 18px 0; border-top: 1px solid var(--rule); }
+  .cr-ages b { font: 500 clamp(34px, 5vw, 84px)/1.05 var(--mono); letter-spacing: -0.07em; } .cr-ages span { font-size: 19px; }
+  .cr-end { padding-bottom: 128px; border-radius: 50% / 80px; } .cr-sources { margin-top: 56px; max-width: 96ch; font-size: 14px; line-height: 1.65; color: var(--quiet); }
 
-  /* Morning brief. Screen only, so the one-page print layout in globals.css stays as it is */
   @media (max-width: 960px) {
-    .front { gap: 40px; }
-    .channel, .swell { grid-template-columns: minmax(0, 1fr); } .channel .dates { grid-column: 1; } .basin { margin-inline: auto; }
-    .meanders > div:nth-child(n) { margin-left: 0; }
-    .rank { grid-template-columns: 1fr 1fr; gap: 34px 16px; margin-top: 8px; } .rank .rail { grid-row: 2; grid-column: 1 / -1; margin-inline: 29px; }
+    .cr-build, .cr-health, .cr-pair { grid-template-columns: minmax(0, 1fr); }
+    .cr-ages li { grid-template-columns: minmax(0, 1fr); }
+    .cr-screen { border-radius: 32px 72px 32px 72px; }
   }
   @media (max-width: 699px) {
-    .tube { border-radius: 90px; } .tube .shore span { left: 26px; } .bead i { width: 60px; height: 60px; margin: -30px; } .bead b { font-size: 17px; } .spring { height: 90px; } .spring i { width: 86px; height: 86px; }
+    &[data-page] { --tuck: 60px; }
+    .cr-arch { border-radius: 50% 50% 0 0 / 44px 44px 0 0; }
+    .cr-moments button { padding-right: 8px; } .cr-moments span { font-size: 11px; letter-spacing: -0.05em; white-space: nowrap; } .cr-moments b { font: 600 14px/1.2 var(--body); letter-spacing: 0; }
+    .cr-end { border-radius: 50% / 44px; }
+    .cr-under .cr-how { order: 1; } /* on a phone the story comes first, so that it is on screen with the chart */
+    .cr-story { min-height: 11em; margin-top: 12px; font-size: 17px; } .cr-peak { font-size: 12px; } .cr-lede { font-size: 18px; } .cr-pair { font-size: 17px; }
+    .cr-years { gap: 5px; } .cr-years button { width: 44px; height: 44px; font-size: 16px; }
+    .cr-marks button { min-width: 0; padding-inline: 6px; } .cr-marks button b { font-size: 17px; } .cr-marks button span { font-size: 12px; }
+    .cr-total { font-size: 58px; } .cr-tag .cr-tag-value { font-size: 19px; } .cr-warn { padding: 20px 22px; border-radius: 22px 44px 22px 44px; }
+    .cr-screen { margin-inline: calc(-1 * var(--gutter)); border-radius: 40px; }
   }
+  @media (max-width: 359px) { .hero h1 { font-size: 35px; } } /* the long word in the title has to fit a very small phone */
 }
+[data-still] main[data-page="credit"] :is(.cr-story p, .cr-moments i, .cr-years button, .cr-record) { animation: none; transition: none; }
 
-@keyframes credit-open { from { transform: scaleY(0); } }
+@keyframes credit-in { from { opacity: 0; transform: translateY(14px); } }
+@keyframes credit-grow { from { transform: scaleY(0); } }

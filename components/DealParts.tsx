@@ -2,8 +2,19 @@
 
 // Small parts shared by the deal lab: gliding figures, buttons with a sliding marker, and the lender patterns.
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import Words from "./Words";
 import { useGlide } from "@/lib/dealMotion";
 import { useMotion } from "@/lib/motion";
+
+type PartProps = { title: string; look?: React.ReactNode; deep?: boolean; side?: React.ReactNode; className?: string; children: React.ReactNode };
+/** One result: a large title, one sentence on what to look for, then the picture. A deep one is a dark band that runs off the page. */
+export const Part = ({ title, look, deep, side, className = "", children }: PartProps) => (
+  <section className={`lab-part ${deep ? "deep" : ""} ${className}`}>
+    <div className="title"><Words>{title}</Words>{side}</div>
+    {look && <p className="lab-look">{look}</p>}
+    {children}
+  </section>
+);
 
 /** A figure that glides on screen. Screen readers are given only the final number. */
 export function Figure({ value, format }: { value: number; format: (v: number) => string }) {

@@ -1,37 +1,86 @@
-/* Rates page and curve lab */
+/* Rates page and curve lab: full-width bands, one idea each. The edge between two bands is always a curve */
 :where(main[data-page="rates"], main[data-page="curve-lab"]) {
-  /* Headline numbers: round coins for yields, drops for slopes */
-  .coins { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 12px; padding: 14px 0 22px; }
-  .coin { position: relative; flex: none; width: var(--size); aspect-ratio: 1; display: grid; place-content: center; justify-items: center; gap: 2px; text-align: center; padding: 14px; background: var(--note); border: 1.5px solid var(--ink); border-radius: 50%; animation: rates-bob 7s ease-in-out infinite alternate; transition: background 0.25s, color 0.25s, border-radius 0.6s var(--float); }
-  .coin:nth-child(1) { --size: clamp(150px, 18vw, 232px); margin-top: 44px; }
-  .coin:nth-child(2) { --size: clamp(178px, 24vw, 306px); animation-duration: 9s; animation-delay: -3s; }
-  .coin:nth-child(3) { --size: clamp(172px, 20vw, 256px); margin-top: 64px; animation-duration: 8s; animation-delay: -5s; }
-  .coin:nth-child(4) { --size: clamp(150px, 16.5vw, 212px); margin-bottom: 40px; animation-duration: 6.5s; animation-delay: -1s; }
-  .coin.drop { border-radius: 12% 50% 50% 50%; }
-  .coin.drop:nth-child(4) { border-radius: 50% 12% 50% 50%; }
-  /* The milled edge of a coin */
-  .coin::before { content: ""; position: absolute; inset: 7px; border: 1.5px dashed var(--rule); border-radius: inherit; pointer-events: none; }
-  .coin:hover { background: var(--wash); }
-  .coin[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
-  .coin[aria-pressed="true"]::before { border: 3px solid var(--accent); }
-  .coin > span { font: 13px/1.5 var(--mono); }
-  .coin b { font: 500 clamp(27px, 3vw, 40px)/1.15 var(--mono); letter-spacing: -0.06em; white-space: nowrap; }
-  .coin:nth-child(2) b { font-size: clamp(36px, 4.8vw, 64px); }
-  .coin small { display: flex; align-items: center; gap: 6px; max-width: 150px; font-size: 13px; line-height: 1.3; text-align: left; }
-  .tilt { flex: none; width: 24px; height: 24px; }
-  .tilt path { fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.5s ease-out; }
-  [data-still] & .tilt path { transition: none; }
-  /* Nothing drifts while someone is choosing */
-  .coins:hover .coin, .coins:focus-within .coin { animation-play-state: paused; }
+  &[data-page] { gap: 0; }
+  & > section:not(.hero) { position: relative; margin-inline: 0; padding-inline: var(--gutter); }
+  section > *, .rt-guess > * { min-width: 0; }
+  .pretitle { font: 13px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
+  .rt-title { font-weight: 800; font-size: clamp(40px, 5.2vw, 96px); line-height: 0.98; text-wrap: balance; }
+  .rt-top { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 24px clamp(24px, 5vw, 88px); align-items: end; }
+  .rt-top p { font-size: 19px; line-height: 1.45; max-width: 54ch; }
 
-  /* The curve as a string */
+  /* The dark bands: the same palette inverted */
+  .rt-desk, .rt-you, .cl-chart, .cl-record, .cl-screen {
+    --quiet: #a9c6b6; --edge: #1d4f3b; --wash: #0f3d2b; --rule: #2f6b52;
+    background: var(--ink); color: var(--paper);
+    :focus-visible { outline-color: var(--accent); }
+    .btn, .switch button { border-color: #6fae92; }
+    .switch button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+  }
+  .switch button, .btn { min-height: 44px; }
+
+  /* Rates 1: what happened, in one sentence, and then the candles */
+  .rt-now { padding-block: 52px 26px; }
+  .rt-said { margin: 12px 0 28px; min-height: 1.92em; font-weight: 800; font-size: clamp(44px, 6.7vw, 118px); line-height: 0.96; text-wrap: balance; }
+  .rt-choose { display: flex; flex-wrap: wrap; gap: 16px 44px; }
+  .rt-desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(270px, 330px); gap: 36px clamp(24px, 4vw, 64px); align-items: start; padding-block: 38px 120px; border-radius: 0 100% 50% 50% / 0 84px 60px 60px; }
+  .rt-chart .legend { min-height: 24px; margin-right: 12%; }
+  .rt-chart .chart text { font-size: 13px; }
+  i.through { background: var(--paper); }
+  .curve-candles svg { cursor: pointer; }
+  .curve-candles .wick { stroke-width: 2.5; } .curve-candles .body { stroke-width: 2; } .curve-candles .flat { stroke: var(--paper); fill: var(--paper); }
+  .curve-candles .lane { opacity: 0.85; }
+  .through { fill: none; stroke: var(--paper); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; opacity: 0.85; }
+  .through.under { stroke: var(--ink); stroke-width: 6; opacity: 1; }
+  .curve-candles .close { fill: var(--paper); stroke: var(--ink); stroke-width: 2; }
+  .chart .change { fill: #fff; font: 500 14px var(--mono); letter-spacing: -0.03em; paint-order: stroke; stroke: var(--ink); stroke-width: 5px; stroke-linejoin: round; }
+  .tenors { display: flex; border: 0; padding: 6px 0 0; min-width: 0; }
+  .tenors label { flex: 1; min-width: 0; min-height: 44px; display: grid; place-items: center; border-radius: 99px; color: #a9c6b6; font: 14px/1 var(--mono); letter-spacing: -0.03em; cursor: pointer; }
+  .tenors label:hover { color: #fff; }
+  .tenors label:has(:checked) { background: var(--accent); color: var(--ink); font-weight: 700; }
+  .tenors label:has(:focus-visible) { outline: 3px solid var(--accent); outline-offset: 2px; }
+
+  /* The picked maturity, as one big candle with its four numbers */
+  .rt-picked { display: grid; gap: 14px; align-content: start; min-height: 520px; padding-top: 26px; }
+  .rt-picked h3 { margin: 0; white-space: nowrap; font: 800 clamp(44px, 4.3vw, 58px)/0.94 var(--display); letter-spacing: -0.03em; font-variant-numeric: lining-nums; }
+  .rt-picked p { font-size: 17px; line-height: 1.45; } .rt-picked .rt-none { font-size: 15px; color: var(--quiet); }
+  .big-candle { width: 100%; max-width: 330px; overflow: visible; }
+  .big-candle text { fill: #fff; font: 500 21px var(--mono); letter-spacing: -0.05em; } .big-candle .name { fill: #a9c6b6; font: 12px var(--mono); letter-spacing: 0; }
+  .big-candle .leader { fill: none; stroke: #6fae92; stroke-width: 1.25; stroke-dasharray: 1 4; stroke-linecap: round; }
+  .big-candle .wick { stroke-width: 4; } .big-candle .body { stroke-width: 3; } .big-candle .flat { stroke: var(--paper); fill: var(--paper); }
+
+  .rt-how, .rt-table, .rt-fresh { grid-column: 1 / -1; } .rt-fresh > p { margin-top: 14px; }
+  .rt-how { display: grid; grid-template-columns: 6fr 4fr 4fr; gap: 20px clamp(24px, 4vw, 64px); }
+  .rt-how p { font-size: 16px; color: #dcebe0; } .rt-how b { display: block; color: #fff; }
+  .rt-table { border-block: 1px solid var(--rule); padding: 8px 0; } .rt-table summary, .rt-small summary { padding-block: 10px; }
+
+  /* The line view: the ghost of the curve is a string */
   .ghost-string { fill: none; stroke: #8fd0b0; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 0.1 6; pointer-events: none; }
   i.ghost { height: 0; border-top: 3px dotted #8fd0b0; }
   [data-still] & .only-motion { display: none; }
-  .panel:has(.ghost-string) { align-self: start; border-radius: 72px 30px 72px 30px; padding: 32px 28px 28px; }
+  .legend label { min-height: 44px; margin-block: -10px; }
 
-  /* Show the math: one yield minus another */
-  .gap-figure { margin-top: 16px; }
+  /* Rates 2: four numbers as large as they fit. One opens at a time */
+  .rt-four { padding-block: clamp(70px, 7vw, 112px) clamp(140px, 14vw, 210px); interpolate-size: allow-keywords; }
+  .rt-four .rt-top { margin-bottom: 44px; }
+  .rt-four > details { border-top: 2px solid var(--ink); } .rt-four > details:last-child { border-bottom: 2px solid var(--ink); }
+  .rt-four summary { display: grid; grid-template-columns: minmax(84px, 1fr) auto minmax(180px, 3fr) auto; gap: 4px clamp(18px, 3vw, 52px); align-items: center; padding: 12px 0 14px; list-style: none; font: inherit; letter-spacing: normal; }
+  .rt-four summary::-webkit-details-marker { display: none; }
+  .rt-desk-word { font: 500 15px/1.4 var(--mono); }
+  .rt-four summary b { min-width: 4.1em; font: 500 clamp(64px, 11.6vw, 200px)/1.02 var(--mono); letter-spacing: -0.075em; white-space: nowrap; transition: transform 0.4s var(--float); }
+  .rt-four summary:hover b { transform: translateX(10px); }
+  .rt-plain { font-size: 20px; line-height: 1.35; text-wrap: balance; } .rt-plain small { display: block; margin-top: 4px; font: 14px/1.4 var(--mono); }
+  .rt-open { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; }
+  .rt-four summary:is(:hover, :focus-visible) .ring-draw { stroke-dashoffset: 0; }
+  .rt-open .ring { transition: transform 0.4s var(--float); } .rt-four [open] .ring { transform: rotate(90deg); }
+  .rt-four details::details-content { height: 0; overflow: clip; transition: height 0.5s cubic-bezier(0.3, 0, 0.2, 1), content-visibility 0.5s allow-discrete; }
+  .rt-four details[open]::details-content { height: auto; }
+  [data-still] & :is(.rt-four summary b, .rt-open .ring), [data-still] & .rt-four details::details-content { transition: none; }
+  .rt-math { display: grid; grid-template-columns: minmax(0, 5fr) minmax(260px, 4fr) minmax(0, 4fr); gap: 24px clamp(24px, 4vw, 64px); align-items: center; padding: 8px 0 44px; font-size: 17px; }
+  .rt-math > div:first-child > p + p { margin-top: 12px; }
+  .rt-sum { font: 19px/1.5 var(--mono); letter-spacing: -0.04em; } .rt-sum b { font-weight: 700; }
+  .rt-about { padding: 34px 32px; background: var(--note); border-radius: 46% 54% 58% 42% / 28% 34% 26% 32%; }
+
+  .gap-figure { justify-self: center; width: 100%; max-width: 420px; }
   .gap-figure svg { display: block; overflow: visible; }
   .gap-figure text { fill: var(--ink); font: 500 15px var(--mono); letter-spacing: -0.03em; }
   .gap-figure .who { font: 12px var(--mono); fill: var(--quiet); letter-spacing: 0; }
@@ -45,11 +94,66 @@
   .gap-figure .bead { stroke: var(--ink); stroke-width: 2; fill: var(--note); }
   .gap-figure .bead.second { fill: var(--ink); }
 
-  /* Curve lab: the forward as a bridge between two beads */
+  /* Rates 3: a guess for inflation decides between two bonds. The one lime band */
+  .rt-real, .cl-ask { --rule: #7fa51a; --quiet: var(--ink); --edge: #7fa51a; background: var(--accent); }
+  .rt-real { margin-top: -84px; padding-block: clamp(76px, 7.4vw, 120px) 170px; border-radius: 50% 50% 0 0 / 84px 84px 0 0; }
+  .rt-guess { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 6fr); gap: 32px clamp(24px, 6vw, 110px); align-items: start; margin-top: 30px; }
+  .rt-guess .switch > span { flex-basis: 100%; color: var(--ink); }
+  .rt-real .btn:hover, .rt-real .switch button:not([aria-pressed="true"]):hover { background: var(--note); }
+  .rt-guess .slider, .cl-set .slider { margin-top: 26px; font-size: 17px; }
+  .rt-guess .slider span, .cl-set .slider span { color: var(--ink); font-size: 14px; }
+  .rt-guess .slider input, .cl-set .slider input { min-height: 44px; } .rt-guess .slider input[type="range"], .cl-set .slider input[type="range"] { --thumb: 34px; height: 44px; }
+  .slider input[type="range"]::-webkit-slider-thumb { width: 34px; height: 34px; background: var(--note); }
+  .slider input[type="range"]::-moz-range-thumb { width: 28px; height: 28px; background: var(--note); }
+  .rt-marks { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+  .rt-verdict { margin-top: 38px; min-height: 6.36em; /* six lines, so that nothing moves when the answer flips */ font: 700 clamp(27px, 3.5vw, 60px)/1.06 var(--display); letter-spacing: -0.03em; font-variant-numeric: lining-nums; text-wrap: pretty; }
+  .rt-verdict b { font-weight: 800; text-decoration: underline; text-decoration-thickness: 0.09em; text-underline-offset: 0.14em; }
+  .rt-towers svg { display: block; user-select: none; overflow: visible; }
+  .rt-towers p { text-align: center; font-size: 14px; }
+  .rt-towers text { text-anchor: middle; font: 15px var(--mono); fill: var(--ink); } .rt-towers .figure { font: 500 24px var(--mono); letter-spacing: -0.05em; }
+  .rt-towers .inside { fill: #fff; pointer-events: none; } .rt-towers .won { font-weight: 700; }
+  .rt-towers .plain { fill: var(--ink); } .rt-towers .hope { fill: var(--note); stroke: var(--ink); stroke-width: 2; }
+  .rt-towers .base-line { stroke: var(--ink); stroke-width: 2; } .rt-towers .level { stroke-width: 2; stroke-dasharray: 2 7; stroke-linecap: round; }
+  .grip { cursor: ns-resize; touch-action: none; } .grip.held { cursor: grabbing; }
+  .grip .reach { fill: transparent; } .grip .knob { fill: var(--note); stroke: var(--ink); stroke-width: 3; transition: transform 0.3s var(--float); }
+  .grip:hover .knob { transform: scale(1.05); } .grip.held .knob { transform: scale(1.08, 0.92); }
+  .rt-towers .grip text { font-weight: 700; font-size: 17px; text-anchor: start; transform: translateX(-24px); pointer-events: none; } .grip path { fill: none; stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  [data-still] & :is(.grip .knob, .rider .bead) { transition: none; }
+  .rt-small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px clamp(24px, 6vw, 110px); margin-top: 52px; padding-top: 24px; border-top: 2px solid var(--ink); }
+  .rt-small p { max-width: 62ch; } .rt-small b { display: block; } .rt-small details { grid-column: 1 / -1; }
+
+  /* Rates 4: what it means for four people. Each line starts further in than the one before */
+  .rt-you { margin-top: -84px; padding-block: clamp(80px, 9vw, 136px) 120px; border-radius: 100% 0 50% 50% / 120px 0 64px 64px; }
+  .rt-you .rt-title { max-width: 11ch; margin-left: auto; text-align: right; }
+  .rt-you ol { list-style: none; padding: 0; margin-top: 56px; }
+  .rt-you li { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 12px clamp(24px, 5vw, 88px); align-items: start; padding: 30px 0 40px; border-top: 2px solid var(--rule); }
+  .rt-you li:nth-child(2) { margin-left: 5%; } .rt-you li:nth-child(3) { margin-left: 10%; } .rt-you li:nth-child(4) { margin-left: 15%; }
+  .rt-you h3 { margin: 0; font: 700 clamp(28px, 3.5vw, 58px)/1.02 var(--display); letter-spacing: -0.03em; text-wrap: balance; }
+  .rt-you li p { max-width: 58ch; font-size: 19px; line-height: 1.5; color: #dcebe0; }
+  .rt-you small { display: block; margin-top: 12px; font: 13px/1.7 var(--mono); color: #a9c6b6; }
+  .rt-you [data-reveal="wait"] li { opacity: 0; }
+  .rt-you [data-reveal="go"] li { animation: rates-rise 0.6s ease-out calc(var(--n, 0) * 0.09s) both; }
+  .rt-you li:nth-child(2) { --n: 1; } .rt-you li:nth-child(3) { --n: 2; } .rt-you li:nth-child(4) { --n: 3; }
+  .rt-next, .cl-next { display: flex; flex-wrap: wrap; align-items: center; gap: 20px 48px; padding-right: 80px; } .rt-next { padding-top: 30px; border-top: 2px solid var(--rule); } .rt-next p { flex-basis: 100%; }
+  &:has(.rt-you) + footer { margin-top: 0; }
+
+  /* Curve lab 1: one sentence that rewrites itself, set by two sliders */
+  .cl-ask { padding-block: 60px 140px; box-shadow: 0 -70px 0 var(--accent); } /* the shadow fills the corners under the curve of the title pool */
+  &:has(.cl-ask) > .hero { z-index: 1; }
+  .cl-said { margin: 16px 0 14px; min-height: 3.12em; font: 800 clamp(42px, 6.1vw, 108px)/1.04 var(--display); letter-spacing: -0.03em; font-variant-numeric: lining-nums; text-wrap: balance; }
+  .cl-said u { text-decoration-thickness: 0.07em; text-underline-offset: 0.12em; white-space: nowrap; }
+  .cl-said b { display: inline-block; padding: 0.04em 0.24em 0.1em; background: var(--ink); color: var(--accent); font: 500 0.92em/1 var(--mono); letter-spacing: -0.07em; border-radius: 46% 54% 40% 60% / 58% 46% 54% 42%; }
+  .cl-set { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 clamp(24px, 5vw, 88px); max-width: 1100px; }
+  .cl-means { max-width: 66ch; margin-top: 26px; font-size: 19px; line-height: 1.45; }
+
+  /* Curve lab 2: the forward as a bridge between two beads, and its math */
+  .cl-chart { display: grid; grid-template-columns: minmax(0, 8fr) minmax(280px, 4fr); gap: 48px clamp(24px, 4vw, 64px); margin-top: -70px; padding-block: 92px 130px; border-radius: 50% 50% 0 0 / 70px 70px 0 0; }
+  .cl-tip { margin-top: 14px; font-size: 16px; color: #dcebe0; max-width: 78ch; }
+  i.span { height: 6px; border-radius: 9px; background: #fff; }
   .deck, .deck-edge { fill: none; stroke-linecap: round; stroke-linejoin: round; }
-  .deck { stroke: var(--accent); stroke-width: 6; }
-  .deck-edge { stroke: var(--ink); stroke-width: 11; }
-  .chart .deck-label { fill: #fff; font: 500 13px var(--mono); paint-order: stroke; stroke: var(--ink); stroke-width: 6px; stroke-linejoin: round; }
+  .deck { stroke: #fff; stroke-width: 6; }
+  .deck-edge { stroke: var(--ink); stroke-width: 13; }
+  .chart .deck-label { fill: #fff; font: 500 15px var(--mono); paint-order: stroke; stroke: var(--ink); stroke-width: 7px; stroke-linejoin: round; }
   .rider { cursor: ew-resize; touch-action: pan-y; }
   .rider.off { cursor: default; opacity: 0.6; }
   .rider .reach { fill: transparent; }
@@ -57,30 +161,60 @@
   .rider:hover .bead { transform: scale(1.15); }
   .rider.held .bead { transform: scale(1.4, 1.1); fill: var(--accent); }
   .rider.off:hover .bead { transform: none; }
-  [data-still] & .rider .bead { transition: none; }
+  .cl-math h3 { margin: 0; font: 700 30px/1.1 var(--display); letter-spacing: -0.03em; }
+  .cl-math ol { list-style: none; padding: 0; margin: 14px 0 20px; }
+  .cl-math li { padding: 14px 0; border-bottom: 1px solid var(--rule); color: #dcebe0; }
+  .cl-math li b { display: block; font: 500 clamp(34px, 3.4vw, 50px)/1.15 var(--mono); letter-spacing: -0.06em; color: #fff; } .cl-math li:last-child b { color: var(--accent); }
+  .cl-math > p { color: #dcebe0; }
+  .cl-kinds { grid-column: 1 / -1; grid-template-columns: 4fr 5fr 6fr; gap: 24px clamp(24px, 4vw, 64px); margin: 0; padding-top: 28px; border-top: 2px solid var(--rule); }
+  .cl-kinds :is(dt, dd) { padding: 0; border: 0; text-align: left; letter-spacing: 0; } .cl-kinds dt { font: 700 24px/1.2 var(--display); letter-spacing: -0.03em; } .cl-kinds dd { margin-top: 6px; font: 16px/1.5 var(--body); color: #dcebe0; }
 
-  /* Curve lab: three ideas, as three pools of different sizes that touch */
-  .ponds { display: flex; justify-content: center; align-items: center; }
-  .ponds > div { display: grid; align-content: center; gap: 10px; aspect-ratio: 1; border-radius: 50%; padding: 0 54px; text-align: center; border: 1.5px solid var(--ink); }
-  .ponds > div:nth-child(1) { width: 34%; }
-  .ponds > div:nth-child(2) { width: 31%; margin: 90px -14px 0; background: var(--ink); color: var(--paper); }
-  .ponds > div:nth-child(3) { width: 36%; background: var(--accent); }
-  .ponds p { font-size: 16px; }
+  /* Curve lab 3: the past of the 5y5y, on a dark screen */
+  .cl-past { padding-block: clamp(70px, 7vw, 112px); }
+  .cl-screen { margin-top: 44px; padding: 34px clamp(12px, 3vw, 40px) 40px; border-radius: 30px 120px 30px 120px; }
+  .cl-screen > p { margin: 18px clamp(0px, 5vw, 80px) 0; max-width: 92ch; font-size: 16px; color: #dcebe0; }
+  .cl-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px 32px; margin: 0 40px 16px 8px; } .cl-bar .legend { margin: 0; }
 
-  @media (max-width: 960px) {
-    .coins { justify-content: space-evenly; gap: 6px; }
-    .coin { padding: 10px; }
-    .coin:nth-child(1) { margin-top: 30px; }
-    .coin:nth-child(3) { margin-top: 0; }
-    .coin small { max-width: 116px; font-size: 12px; }
-    .panel:has(.ghost-string) { border-radius: 52px 26px 52px 26px; padding: 26px 12px 18px; }
-    .panel:has(.ghost-string) .legend { padding-left: 14px; }
-    .ponds { flex-direction: column; }
-    .ponds > div:nth-child(n) { width: min(94%, 370px); padding: 0 40px; }
-    .ponds > div:nth-child(1) { align-self: flex-start; }
-    .ponds > div:nth-child(2):nth-child(n) { align-self: flex-end; width: min(86%, 340px); padding: 0 32px; margin: -18px 0; }
-    .ponds > div:nth-child(3) { align-self: flex-start; }
+  /* Curve lab 4: what the curve said, and what came */
+  .cl-record { padding-block: clamp(76px, 7.4vw, 120px); border-radius: 50% / 64px; }
+  .cl-record .rt-top p { color: #dcebe0; } .cl-record .rt-top b { color: var(--accent); }
+  .cl-record .chart { margin-top: 48px; } .cl-record svg { cursor: pointer; }
+  .cl-record .chart rect:not(.lane) { stroke-width: 2; } .more rect:not(.lane) { fill: var(--accent); stroke: var(--accent); } .less rect:not(.lane) { fill: var(--ink); stroke: #fff; }
+  .cl-record :is(.more, .less) line { stroke: #fff; stroke-width: 3; stroke-linecap: round; }
+  .cl-record circle { fill: #fff; stroke: var(--ink); stroke-width: 2.5; }
+  .cl-record .more circle { fill: var(--ink); stroke: var(--accent); stroke-width: 3; }
+  i.said { width: 20px; height: 3px; background: #fff; border-radius: 9px; } i.came { width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+  i.more, i.less { width: 11px; height: 17px; border: 1.5px solid #fff; border-radius: 5px; } i.more { background: var(--accent); border-color: var(--accent); }
+  .cl-case { margin-top: 30px; max-width: 44ch; min-height: 4.1em; font: 700 clamp(22px, 2.6vw, 42px)/1.16 var(--display); letter-spacing: -0.02em; font-variant-numeric: lining-nums; } .cl-case b { color: var(--accent); font-weight: 700; }
+  .cl-lesson { margin-top: 22px; max-width: 74ch; color: #dcebe0; }
+  .cl-next { padding-block: 64px 0; }
+
+  @media (max-width: 1100px) {
+    .rt-four summary { grid-template-columns: minmax(0, 1fr) auto; }
+    .rt-four summary b { grid-column: 1 / -1; grid-row: 2; }
+    .rt-open { grid-column: 2; grid-row: 1; justify-self: end; } .rt-plain { grid-column: 1 / -1; }
+    .rt-math { grid-template-columns: repeat(2, minmax(0, 1fr)); } .rt-about { grid-column: 1 / -1; }
   }
+  @media (max-width: 960px) {
+    .rt-top, .rt-desk, .rt-guess, .rt-how, .rt-math, .rt-small, .rt-you li, .cl-chart, .cl-set, .cl-kinds { grid-template-columns: minmax(0, 1fr); }
+    .rt-now { padding-block: 56px 32px; } .rt-said { min-height: 2.88em; }
+    .rt-choose .switch > span { flex-basis: 100%; margin-bottom: 2px; }
+    .rt-choose .switch button { padding-inline: 11px; }
+    .rt-desk { padding-block: 56px 84px; border-radius: 0 100% 0 0 / 0 48px 0 0; gap: 30px; }
+    .rt-picked { min-height: 0; padding-top: 0; } .rt-chart .legend { margin-right: 0; }
+    .tenors label { font-size: 11px; letter-spacing: -0.06em; } .rt-guess { gap: 6px; } .chart .change { font-size: 13px; } .rt-chart .chart text:not(.change) { font-size: 11px; }
+    .rt-chart .legend label { margin-left: 0; }
+    .rt-real { margin-top: -44px; border-radius: 50% 50% 0 0 / 44px 44px 0 0; padding-bottom: 120px; } .rt-verdict { margin-top: 26px; }
+    .rt-you { margin-top: -50px; border-radius: 100% 0 50% 50% / 60px 0 32px 32px; } .rt-you .rt-title { margin-left: 0; text-align: left; } .rt-you li:nth-child(n) { margin-left: 0; }
+    .cl-ask { padding-bottom: 104px; } .cl-said { min-height: 4.4em; }
+    .cl-chart { margin-top: -40px; padding-block: 64px 84px; border-radius: 50% 50% 0 0 / 40px 40px 0 0; }
+    .cl-screen { margin-inline: calc(-1 * var(--gutter)); border-radius: 30px 76px 30px 76px; } .cl-screen > p { margin-inline: 14px; } .cl-bar { margin: 0 10px 14px; }
+    .cl-record { border-radius: 50% / 34px; }
+  }
+  /* The two big sentences stand above their controls. Room for the longest one keeps the controls still */
+  @media (max-width: 700px) { .cl-said { min-height: 5.5em; } }
+  @media (max-width: 480px) { .cl-said { min-height: 7.6em; } }
+  @media (max-width: 340px) { .cl-said { min-height: 9.8em; } .rt-said { min-height: 4.85em; } }
 }
 
-@keyframes rates-bob { from { transform: translateY(-5px); } to { transform: translateY(6px); } }
+@keyframes rates-rise { from { opacity: 0; transform: translateY(20px); } }

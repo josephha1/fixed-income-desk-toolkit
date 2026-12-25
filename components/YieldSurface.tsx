@@ -16,6 +16,7 @@ const IDLE_SECONDS = 20; // after this the surface stops moving and stops using 
 // Named camera places: [angle around, angle down from the top, distance]
 const VIEWS = { "From the side": [1.186, 1.164, 10.3], "From above": [Math.PI / 2, 0.12, 9.87], "Along time": [0.5, 0.95, 14] } as const;
 type View = readonly [number, number, number];
+const TURN = 0.5; // how far one press of a button turns it, in radians. About 29 degrees
 
 function colorFor(yieldPct: number) {
   const position = Math.min(0.999, Math.max(0, yieldPct / TOP_YIELD)) * (COLORS.length - 1);
@@ -94,7 +95,7 @@ export default function YieldSurface({ weeks, travel }: { weeks: Week[]; travel:
     controls.enablePan = false;
     controls.maxPolarAngle = Math.PI / 2 - 0.05;
     controls.dampingFactor = 0.045; // the shape keeps turning for a moment after you let go
-    renderer.domElement.style.touchAction = "pan-y"; // a finger moving up or down still scrolls the page
+    renderer.domElement.style.touchAction = "pan-y pinch-zoom"; // a finger moving up or down still scrolls the page, and two fingers zoom it
     const aim = ([around, down, far]: View) => {
       camera.position.setFromSphericalCoords(far, down, around).add(controls.target);
       controls.update();
@@ -304,6 +305,8 @@ export default function YieldSurface({ weeks, travel }: { weeks: Week[]; travel:
         }}
       />
       <div className="moments">
+        <button className="btn" onClick={() => turn.current?.(-TURN)}>Turn left</button>
+        <button className="btn" onClick={() => turn.current?.(TURN)}>Turn right</button>
         {Object.entries(VIEWS).map(([name, view]) => <button key={name} className="btn" onClick={() => look.current?.(view)}>{name}</button>)}
       </div>
     </>

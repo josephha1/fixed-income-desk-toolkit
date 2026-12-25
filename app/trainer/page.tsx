@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
-import MoveTrainer from "@/components/MoveTrainer";
+import GameRoom from "@/components/GameRoom";
+import markets from "@/data/markets.json";
 import { tenors, weeks } from "@/lib/data";
 
-export const metadata: Metadata = { title: "Curve move trainer" };
+export const metadata: Metadata = { title: "Trainer" };
 
 export default function Page() {
-  return <MoveTrainer tenors={tenors} weeks={weeks} />;
+  const sofr = markets.funding.map(({ date, sofr }) => ({ date, rate: Math.round(sofr * 100) })); // one number a week, in basis points
+  return <GameRoom tenors={tenors} weeks={weeks} sofr={sofr} />;
 }

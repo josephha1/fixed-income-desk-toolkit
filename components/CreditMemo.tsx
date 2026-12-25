@@ -1,6 +1,8 @@
 "use client";
 
 import { Fragment, useEffect, useRef, useState } from "react";
+import { Part } from "./DealParts";
+import Words from "./Words";
 import { usePython } from "@/lib/engine";
 
 type Test = { name: string; value: string; good: string; weak: string; result: "pass" | "condition" | "fail" };
@@ -53,8 +55,8 @@ export default function CreditMemo({ args, opening, isOpening, blocked }: Props)
   const before = useBefore(result);
   const [copied, setCopied] = useState({ text: "", note: "" });
 
-  if (blocked || error) return <section className="panel soft"><h2>No memo for these inputs</h2><p className="lead">The model cannot run this deal. The message above says why.</p></section>;
-  if (!ready && !isOpening) return <section className="panel soft"><h2>Writing the memo</h2><p className="lead">Python is still loading.</p></section>;
+  if (blocked || error) return <Part title="No memo for these inputs">The model cannot run this deal. The message above says why.</Part>;
+  if (!ready && !isOpening) return <Part title="Writing the memo">Python is still loading.</Part>;
 
   /** The line of the old memo to compare with: the same words if they are there, or else the same place in the list. */
   const was = (list: string[] | undefined, line: string, i: number) => (before ? (list?.includes(line) ? line : list?.[i] ?? "") : undefined);
@@ -71,13 +73,13 @@ export default function CreditMemo({ args, opening, isOpening, blocked }: Props)
   return (
     <section className="panel memo">
       <div className="title">
-        <h2>Credit memo: {result.company}</h2>
+        <Words>{`Would you lend to ${result.company}?`}</Words>
         <div>
           <span role="status">{copied.text === result.text ? copied.note : ""}</span>
           <button className="btn" onClick={copy}>Copy memo</button>
         </div>
       </div>
-      <p className="lead">A teaching example about a made-up company. It rewrites itself when you move an input. The downside case, the first break and the recovery use the settings on the Stress test tab.</p>
+      <p className="lab-look">Look for the recommendation first, then for the reason under it. This is a lender's credit memo about a made-up company, and it rewrites itself when you move an input. The downside case, the first break and the recovery use the settings on the Stress test tab.</p>
       {before && before.text !== result.text && <p className="fresh"><mark>Highlighted</mark> words changed with your last move.</p>}
       <div className={`decision ${result.tests.some((t) => t.result === "fail") ? "declined" : ""}`}>
         <span>Recommendation</span>
