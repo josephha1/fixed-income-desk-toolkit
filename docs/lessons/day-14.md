@@ -46,7 +46,7 @@ Then run a check that shares no code with the site:
 python -m scripts.check_candles
 ```
 
-It downloads the official files again, rebuilds all of the roughly 14,700 candles in its own way, and prints any difference. When two separate routes give the same answer, a mistake would have to be in both of them.
+It downloads the official files again, rebuilds all of the roughly 14,700 candles in its own way, and prints any difference. When two separate routes give the same answer, a mistake would have to be in both of them. `python -m scripts.check_paper` does the same for every trade on the Paper desk.
 
 ## Try it
 

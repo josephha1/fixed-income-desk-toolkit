@@ -94,7 +94,8 @@ def _rate(growth, years):
 def interpolate(points, x):
     """Read a smooth curve between known points, without inventing bumps.
 
-    This is the Fritsch-Carlson monotone cubic, also known as PCHIP.
+    This is the Fritsch-Carlson monotone cubic, also known as PCHIP. At its first and last point the curve
+    keeps the slope of the outer stretch.
     """
     if x <= points[0][0]:
         return points[0][1]

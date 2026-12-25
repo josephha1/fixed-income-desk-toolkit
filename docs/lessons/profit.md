@@ -39,6 +39,8 @@ The trade of November 2021 was the best of all 1,037 weekly starts since 2006. T
 
 Open `analytics/paper.py` and read `sources`. It prices the note three times: at the start, on the first day's curve now that it is shorter, and at today's yield. The first step is the roll-down, and the second is the move with its bend. Carry is the coupon less the interest on the loan. `tests/test_paper.py` checks that the four of them add up to the profit for every kind of trade.
 
+There is a second way to get the same number, and it is worth knowing. `scripts/check_paper.py` keeps a cash account: borrow 100, buy the note, pay the lender every day, take in each coupon, sell at the end and count the money. It agrees with the formulas on all of the roughly 30,000 trades that the site has saved.
+
 ## Try it
 
 1. Open the **Paper desk** and press "A rough ride". The trade fell $68,101 from its high in nine days, and it still made money in the end. Would you have kept it?

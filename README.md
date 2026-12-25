@@ -62,10 +62,11 @@ python -m scripts.build_live
 npm run snapshot-news
 ```
 
-Then check it. This downloads the official files again and rebuilds every candle with separate code, which takes a few seconds:
+Then check it, which takes a few seconds. The first script downloads the official files again and rebuilds every candle with separate code. The second does the same for every paper trade:
 
 ```bash
 python -m scripts.check_candles
+python -m scripts.check_paper
 ```
 
 On a Mac, type `python3` if `python` is not found.
@@ -96,7 +97,7 @@ The website and the tests run the same Python files. The calculations use only P
 | `analytics/events.py` | Reads the calendars of the Fed, Treasury and the New York Fed |
 | `analytics/treasury.py`, `money_and_credit.py` | Download and read official data |
 | `analytics/engine.py` | The list of functions the browser may call |
-| `scripts/` | Data refresh, opening numbers, the second check on the candles, and the made-up bonds |
+| `scripts/` | Data refresh, opening numbers, the second checks on the candles and the paper trades, and the made-up bonds |
 | `data/` | The files the pages read |
 | `app/`, `components/` | Pages, charts and controls |
 | `app/api/news`, `app/api/market` | Ask the official sources for new headlines and new closes while someone reads |
@@ -117,7 +118,7 @@ npm run test:site
 
 They compare formulas with sums done by hand, reprice bonds after a small move in yield, and check that the buyout balance sheet balances every year. GitHub runs them on every push, and builds the whole site.
 
-`scripts/check_candles.py` is a check of another kind. It shares no code with the site, so a mistake in `analytics/` cannot hide in both. It runs after each data update.
+`scripts/check_candles.py` and `scripts/check_paper.py` are checks of another kind. They share no code with the site, so a mistake in `analytics/` would have to be made twice to stay hidden. Both run after each data update.
 
 ## Data
 

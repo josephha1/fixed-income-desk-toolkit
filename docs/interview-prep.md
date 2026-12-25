@@ -80,7 +80,7 @@ I would start with how the company plans to use the money. A term loan can usual
 
 **17. How do you know your numbers are right, and where is the model weak?**
 
-Tests check bonds against hand calculations and small yield bumps, and the buyout balance sheet has to balance every year. For the charts there is a second route: a separate script downloads the official files again, rebuilds all 14,679 candles with its own code, and finds no difference. A review also rebuilt the buyout separately and compared the two. That review found a real bug: the floating rates used forwards of the wrong length. The tests had missed it because they used a flat curve. The IRR moved by about 0.02 points, and there is now a test for it. The main weak points are yearly steps, Treasury forwards standing in for SOFR, no call options, and made-up companies and bond spreads.
+Tests check bonds against hand calculations and small yield bumps, and the buyout balance sheet has to balance every year. For the charts there is a second route: a separate script downloads the official files again, rebuilds all 14,679 candles with its own code, and finds no difference. Another works out all 29,827 saved paper trades with a cash account in place of formulas, and finds none either. A review also rebuilt the buyout separately and compared the two. That review found a real bug: the floating rates used forwards of the wrong length. The tests had missed it because they used a flat curve. The IRR moved by about 0.02 points, and there is now a test for it. The main weak points are yearly steps, Treasury forwards standing in for SOFR, no call options, and made-up companies and bond spreads.
 
 **18. How does the site stay up to date?**
 

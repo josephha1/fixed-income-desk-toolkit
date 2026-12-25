@@ -167,6 +167,7 @@ the bend = the rest of the change in price`,
       "No fees, no gap between buying and selling prices, no tax, and no extra charge for borrowing a note that is hard to find.",
       "Nothing is adjusted after the first day. The sides of a trade age at different speeds, so it slowly becomes a bet on one of them.",
       "Published yields are for new notes. A note that has been around for a while can trade a little away from them.",
+      "Between the published yields, the shape of the curve is a choice. For the trades since 2006, straight lines in place of the smooth curve would usually change a one-year result by about $500, and any result by up to $7,200, at $1,000 a basis point.",
     ],
   },
   {
@@ -433,6 +434,11 @@ export default function Page() {
               the buyout balance sheet balances every year, including under severe stress. Others feed the readers of
               data and news broken pages, and check that nothing false gets through. They run on every change to the code. Tests can miss an error in an
               assumption, so read the limits above. This is an educational project and not investment advice.
+            </p>
+            <p>
+              Two more scripts share no code with the site, so a mistake would have to be made twice to stay hidden. One downloads
+              the official files again and rebuilds every candle. The other works out every saved paper trade with a cash account in
+              place of formulas. Both run after each data update.
             </p>
           </section>
         </div>
