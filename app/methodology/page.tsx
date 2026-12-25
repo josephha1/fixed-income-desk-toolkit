@@ -310,7 +310,7 @@ const SOURCES = [
   { name: "Recession dates", href: "https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions",
     what: "Official start and end months.", timing: "Typed in by hand. A new recession would have to be added.", terms: "National Bureau of Economic Research, cited as the source.", date: null },
   { name: "Photographs", href: "https://unsplash.com/license",
-    what: "Decoration only.", timing: "Stored in the project.", terms: "Unsplash License, and Library of Congress photographs by Carol M. Highsmith.", date: null },
+    what: "Decoration only.", timing: "Stored in the project.", terms: "Unsplash License. The others come from the Library of Congress, Cornell University Library and the Federal Reserve, and have no known restrictions.", date: null },
 ];
 
 // Shorter names for the list beside the text

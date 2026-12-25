@@ -62,7 +62,7 @@ export default function Projections(props: Props) {
 
   return (
     <>
-      <Hero title={"Nobody\nknows the\nfuture."} image="hidden">
+      <Hero title={"Nobody\nknows the\nfuture."} image="boardroom">
         See what markets and the Fed expect from interest rates, how wrong they could be, and what your own view would earn.
       </Hero>
       <section className="ol-top" aria-label="The five questions on this page">

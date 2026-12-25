@@ -12,7 +12,7 @@ export const GROUPS = (Object.keys(LINES) as Group[]).map((name) => ({ name, lin
 
 /** The picture beside each page in the header. It is the one that the page opens with, where it has one. */
 export const PICTURES: Record<string, ImageName> = {
-  "/rates": "treasury", "/charts": "ticker", "/time-machine": "floor", "/credit": "offices", "/projections": "hidden",
+  "/rates": "treasury", "/charts": "ticker", "/time-machine": "floor", "/credit": "offices", "/projections": "boardroom",
   "/deal-lab": "chrysler", "/bond-lab": "bills", "/relative-value": "floorToday", "/curve-lab": "towers",
   "/money": "coins", "/trainer": "floor", "/glossary": "newspaper", "/methodology": "offices",
 };

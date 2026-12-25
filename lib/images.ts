@@ -8,6 +8,7 @@ export const IMAGES = {
   floorToday: { src: "/images/floor-today.jpg", credit: `New York Stock Exchange, Carol M. Highsmith, ${LOC}` },
   chrysler: { src: "/images/chrysler.jpg", credit: `Chrysler Building, Carol M. Highsmith, ${LOC}` },
   treasury: { src: "/images/treasury.jpg", credit: "US Treasury Department, Cornell University Library" },
+  boardroom: { src: "/images/boardroom.jpg", credit: "The door to the Fed's meeting room, Federal Reserve" },
   towers: { src: "/images/towers.jpg", credit: "Office towers, Unsplash" },
   offices: { src: "/images/offices.jpg", credit: "Office towers, Unsplash" },
   newspaper: { src: "/images/newspaper.jpg", credit: "Business pages, Unsplash" },

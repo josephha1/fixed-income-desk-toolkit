@@ -16,5 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: { node-version: "24" } # reads TypeScript without a build step
+        with: { node-version: "24", cache: npm }
+      - run: npm ci
       - run: npm run test:site
+      - run: npm run build # also checks the types, as the host does before it puts a new version online
