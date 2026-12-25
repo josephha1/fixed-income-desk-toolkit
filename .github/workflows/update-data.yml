@@ -67,8 +67,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data public/daily.csv
           git diff --cached --quiet || (git commit -m "Update market data and news" && git push)
+      # Separate code rebuilds every candle from the official files. A failure here turns the run red, and the data stays saved.
+      - name: Check every candle a second time
+        run: python -m scripts.check_candles
       - name: Report a failed download
-        if: steps.projections.outcome == 'failure' || steps.calendar.outcome == 'failure'
+        if: ${{ !cancelled() && (steps.projections.outcome == 'failure' || steps.calendar.outcome == 'failure') }}
         run: |
           echo "::error::The projections or the calendar failed to download, or a page changed its layout. The site still shows the last good data."
           exit 1

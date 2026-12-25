@@ -1,6 +1,6 @@
 # Day 7: the morning brief
 
-Open the **Brief** page. Numbers use data up to December 24, 2026. The bonds and companies are made up.
+Open the **Morning brief**. Numbers use data up to December 24, 2026. The bonds and companies are made up.
 
 ## What a morning brief is for
 

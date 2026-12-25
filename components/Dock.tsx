@@ -56,6 +56,25 @@ function inUse(dock: HTMLElement, held: boolean) {
   return held || dock.querySelector(":focus-visible") != null || (matchMedia("(hover: hover)").matches && dock.matches(":hover"));
 }
 
+/** The words on screen that reach into a strip of the page, one box for each line. Parts of the page that are off screen are skipped. */
+function wordsBetween(left: number, right: number) {
+  const words: DOMRect[] = [], range = document.createRange();
+  for (const part of document.querySelectorAll("main, footer")) {
+    const walk = document.createTreeWalker(part, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) => {
+      if (node instanceof Text) return node.data.trim() ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+      const box = (node as Element).getBoundingClientRect();
+      const away = box.bottom < 0 || box.top > innerHeight || (node as Element).classList.contains("field-live");
+      return away ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_SKIP;
+    });
+    while (walk.nextNode()) {
+      range.selectNodeContents(walk.currentNode);
+      const lines = [...range.getClientRects()].filter((r) => r.right > left && r.left < right);
+      if (lines.length && walk.currentNode.parentElement?.checkVisibility?.({ visibilityProperty: true }) !== false) words.push(...lines); // words still fading in count too
+    }
+  }
+  return words;
+}
+
 /** A small floating object that takes turns showing market figures and the headlines to read first. */
 export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
   const path = usePathname();
@@ -68,7 +87,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
   const [turn, setTurn] = useState(0);
   const offset = useRef({ x: 0, y: 0 }); // distance from the corner it is anchored to
   const lift = useRef(0); // how far it has moved up to keep clear of controls
-  const tuck = useRef(0); // how far a coin has slid into the page margin when every spot is taken
+  const tuck = useRef(0); // how far a coin has slid towards the edge of the screen when every spot is taken
   const stop = useRef(() => {});
   const dragged = useRef(false);
   const held = useRef(false);
@@ -126,26 +145,31 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
     });
   }
 
-  /** When the page comes to rest, it looks for the lowest spot on its side that has no control underneath. */
+  /** When the page comes to rest, it looks for the lowest spot on its side with nothing underneath.
+      The coin stays off words and controls. The open dock is larger, so it only avoids controls. */
   useEffect(() => {
     if (!state) return;
     let timer = 0;
     const dodge = () => {
       const dock = box.current;
       if (!dock || dragged.current || inUse(dock, held.current)) return;
-      const here = dock.getBoundingClientRect(), left = here.left - offset.current.x, top = here.top - offset.current.y;
-      const controls = [...document.querySelectorAll<HTMLElement>("main :is(a, button, input, select, textarea, summary, [tabindex], [role=slider]), footer :is(a, button)")]
+      const here = dock.getBoundingClientRect(), { width, height } = here;
+      const left = here.left - offset.current.x, top = here.top - offset.current.y;
+      const taken = [...document.querySelectorAll<HTMLElement>("main :is(a, button, input, select, textarea, summary, [tabindex], [role=slider]), footer :is(a, button)")]
         .filter((el) => !el.closest(".field-live"))
         .map((el) => el.getBoundingClientRect())
-        .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight && r.right > left - 6 && r.left < left + here.width + 6);
-      let best = 0, fewest = Infinity;
+        .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight && r.right > left - 6 && r.left < left + width + 6);
+      if (state.small) taken.push(...wordsBetween(left - 6, left + width + 6));
+      let best = 0, least = Infinity;
       for (let up = 0; up <= innerHeight * 0.6 && top - up > 90; up += 12) {
-        const covered = controls.filter((r) => r.bottom > top - up - 6 && r.top < top - up + here.height + 6).length;
-        if (covered < fewest) { fewest = covered; best = up; }
-        if (!covered) break;
+        const under = taken.filter((r) => r.bottom > top - up - 6 && r.top < top - up + height + 6);
+        // For the coin: how far it would have to slide sideways to be clear.
+        const cost = state.small ? Math.max(0, ...under.map((r) => (state.side === "left" ? left + width - r.left : r.right - left) + 6)) : under.length;
+        if (cost < least) { least = cost; best = up; }
+        if (!cost) break;
       }
-      // No free spot: leave only a 16 pixel edge showing, in the empty margin. The next scroll brings it back.
-      const aside = state.small && fewest > 0 ? (state.side === "left" ? -64 : 64) : 0;
+      // No free spot: the coin slides over the edge of the screen, as far as it must. At least 16 pixels keep showing.
+      const aside = state.small ? Math.min(64, least) * (state.side === "left" ? -1 : 1) : 0;
       if (best !== lift.current || aside !== tuck.current) { lift.current = best; tuck.current = aside; settle(); }
     };
     const soon = () => { clearTimeout(timer); timer = window.setTimeout(dodge, 220); };

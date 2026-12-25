@@ -10,7 +10,7 @@ We get zeros by **bootstrapping**. The 6-month rate is known. The 1-year bond ha
 
 ## Forward rates
 
-$100 for ten years grew to $165.01. $100 for five years grew to $127.15. For both routes to end level, the second five years must earn 5.28%. That is the **5y5y forward**. It is a breakeven: if you think five-year rates will be higher than 5.28% in five years, staying short and reinvesting wins. Forwards are usually poor forecasts, because long yields also contain extra pay for risk.
+$100 for ten years grew to $165.01. $100 for five years grew to $127.15. For both routes to end level, the second five years must earn 5.28%. That is the **5y5y forward**. It is a breakeven: if you think five-year rates will be higher than 5.28% in five years, staying short and reinvesting wins. Forwards are usually poor forecasts, because long yields also contain extra pay for risk. Day 14 checks how poor.
 
 ## SOFR
 

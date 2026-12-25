@@ -6,11 +6,12 @@ Python does the finance, and Next.js draws the pages.
 
 ![Home page](docs/home.jpg)
 
-![Deal lab: which limit breaks first when EBITDA misses the plan](docs/deal-lab.jpg)
-
-![Bond lab: price, spread and DV01 for one bond](docs/bond-lab.jpg)
-
-![Time machine: Treasury yields since 2006 as a 3D surface](docs/time-machine.jpg)
+| | |
+| --- | --- |
+| ![Chart desk: candles of the 10-year Treasury yield](docs/charts.jpg) | ![Time machine: seven turning points, told one at a time](docs/time-machine.jpg) |
+| **Chart desk.** 21 years of yields as candles | **Time machine.** Turning points since 2006 |
+| ![Deal lab: a buyout, its debt and its returns](docs/deal-lab.jpg) | ![News: official headlines with a link to each source](docs/news.jpg) |
+| **Deal lab.** Build a buyout and see what breaks first | **News.** Headlines from eight official offices |
 
 ## Pages
 
@@ -56,6 +57,12 @@ python -m scripts.build_live
 npm run snapshot-news
 ```
 
+Then check it. This downloads the official files again and rebuilds every candle with separate code, which takes a few seconds:
+
+```bash
+python -m scripts.check_candles
+```
+
 On a Mac, type `python3` if `python` is not found.
 
 ## How Python runs in the browser
@@ -81,13 +88,13 @@ The website and the tests run the same Python files. The calculations use only P
 | `analytics/events.py` | Reads the calendars of the Fed, Treasury and the New York Fed |
 | `analytics/treasury.py`, `money_and_credit.py` | Download and read official data |
 | `analytics/engine.py` | The list of functions the browser may call |
-| `scripts/` | Data refresh, opening numbers and the made-up bonds |
+| `scripts/` | Data refresh, opening numbers, the second check on the candles, and the made-up bonds |
 | `data/` | The files the pages read |
 | `app/`, `components/` | Pages, charts and controls |
 | `app/api/news`, `app/api/market` | Ask the official sources for new headlines and new closes while someone reads |
 | `lib/owner.ts` | The name and link at the bottom of every page |
 | `tests/` | Checks on the Python and on the parts of the site that read data |
-| `docs/lessons/` | A finance lesson for each stage. Day 13 explains the tests |
+| `docs/lessons/` | A finance lesson for each stage. Day 13 explains the tests, Day 14 the candles |
 | `docs/interview-prep.md` | Practice questions and answers |
 
 ## Tests
@@ -98,7 +105,9 @@ python -m pytest
 npm run test:site
 ```
 
-They compare formulas with sums done by hand, reprice bonds after a small move in yield, and check that the buyout balance sheet balances every year. GitHub runs them on every push.
+They compare formulas with sums done by hand, reprice bonds after a small move in yield, and check that the buyout balance sheet balances every year. GitHub runs them on every push, and builds the whole site.
+
+`scripts/check_candles.py` is a check of another kind. It shares no code with the site, so a mistake in `analytics/` cannot hide in both. It runs after each data update.
 
 ## Data
 
@@ -109,6 +118,7 @@ They compare formulas with sums done by hand, reprice bonds after a small move i
 | Corporate spread and excess bond premium | [Federal Reserve Board staff](https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html) | Monthly |
 | Corporate Bond Market Distress Index | [New York Fed](https://www.newyorkfed.org/research/policy/cmdi) | Weekly readings, released with a delay |
 | Coming events | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm), [US Treasury auctions](https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding), [New York Fed](https://www.newyorkfed.org/research/calendars/nationalecon_cal.html) | Checked with each data update |
+| News headlines | [Federal Reserve](https://www.federalreserve.gov/feeds/feeds.htm), [New York Fed](https://www.newyorkfed.org/press), [US Treasury](https://home.treasury.gov/news/press-releases), [Bureau of Labor Statistics](https://www.bls.gov/feed/), [Bureau of Economic Analysis](https://www.bea.gov/news), [SEC](https://www.sec.gov/about/secrss.shtml), [European Central Bank](https://www.ecb.europa.eu/rss), [Bank of England](https://www.bankofengland.co.uk/news) | Every five minutes while someone reads |
 | Recession dates | [NBER](https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions) | Typed in by hand |
 
 The numbers on the site refresh in two ways. While someone reads, the site asks Treasury and the New York Fed for a newer close every 15 minutes, and the news feeds every five. A GitHub Action also downloads everything on weekdays at about 9:20 AM, 4:20 PM and 6:20 PM New York time, and commits it if something is new. Treasury publishes one yield per maturity per day, so a candle covers a week or longer and no intraday price is ever shown. New York Fed data is subject to the Terms of Use at newyorkfed.org. The notice on the Credit page must stay.
@@ -119,13 +129,13 @@ The numbers on the site refresh in two ways. While someone reads, the site asks 
 - Forward rates are breakevens and often turn out wrong as forecasts.
 - Bond prices ignore calendars, day counts and call options.
 - The buyout model takes yearly steps and uses Treasury forwards in place of a SOFR curve.
-- The Methodology page has the full list. This is an educational project and not investment advice.
+- The page called How it works has the full list. This is an educational project and not investment advice.
 
 ## Deploy on Vercel
 
 1. Push the repo to GitHub.
 2. In Vercel, choose New Project and import the repo. Keep the Next.js preset and the default build command.
-3. Choose Deploy. Rates, Credit, the labs and Methodology need no keys. `.env.example` lists the optional ones.
+3. Choose Deploy. No page needs a key. `.env.example` lists the one optional key, for a morning brief written by Claude.
 4. In GitHub, open Actions and check that "Update market data" is enabled. Vercel builds the site again after each push, so new data appears without extra work.
 
 If the repo is private and the Vercel project is on the free Hobby plan, [Vercel only deploys commits written by the project owner](https://vercel.com/docs/git#deploying-private-git-repositories). The data job commits as a bot, so its updates would not go live. Make the repo public, or use a paid plan and check that bot commits deploy.

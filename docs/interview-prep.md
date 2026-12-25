@@ -20,57 +20,69 @@ A par yield is one blended rate for all of a bond's payments. A zero rate applie
 
 **4. What is the 5y5y forward, and is it a forecast?**
 
-It is the five-year rate, five years from now, that today's curve implies. $100 grows to $127.15 in five years and $165.01 in ten. Going from one to the other takes 5.28% a year. I read it as a breakeven. It includes extra pay for holding long bonds, so I would not use it alone to predict rates.
+It is the five-year rate, five years from now, that today's curve implies. $100 grows to $127.15 in five years and $165.01 in ten. Going from one to the other takes 5.28% a year. I read it as a breakeven. It includes extra pay for holding long bonds, so I would not use it alone to predict rates. I also checked its record. In 192 months since 2011, the five-year rate that really came was within half a point of the forward only 8 times.
+
+**5. The 10-year has risen 89 basis points in a year. Is that inflation?**
+
+Mostly not. I split the yield into two parts. The inflation-protected 10-year yields 2.87%, up from 1.91%, which is 96 basis points. The gap between the two bonds is breakeven inflation, and it slipped from 2.24% to 2.17%. So lenders want more pay on top of inflation. The Fed raised rates in September and December, and that fits. Borrowing by the government or a bigger term premium could also be part of it, and I can't separate those with this data. The breakeven has its own risk premium, so I would not call it a pure forecast.
+
+**6. Talk me through one of your charts.**
+
+This is the 10-year yield, one candle a week. A filled candle means the yield ended the week higher, so the bond's price fell. The last one opened at 4.98% and closed at 5.04%. Zoom out and the whole of 2026 is one candle: it opened at 4.18%, got as high as 5.31% in October, and is at 5.04% now. Treasury publishes one yield a day, so these highs are the highest daily numbers and not intraday trades. The site says so next to the chart.
 
 ### Bonds
 
-**5. Yields rise by one percentage point. What happens to your bond?**
+**7. Yields rise by one percentage point. What happens to your bond?**
 
 My example is an 8-year bond with a 6.5% coupon, yielding 7.5% and priced at 94.06. Modified duration is 6.07. On $10 million of face value, duration says I lose about $571,000. Full repricing says about $551,000. Convexity explains the difference. The price line is curved, so the real loss is smaller than the straight-line estimate.
 
-**6. How would you hedge it, and what risk is left?**
+**8. How would you hedge it, and what risk is left?**
 
 The position's DV01 is $5,714. A new 10-year Treasury has a DV01 of about $778 per million, so I would short about $7.3 million. That covers a small parallel move. I would still have the company's credit spread risk, and some curve risk because an 8-year bond and a 10-year Treasury can move by different amounts.
 
-**7. What is the difference between a G-spread and a Z-spread?**
+**9. What is the difference between a G-spread and a Z-spread?**
 
 The G-spread subtracts one Treasury yield at the same maturity: 253 basis points here. The Z-spread is the constant amount added to every zero rate that gets back to the price: 254. They are close because the curve is fairly flat out to eight years. A steep curve or an unusual coupon would pull them apart. For a callable bond I would want an OAS, and this project does not calculate one.
 
-**8. Your screen says a bond is 91 basis points cheap. Do you buy it?**
+**10. Your screen says a bond is 91 basis points cheap. Do you buy it?**
 
 Not yet. The bond is made up, but the process is real. It pays 313 against a fitted 222 for its rating and maturity, after allowing for its sector. I would check for news, a likely downgrade, weak covenants and how easily it trades. Another bond on the screen looks 136 cheap, but its loan matures in 14 months and has not been refinanced. If I found no good reason for the gap, I would think about buying it against a richer bond with the same DV01.
 
 ### Leveraged finance
 
-**9. Walk me through an LBO.**
+**11. Walk me through an LBO.**
 
 A sponsor buys a company, mostly with debt, uses its cash flow to repay lenders, then sells it. In my sample the company earns $200 million of EBITDA and costs 10 times that. With fees and cash the total is about $2.11 billion. Debt is 5.5 times EBITDA, or $1.1 billion, and equity is about $1.01 billion. After five years at the same multiple, equity is worth about $2.18 billion. That is 2.15 times the money and a 16.5% IRR.
 
-**10. Where does that return come from?**
+**12. Where does that return come from?**
 
 The gain is about $1.16 billion. EBITDA growth adds $808 million and paying down debt adds $427 million. Fees take away about $72 million. The multiple adds nothing, because I sell at the price I paid. So most of the case rests on the growth plan, and that is the first thing I would challenge.
 
-**11. What happens if you add more debt?**
+**13. What happens if you add more debt?**
 
 Going from 5.5 to 7 times lifts the IRR from 16.5% to 19.1%. The lowest fixed charge cover drops from 1.51 to 1.19 times. The sponsor puts in less equity, and lenders lose much of their cushion. My model keeps spreads the same as debt rises. Real lenders would charge more, so the true gain in IRR would be smaller.
 
-**12. What breaks first in your model?**
+**14. What breaks first in your model?**
 
 With rates 100 basis points higher, a miss of about 25% on EBITDA stops cash flow covering interest and scheduled payments. The revolver covenant breaks at about 36%, and the company runs out of cash at about 44%. The covenant matters because it gives lenders a say while there is still some cash left.
 
-**13. Which hurts more, a weaker business or higher rates?**
+**15. Which hurts more, a weaker business or higher rates?**
 
 A weaker business, by a long way. A 20% EBITDA miss every year cuts the IRR from 16.5% to 6.4%. Rates 200 basis points higher only cut it to 15.8%. Just the $700 million term loan floats, so the extra interest starts near $14 million a year. The EBITDA miss costs $43 million in year one, and it lowers the sale price as well.
 
-**14. When would you advise a loan over a bond?**
+**16. When would you advise a loan over a bond?**
 
 I would start with how the company plans to use the money. A term loan can usually be repaid early at low cost, which suits a company that expects to pay down debt. Its rate floats: SOFR at 4.19% plus 350 is 7.69% today. A bond costs more to repay early, but the rate is fixed and there is usually no regular leverage test. If a rate rise would put interest cover under pressure, I would look at fixing some of the debt or hedging it.
 
 ### The project
 
-**15. How do you know your numbers are right, and where is the model weak?**
+**17. How do you know your numbers are right, and where is the model weak?**
 
-Tests check bonds against hand calculations and small yield bumps, and the buyout balance sheet has to balance every year. A review also rebuilt the buyout separately and compared the two. That review found a real bug: the floating rates used forwards of the wrong length. The tests had missed it because they used a flat curve. The IRR moved by about 0.02 points, and there is now a test for it. The main weak points are yearly steps, Treasury forwards standing in for SOFR, no call options, and made-up companies and bond spreads.
+Tests check bonds against hand calculations and small yield bumps, and the buyout balance sheet has to balance every year. For the charts there is a second route: a separate script downloads the official files again, rebuilds all 14,679 candles with its own code, and finds no difference. A review also rebuilt the buyout separately and compared the two. That review found a real bug: the floating rates used forwards of the wrong length. The tests had missed it because they used a flat curve. The IRR moved by about 0.02 points, and there is now a test for it. The main weak points are yearly steps, Treasury forwards standing in for SOFR, no call options, and made-up companies and bond spreads.
+
+**18. How does the site stay up to date?**
+
+There are two parts. A scheduled job on GitHub downloads the official data on weekdays, including after the Treasury close, works out the numbers again and saves them. While someone reads, the site also asks Treasury and the New York Fed for a newer number, and eight official offices for new headlines. If a source fails, the last good copy stays and keeps its date. The weak point is timing: Treasury posts once a day, so this is an end-of-day tool and not a trading screen.
 
 ## How to talk about the AI help
 
@@ -85,9 +97,10 @@ Use the ones you can defend. Each describes something in the repo.
 - Directed the build, with AI assistance, of a fixed income website in Python and Next.js that covers Treasury curves, bond pricing, relative value and leveraged buyouts
 - Developed bond analytics that bootstrap zero and forward curves from official Treasury yields and calculate duration, convexity, DV01, G-spreads and Z-spreads
 - Modelled a five-year sample buyout with a cash sweep, revolver and springing covenant, and stress-tested EBITDA and interest rates to find the order in which limits break
-- Set up automated tests and a scheduled job that updates Treasury, SOFR and corporate credit data from official sources
+- Charted 21 years of daily Treasury yields as candles, and checked every one with a second script that shares no code with the site
+- Set up about 400 automated tests and scheduled jobs that update Treasury, SOFR and corporate credit data, and headlines from eight official offices
 
-If you have room for a fifth line, name the limits: sample companies and bonds, for education.
+If you have room for one more line, name the limits: sample companies and bonds, for education.
 
 ## 60-second pitch
 
@@ -105,7 +118,7 @@ Change any sentence that is not true for you, especially the one about what you 
 
 > I've been working on a fixed income website to prepare for internship interviews.
 >
-> It pulls Treasury yields, SOFR and corporate credit data from official sources. You can price a bond and hedge it, or build a buyout and see what breaks when earnings fall short.
+> It pulls Treasury yields, SOFR, corporate credit data and headlines from official sources, and it updates by itself. You can chart 21 years of yields as candles, price a bond and hedge it, or build a buyout and see what breaks when earnings fall short.
 >
 > One result I keep going back to: in my sample deal, a 20% EBITDA miss cut the sponsor's IRR from 16.5% to 6.4%. Raising rates by 200 bp only cut it to 15.8%. Most of the debt risk was in the business, and only the term loan had a floating rate.
 >
@@ -115,4 +128,4 @@ Change any sentence that is not true for you, especially the one about what you 
 >
 > [link]
 
-Post it only once the repo is public, and use your own link.
+The repo is public now. Wait until the site is online too, then put its address where it says [link].
