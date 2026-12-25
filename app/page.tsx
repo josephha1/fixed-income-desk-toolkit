@@ -8,8 +8,10 @@ import markets from "@/data/markets.json";
 
 export default function Home() {
   const funding = markets.funding[markets.funding.length - 1];
+  const deal = defaults.deal_lab.result.plan;
   const tools: { href: string; name: string; image: ImageName; figure: string; note: string }[] = [
     { href: "/rates", name: "Rates", image: "treasury", figure: formatYield(latest.yields["10Y"]), note: "10-year Treasury yield" },
+    { href: "/deal-lab", name: "Deal lab", image: "woolworth", figure: `${deal.exits[deal.exits.length - 1].irr.toFixed(1)}%`, note: "sponsor return on a sample buyout, before you stress it" },
     { href: "/time-machine", name: "Time machine", image: "floor", figure: "20 years", note: "of curves, crises and recessions in 3D" },
     { href: "/credit", name: "Credit", image: "fed", figure: formatYield(funding.sofr), note: "SOFR, the base rate for loans" },
     { href: "/curve-lab", name: "Curve lab", image: "note", figure: formatYield(defaults.curve_lab.result.forward_rate), note: "five-year rate, five years from now" },
