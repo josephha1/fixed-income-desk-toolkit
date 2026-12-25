@@ -20,3 +20,17 @@ Read `price_from_yield` and `yield_from_price` in `analytics/bonds.py`. Going fr
 
 1. Set the yield equal to the coupon. The price becomes 100.
 2. Raise maturity to 30 years and move the yield again. The price swings much more.
+
+# Interview questions
+
+1. How do you price a bond?
+2. A bond has a 6.5% coupon and yields 7.5%. Does it trade above or below 100?
+3. Yields rise by one percentage point. Who loses more, the owner of a 2-year or of a 30-year Treasury?
+
+<details><summary>What a strong answer includes</summary>
+
+1. List every payment: the coupons, and the face value at the end. Discount each one at the yield that the market asks for this risk and length. Add them up to get the dirty price. Take away the interest earned since the last coupon, and you have the clean price, which is the one that gets quoted.
+2. Below 100, because its coupon is smaller than what the market asks for. The discount makes up for the lower coupon over the life of the bond. With eight years left, the price is about 94. If its yield were 6.5% too, it would be worth 100.
+3. The owner of the 30-year, because most of its payments lie much further away. At the yields of December 24, 2026 the 30-year would lose about 13% and the 2-year about 2%. Duration puts a number on it: roughly the percentage a bond loses when its yield rises by one point.
+
+</details>

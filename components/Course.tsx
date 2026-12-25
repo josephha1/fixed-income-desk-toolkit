@@ -64,13 +64,13 @@ export default function Course({ lengths }: { lengths: number[] }) {
 }
 
 /** One line of the list: the day, what it is about, how long it takes, and a candle that is filled when it is done. */
-export function LessonRow({ lesson, length, asks }: { lesson: Lesson; length: number; asks: boolean }) {
+export function LessonRow({ lesson, length }: { lesson: Lesson; length: number }) {
   const done = useMarks().includes(lesson.slug);
   return (
     <li className={done ? "done" : undefined}>
       <Link href={address(lesson)}>
         <span className="row-day" aria-hidden="true">{short(lesson)}</span>
-        <span className="row-words"><strong>{lesson.name}</strong><span>{lesson.about}{asks && " With interview questions."}</span></span>
+        <span className="row-words"><strong>{lesson.name}</strong><span>{lesson.about}</span></span>
         <small>{done ? "Done" : minutes(length)}</small>
         <Ring size={44} />
       </Link>

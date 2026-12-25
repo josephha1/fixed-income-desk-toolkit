@@ -4,8 +4,8 @@
 
 /** A question, and the points that a strong answer makes. */
 export type Talk = { id: string; ask: string; points: string[] };
-/** The questions at the end of one lesson. */
-export type Chapter = { slug: string; day: string; name: string; talks: Talk[] };
+/** The questions at the end of one lesson. `stage` is the part of the course it belongs to. */
+export type Chapter = { slug: string; day: string; name: string; stage: string; talks: Talk[] };
 
 export const SECONDS = 90; // for one answer
 export const NUMBERS_FROM = "December 24, 2026"; // the day of the numbers in the lessons

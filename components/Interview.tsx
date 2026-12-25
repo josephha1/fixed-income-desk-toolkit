@@ -112,7 +112,7 @@ export default function Interview({ chapters }: { chapters: Chapter[] }) {
           <p>Each candle is a question, as tall as its answer is long. It fills with the points you make. Tap one to answer it.</p>
         </div>
         <ol className="talks">
-          {chapters.map(({ slug, day, talks }) => (
+          {chapters.map(({ slug, day, stage, talks }) => (
             <li key={slug}>
               <div>
                 {talks.map((each, i) => {
@@ -127,6 +127,7 @@ export default function Interview({ chapters }: { chapters: Chapter[] }) {
                 })}
               </div>
               <Link href={`/lessons/${slug}`}>{day}</Link>
+              <small>{stage}</small>
             </li>
           ))}
         </ol>

@@ -30,7 +30,7 @@ A **maintenance covenant** is tested every quarter. Most large term loans no lon
 <details><summary>What a strong answer includes</summary>
 
 1. A sponsor buys a company with some of its own money and a lot of debt. The price is EBITDA times a multiple, and the debt and equity must add up to the price, the fees and some cash. Each year, the cash left after interest, tax and capex pays down debt. After about five years the sponsor sells, repays the debt that is left and keeps the rest. The IRR compares that with the equity it put in. Name the three drivers of the return: EBITDA growth, debt paydown and a higher multiple at the sale. Finish with a deal you know: Northline turns $1,012 million into $2,175 million, which is 2.15x and 16.5% a year.
-2. The IRR rises from 16.5% to 19.1%, and fixed charge cover falls from about 1.51x to 1.19x. The sponsor gains the upside while lenders carry more of the downside.
-3. Capex, working capital, taxes or rising floating interest can absorb the cash. EBITDA is before all four.
+2. The IRR rises from 16.5% to 19.1%, because the sponsor puts in less of its own money. Fixed charge cover falls from about 1.51x to 1.19x. The sponsor keeps the upside while lenders carry more of the downside. Real lenders would also charge more, so the return would rise by less than the model says.
+3. EBITDA comes before capex, working capital, tax and interest, and any of them can absorb the cash. Growth itself often costs money, for new machines and more stock. Interest on a floating loan can rise faster than profit does. A loan that comes due all at once also has to be refinanced, and lenders may say no on that day.
 
 </details>

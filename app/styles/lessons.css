@@ -75,6 +75,7 @@
   /* Interview questions */
   .questions { --quiet: #a9c6b6; background: var(--ink); color: var(--paper); border-radius: 48px 130px 48px 48px; }
   .questions :focus-visible { outline-color: var(--accent); }
+  .questions > .ring-link { margin-top: 26px; }
   .questions details { margin-top: 28px; border-top: 1px solid #2f6b52; }
   .questions summary { padding: 20px 0; list-style: none; display: flex; justify-content: space-between; gap: 20px; align-items: center; } .questions summary::-webkit-details-marker { display: none; }
   .questions summary::after { content: "+"; flex: none; width: 44px; height: 44px; display: grid; place-content: center; border-radius: 50%; background: var(--accent); color: var(--ink); font: 500 26px/1 var(--mono); transition: rotate 0.35s var(--float); }

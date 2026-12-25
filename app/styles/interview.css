@@ -31,23 +31,23 @@
   .smoke { fill: none; stroke: #a9c6b6; stroke-width: 4; stroke-linecap: round; stroke-dasharray: 0.5 2; opacity: 0; } .smoking .smoke { animation: smoke 1.8s ease-out both; }
 
   /* A small candle for every question */
-  .board { display: grid; grid-template-columns: minmax(200px, 3fr) minmax(0, 9fr); gap: 20px clamp(32px, 5vw, 88px); align-items: end; margin-top: clamp(48px, 6vw, 96px); padding-top: 36px; border-top: 1px solid var(--rule); }
+  .board { display: grid; grid-template-columns: minmax(200px, 3fr) minmax(0, 9fr); gap: 20px clamp(32px, 5vw, 88px); align-items: start; margin-top: clamp(48px, 6vw, 96px); padding-top: 36px; border-top: 1px solid var(--rule); }
   .board h3 { margin: 0 0 10px; font: 700 clamp(24px, 2.3vw, 36px)/1.1 var(--display); letter-spacing: -0.03em; }
-  .talks { --line: var(--ink); display: flex; gap: clamp(10px, 2vw, 40px); list-style: none; padding: 14px 0 0; }
-  .talks li { flex: 1; min-width: 0; text-align: center; } .talks div { display: flex; height: 126px; }
+  .talks { --line: var(--ink); display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 40px clamp(10px, 1.6vw, 28px); list-style: none; padding: 14px 0 0; }
+  .talks li { min-width: 0; text-align: center; } .talks div { display: flex; height: 126px; }
   .talks button { position: relative; flex: 1; min-width: 24px; padding: 0; border: 0; border-radius: 12px; background: none; }
   .talks button:not(.tried) { --line: var(--quiet); } .talks button:not(.tried) i { border-style: dashed; }
   .talks button:is(:hover, :focus-visible) i { scale: 1.12; }
   .talks [aria-current] i { --line: var(--ink); border-width: 3px; }
   .talks [aria-current]::after { content: ""; position: absolute; left: calc(50% - 5px); top: calc(100% + 16px); width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
-  .talks a { display: inline-block; margin-top: 30px; font: 14px/1.7 var(--mono); }
+  .talks a { display: inline-block; margin-top: 30px; font: 14px/1.7 var(--mono); } .talks small { display: block; font-size: 14px; line-height: 1.4; color: var(--quiet); }
 
   @media (max-width: 960px) {
     .talk { grid-template-columns: minmax(0, 1fr); gap: 20px; } .talk-told { min-height: 200px; } .talk-told > p, .talk-told .tick-list { font-size: 17px; } .talk-told h4 { scroll-margin-top: 90px; }
     .talk-clock { grid-area: auto; position: static; grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); gap: 16px 20px; margin-inline: calc(-1 * var(--gutter)); padding: 10px var(--gutter) 24px; border-radius: 34px 26px 54px 28px; }
     .burning text { font-size: 20px; }
     .board { grid-template-columns: minmax(0, 1fr); margin-top: 44px; padding-top: 28px; }
-    .talks { flex-wrap: wrap; gap: 20px 14px; } .talks li { flex: 0 0 calc((100% - 42px) / 4); } .talks div { height: 92px; } .talks a { font-size: 13px; }
+    .talks { grid-template-columns: repeat(auto-fill, minmax(74px, 1fr)); gap: 26px 12px; } .talks div { height: 96px; } .talks a { font-size: 13px; }
   }
   [data-still] & :is(.talk-ask, .flame path, .smoke, .on-air::before) { animation: none; } [data-still] & :is(.flame, .glow) { transition: none; }
 }

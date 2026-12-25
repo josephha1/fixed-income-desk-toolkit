@@ -40,6 +40,6 @@ Load Northline and raise the term loan in steps of 0.5x. At 4.0x the memo asks f
 
 1. Start with the answer. Yes, on these numbers: debt is 5.50x EBITDA, year 1 interest cover is 2.27x, and debt falls to 2.53x by year 5. Then give the main risk: free cash flow is only 5.0% of debt in year 1, so $711 million is left to refinance. Finish with what would change your mind.
 2. Nothing breaks in the model, but it is tight. The lowest fixed charge cover is 1.09x and the sponsor's return falls from 16.5% to 5.8%. The first limit to go is fixed charge cover, at a 25.3% miss. The covenant follows at 36.5%, before cash runs out at 43.9%.
-3. Less debt, more equity, a larger cash sweep, a tighter covenant, more security, a rate hedge, or limits on dividends and new debt. A higher margin pays you more for the risk, but it also takes cash from the company and lowers its cover.
+3. Ask for less debt and more equity, which improves every ratio at once. Ask for a larger cash sweep, so that your risk shrinks faster. Ask for protection: more security, a tighter covenant, a rate hedge, or limits on dividends and new debt. A higher margin pays you more for the risk, but it takes cash from the company and lowers its cover.
 
 </details>

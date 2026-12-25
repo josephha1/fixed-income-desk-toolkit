@@ -46,8 +46,8 @@ If yields rise 50 bp over a year, the 10-year earns 5.10% carry and 0.27% roll-d
 
 <details><summary>What a strong answer includes</summary>
 
-1. Not necessarily. The forward is a breakeven that mixes expected rates with term premium.
-2. Its duration is short, so the same rise costs less price, and its coupon covers more of the loss. After one year the breakevens are 537 bp and 39 bp.
-3. The band was too narrow, so real risk was larger than the model showed. Mention that overlapping tests make the 70% itself uncertain.
+1. Not necessarily. A forward is a breakeven, the yield at which two routes pay the same. It mixes what investors expect with the extra pay they want for owning longer bonds, the term premium. When the curve slopes up, forwards are above today's yields even if nobody expects a change.
+2. Its duration is short, so the same rise costs much less of its price. Its interest makes up for more of that loss. After a year it has only one year left, which shrinks the risk further. Over one year, the 2-year can take a rise of 537 bp before it loses money, and the 30-year only 39 bp.
+3. The band was too narrow, so real risk was larger than the model said. An 80% band should miss two times in ten, and this one missed three. The tests overlap, so the 70% is itself uncertain. Widen the band, and say that the future can still fall outside it.
 
 </details>

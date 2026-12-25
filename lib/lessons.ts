@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { marked, type Token } from "marked";
 import { talksIn, type Chapter } from "./interview";
-import { dayOf, LESSONS, type Lesson } from "./lessonList";
+import { dayOf, LESSONS, STAGES, type Lesson } from "./lessonList";
 
 const WORDS_A_MINUTE = 200;
 
@@ -33,6 +33,5 @@ export function partsOf({ file }: Lesson): { opening: Token[]; parts: Part[] } {
 }
 
 /** The interview questions, lesson by lesson. */
-export const CHAPTERS: Chapter[] = LESSONS.map((lesson) => ({ slug: lesson.slug, day: dayOf(lesson).split(/ of | lesson/)[0], name: lesson.name, talks: talksIn(textOf(lesson.file), lesson.slug) }))
-  .filter((chapter) => chapter.talks.length);
-export const hasQuestions = ({ slug }: Lesson) => CHAPTERS.some((chapter) => chapter.slug === slug);
+export const CHAPTERS: Chapter[] = STAGES.flatMap((stage) => stage.lessons.map((lesson) => (
+  { slug: lesson.slug, day: dayOf(lesson).split(/ of | lesson/)[0], name: lesson.name, stage: stage.name, talks: talksIn(textOf(lesson.file), lesson.slug) })));

@@ -32,8 +32,8 @@ Read `risk_measures` and `z_spread` in `analytics/bonds.py`.
 
 <details><summary>What a strong answer includes</summary>
 
-1. A loss of about 3%. Convexity makes the actual loss slightly smaller.
-2. Short enough Treasuries to have the same $5,714 DV01. You still own the credit spread risk, plus curve risk if the maturities differ.
+1. It loses about 3%, which is a duration of 6 times half a point. Duration draws a straight line, and the real price follows a curve. That bend is called convexity, and it makes losses a little smaller and gains a little larger. Turn it into money: on a $10 million position, 3% is $300,000.
+2. Short enough of the 10-year to have the same DV01 of $5,714. One million dollars of a new 10-year has a DV01 of about $778, so that is about $7.3 million. The credit spread is left: the bond still loses if its spread widens. Curve risk is left too, because the two bonds do not mature at the same time.
 3. Subtract the matching Treasury yield from each. With an upward sloping curve the 3-year has the larger spread, because its Treasury yields less. Add that spread per year of duration also matters.
 
 </details>

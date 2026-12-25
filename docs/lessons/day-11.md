@@ -17,3 +17,17 @@ If a stressed company is sold for less than its debt, the queue decides who lose
 ## Your turn
 
 Load Quillmark Software and raise its term loan until the deal breaks at a 20% miss. Write down the leverage. Would you lend at that level?
+
+# Interview questions
+
+1. What is a covenant, and what happens when a company breaks one?
+2. What hurts a leveraged company more, a bad year or higher rates?
+3. A company in trouble is sold for less than it owes. Who gets what?
+
+<details><summary>What a strong answer includes</summary>
+
+1. It is a promise to lenders, such as keeping debt below a set multiple of EBITDA. A maintenance covenant is tested every quarter. An incurrence covenant is tested only when the company does something, such as borrowing more. A breach does not have to mean bankruptcy: lenders often ask for a fee, a higher margin or more equity. It gives them a say while there is still cash left.
+2. Usually the bad year. In the sample deal, a 20% EBITDA miss costs $43 million in year 1, and rates that are 200 bp higher cost $14 million. A miss also lowers what the company is worth when it is sold. Ask how much of the debt floats before you answer, because that can change the order.
+3. Lenders are paid in order, starting with the first claim. The owners stand last and get nothing. Show it with numbers: the company owes $800 million with a first claim and $300 million of unsecured notes, and it is sold for $900 million. The first group gets everything back, and the notes share $100 million, which is 33 cents on the dollar.
+
+</details>

@@ -59,3 +59,17 @@ There are two lessons here. A test only covers the cases it contains, and an ans
 1. In `analytics/bonds.py`, change `10_000` to `1_000` in the `dv01` line. Predict which tests will fail, then run them. Change it back.
 2. Write a test that says a zero-coupon bond never has accrued interest on a coupon date.
 3. Pick a number on the Deal lab page and follow it back to its formula. Say each step out loud.
+
+# Interview questions
+
+1. How do you know that a model is right?
+2. Tell me about a mistake in your work.
+3. What is the weakest part of this model?
+
+<details><summary>What a strong answer includes</summary>
+
+1. Check it against a case that you can solve by hand. Check what must always hold: a bond is worth 100 when its coupon equals its yield, and a balance sheet balances. Get the same number by a second route, such as moving the yield a little instead of using the formula. Then say what your checks do not cover.
+2. Say in one sentence what was wrong. Explain why it stayed hidden: here every test passed, because the only test of that function used a flat curve. Say how much it mattered: the IRR moved from 16.53% to 16.55%. Finish with what you changed so that it cannot come back.
+3. Name a real weakness, because every model has one. The Deal lab works in whole years, and a company can run out of cash in the middle of one. It also keeps every lender's margin the same when you add debt. Say which way that bends the answer: real lenders would charge more, so the return with a lot of debt looks a little too good.
+
+</details>

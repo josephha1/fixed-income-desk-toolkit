@@ -21,3 +21,17 @@ Read `run_deal`. The tests check that the balance sheet balances every year, eve
 1. Open the **Deal lab**, choose "Cash flow" and press "Play the years". The debt falls from 5.5x to 2.5x EBITDA.
 2. Set "Cash sweep" to 0. The debt now ends at 3.8x, although the company earns the same. Which row shows where the cash went?
 3. Press "Start again" and choose "Sales fall short". The company repays debt every year, yet its leverage only goes from 5.5x to 5.2x. Why?
+
+# Interview questions
+
+1. Walk me from EBITDA to free cash flow.
+2. What is a cash sweep, and who likes it?
+3. Depreciation goes up by $10. What happens to the three financial statements?
+
+<details><summary>What a strong answer includes</summary>
+
+1. Start with EBITDA. Take away cash taxes, capex and any extra money tied up in working capital. Take away interest too, because lenders are paid before owners. What is left can repay debt. Give an example: Northline earns $214 million of EBITDA in year 1, and only $53 million is left.
+2. It is a rule that part of the spare cash must repay the loan early. Lenders like it, because their risk shrinks every year. The owner cannot use that cash for a dividend or a new factory, but pays less interest and owes less at the sale. In the sample deal, debt falls to 2.5x EBITDA in five years with the sweep and to 3.8x without it.
+3. Name your tax rate first, for example 25%. On the income statement, profit before tax falls by $10 and tax by $2.50, so net income falls by $7.50. On the cash flow statement you add the $10 back, because no cash was paid, so cash rises by $2.50. On the balance sheet, cash is up $2.50 and equipment is down $10, so assets fall by $7.50. Equity falls by the same $7.50, and both sides still match.
+
+</details>

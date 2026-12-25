@@ -9,10 +9,8 @@ import { LESSONS } from "../lib/lessonList.ts";
 const textOf = ({ file }) => readFileSync(new URL(`../docs/lessons/${file}`, import.meta.url), "utf8");
 const talks = LESSONS.flatMap((lesson) => talksIn(textOf(lesson), lesson.slug));
 
-test("every question in the lessons has an answer with points to tick", () => {
-  const asked = LESSONS.filter((lesson) => /interview questions$/im.test(textOf(lesson)));
-  assert.ok(asked.length >= 7);
-  assert.equal(talks.length, asked.length * 3);
+test("every lesson ends with three questions, and each has an answer with points to tick", () => {
+  for (const lesson of LESSONS) assert.equal(talksIn(textOf(lesson), lesson.slug).length, 3, lesson.slug);
   assert.equal(new Set(talks.map((talk) => talk.id)).size, talks.length);
   for (const { id, ask, points } of talks) {
     assert.match(ask, /[?.]$/, id);

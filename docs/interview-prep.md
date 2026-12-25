@@ -2,6 +2,8 @@
 
 Market numbers are from December 24, 2026, and the Deal lab and Bond lab figures use those yields. The site updates, so check it on the morning of an interview. Learn the reasoning and say it in your own words. If you recite these answers, it will show.
 
+To practice out loud, open the **Trainer** on the site and choose "Interview". It asks the 45 questions from the lessons against a clock, and then shows you the points of a strong answer.
+
 ## Mock interview
 
 ### Rates
