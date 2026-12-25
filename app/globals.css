@@ -212,3 +212,5 @@ thead th { font-weight: 700; border-bottom: 2px solid currentColor; }
   .tape { overflow-x: auto; }
   .loader, .mosaic img { transition: none; }
 }
+.mosaic a:last-child:nth-child(7) { grid-column: span 4; }
+@media (max-width: 760px) { .mosaic a:last-child:nth-child(7) { grid-column: auto; } }

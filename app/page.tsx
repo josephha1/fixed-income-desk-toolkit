@@ -14,6 +14,7 @@ export default function Home() {
     { href: "/credit", name: "Credit", image: "fed", figure: formatYield(funding.sofr), note: "SOFR, the base rate for loans" },
     { href: "/curve-lab", name: "Curve lab", image: "note", figure: formatYield(defaults.curve_lab.result.forward_rate), note: "five-year rate, five years from now" },
     { href: "/bond-lab", name: "Bond lab", image: "certificate", figure: `$${Math.round(defaults.bond_lab.result.position_dv01).toLocaleString("en-US")}`, note: "lost per basis point on a sample $10 million bond" },
+    { href: "/relative-value", name: "Relative value", image: "floorToday", figure: "70 bonds", note: "sorted into cheap, fair and rich" },
     { href: "/trainer", name: "Trainer", image: "hidden", figure: "4 moves", note: "to recognise on sight" },
   ];
   return (

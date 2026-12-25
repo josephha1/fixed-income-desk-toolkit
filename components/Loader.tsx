@@ -6,6 +6,10 @@ import { startEngine } from "@/lib/engine";
 
 const LONGEST = 9000; // never keep anyone waiting longer than this
 
+// Private browsing can block storage. The site should still open.
+function seen() { try { return sessionStorage.getItem("opened") != null; } catch { return false; } }
+function remember() { try { sessionStorage.setItem("opened", "yes"); } catch { /* it will show again next time */ } }
+
 /** Opening screen. It warms up Python once per visit, so every tool is ready afterwards. */
 export default function Loader() {
   const [stage, setStage] = useState("Opening the desk");
@@ -13,12 +17,12 @@ export default function Loader() {
   const [gone, setGone] = useState(false);
 
   useEffect(() => {
-    if (sessionStorage.getItem("opened")) { setGone(true); void startEngine().catch(() => {}); return; }
+    if (seen()) { setGone(true); void startEngine().catch(() => {}); return; }
     let active = true;
     const finish = () => {
       if (!active) return;
       active = false;
-      sessionStorage.setItem("opened", "yes");
+      remember();
       setDone(true);
       setTimeout(() => setGone(true), 500);
     };
@@ -34,7 +38,7 @@ export default function Loader() {
       <Guilloche petals={9} />
       <strong>Desk Toolkit</strong>
       <span>{stage}</span>
-      <button onClick={() => { sessionStorage.setItem("opened", "yes"); setGone(true); }}>Skip</button>
+      <button onClick={() => { remember(); setGone(true); }}>Skip</button>
     </div>
   );
 }
