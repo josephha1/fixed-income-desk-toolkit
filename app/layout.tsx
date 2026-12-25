@@ -7,6 +7,7 @@ import Nav from "@/components/Nav";
 import Page from "@/components/Page";
 import Passage, { Arrival } from "@/components/Passage";
 import Search from "@/components/Search";
+import SkipLink from "@/components/SkipLink";
 import Ticker from "@/components/Ticker";
 import news from "@/data/news.json";
 import { topStories, type NewsItem } from "@/lib/news";
@@ -44,6 +45,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <noscript><style>{".loader { display: none; }"}</style></noscript>
         <Loader />
+        <SkipLink />
         <Ticker />
         <Nav />
         <Page><Arrival>{children}</Arrival></Page>

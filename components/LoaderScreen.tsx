@@ -33,6 +33,12 @@ const EARLY = `(function (page) {
 
 type Screen = HTMLDivElement & { giveUp?: ReturnType<typeof setTimeout> };
 
+/** The browser was asked to save data, or the connection is slow. Python is a 6 MB download, so it then waits for a page that needs it. */
+function savesData() {
+  const { connection } = navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } };
+  return connection?.saveData === true || /^(slow-2g|2g|3g)$/.test(connection?.effectiveType ?? "");
+}
+
 function remember() { try { sessionStorage.setItem("opened", "yes"); } catch { /* it will show again next time */ } }
 const nextPicture = () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
 
@@ -60,8 +66,8 @@ export default function LoaderScreen({ weeks, until }: { weeks: Week[]; until: s
     clearTimeout(screen.giveUp);
     screen.onclick = null;
     const report = (at: number) => { reached.current = at; setStage(at); };
-    const engine = startEngine((text) => report(STAGES.indexOf(text)));
-    if (screen.hidden) { engine.catch(() => {}); remember(); setGone(true); return; }
+    const engine = savesData() ? null : startEngine((text) => report(STAGES.indexOf(text)));
+    if (screen.hidden) { engine?.catch(() => {}); remember(); setGone(true); return; }
 
     const still = screen.dataset.still != null;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -100,7 +106,7 @@ export default function LoaderScreen({ weeks, until }: { weeks: Week[]; until: s
       after(LATEST - passed, open);
     };
     void (show?.ready ?? Promise.resolve()).then(plan, plan);
-    engine.then(() => { report(STAGES.length); if (waiting) void open(); }, () => { if (waiting) void open(); });
+    engine?.then(() => { report(STAGES.length); if (waiting) void open(); }, () => { if (waiting) void open(); });
 
     const key = (e: KeyboardEvent) => { if (e.key === "Escape") void open(); };
     screen.addEventListener("click", open);
