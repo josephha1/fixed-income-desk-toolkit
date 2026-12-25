@@ -59,6 +59,8 @@ export default function TimeCurve({ chapter, week, tenors, top }: Props) {
   const line = smooth(shown.map((v, i) => [x(i), y(v)]));
   const seen = (i: number) => drawn == null || drawn >= i / (tenors.length - 1); // dots appear as the line reaches them
   const { earlier } = chapter, spot = earlier ? tenors.findIndex((t) => t.label === earlier.tenor) : -1;
+  // An older yield just above the new one would lie under its number. Then the number moves to the right of its dot.
+  const fallen = earlier ? y(target[spot]) - y(earlier.value) : 0, tight = fallen > 0 && fallen < 80;
 
   return (
     <div className="tale-curve" ref={box}>
@@ -75,16 +77,17 @@ export default function TimeCurve({ chapter, week, tenors, top }: Props) {
           <g key={chapter.date} className="earlier">
             <line x1={x(spot)} x2={x(spot)} y1={y(earlier.value)} y2={y(target[spot])} />
             <circle cx={x(spot)} cy={y(earlier.value)} r={phone ? 5 : 7} />
-            <text x={x(spot) + (phone ? 10 : 16)} y={y(earlier.value) + (earlier.value < target[spot] ? -5 : 5)}>{earlier.label}</text>
+            <text x={x(spot) + (phone ? (tight ? 3 : 10) : 16)} y={y(earlier.value) + (tight ? (phone ? -10 : -2) : fallen < 0 ? -5 : 5)}>{earlier.label}</text>
           </g>
         )}
         {NAMED.map((name) => {
           const i = tenors.findIndex((t) => t.label === name);
           if (real[i] == null || !seen(i) || (phone && name === "30Y")) return null;
+          const aside = tight && i === spot;
           return (
             <g key={name} className="named">
               <circle cx={x(i)} cy={y(shown[i])} r={phone ? 6 : 9} />
-              <text x={x(i)} y={y(shown[i]) - (phone ? 14 : 20)} textAnchor={i === tenors.length - 1 ? "end" : "middle"}>{formatYield(real[i])}</text>
+              <text x={x(i) + (aside ? (phone ? 10 : 16) : 0)} y={y(shown[i]) - (aside ? (phone ? 9 : 14) : phone ? 14 : 20)} textAnchor={aside ? "start" : i === tenors.length - 1 ? "end" : "middle"}>{formatYield(real[i])}</text>
             </g>
           );
         })}

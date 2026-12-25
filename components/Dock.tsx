@@ -89,6 +89,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
   const lift = useRef(0); // how far it has moved up to keep clear of controls
   const tuck = useRef(0); // how far a coin has slid towards the edge of the screen when every spot is taken
   const stop = useRef(() => {});
+  const look = useRef(() => {}); // looks for a free spot again
   const dragged = useRef(false);
   const held = useRef(false);
 
@@ -173,6 +174,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
       if (best !== lift.current || aside !== tuck.current) { lift.current = best; tuck.current = aside; settle(); }
     };
     const soon = () => { clearTimeout(timer); timer = window.setTimeout(dodge, 220); };
+    look.current = soon;
     soon();
     const left = new AbortController(); // it never moves under a mouse, so it looks again when the mouse has left
     for (const event of ["pointerleave", "focusout"]) box.current?.addEventListener(event, soon, { signal: left.signal });
@@ -182,6 +184,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
     grown.observe(document.querySelector("main")!);
     return () => { clearTimeout(timer); left.abort(); removeEventListener("scroll", soon); removeEventListener("resize", soon); grown.disconnect(); };
   }, [state, path, moving]);
+  useEffect(() => look.current(), [turn]); // charts move their words without a scroll, so it looks again at every turn
   useEffect(() => () => stop.current(), []);
 
   const before = useRef<{ box: DOMRect; side: string } | null>(null); // where it was when the last change began
