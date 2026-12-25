@@ -215,7 +215,8 @@ export default function LiveField() {
         {figures.map((figure, i) => <li key={figure.name}><Bubble figure={figure} loud={i === 1} scale={scale} /></li>)}
       </ul>
       <p className="field-note">
-        <span><b>Close of {formatDate(market.latest.date)}.</b> {describeCheck(market, "treasury", now)}</span>
+        {/* The first sentence only, because there is room for one line. components/Freshness.tsx tells the rest */}
+        <span><b>Close of {formatDate(market.latest.date)}.</b> {describeCheck(market, "treasury", now).split(/(?<=\.) /)[0]}</span>
         <span>This week so far: <i className="candle up" />up <i className="candle" />down</span>
       </p>
     </>
