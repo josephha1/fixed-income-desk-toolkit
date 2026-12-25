@@ -60,7 +60,8 @@
   .lesson-text code, .lesson-text .file { font: 0.82em/1.4 var(--mono); overflow-wrap: anywhere; }
   .lesson-text pre { margin: 24px 0; padding: 26px 30px; overflow-x: auto; background: var(--ink); color: var(--paper); border-radius: 34px 34px 58px 34px; font: 14px/1.75 var(--mono); }
   .lesson-text pre code { font: inherit; overflow-wrap: normal; }
-  .lesson-text table { margin: 24px 0; font-size: 17px; } .lesson-text :is(th, td) { white-space: normal; padding-block: 12px; }
+  .lesson-text table { margin: 24px 0; font-size: 17px; } .lesson-text :is(th, td) { white-space: normal; padding-block: 12px; text-align: left; vertical-align: baseline; }
+  .lesson-text td:not([data-number]) { font: 17px/1.45 var(--body); letter-spacing: 0; } .lesson-text [data-number] { text-align: right; white-space: nowrap; }
 
   /* Things to try */
   .lesson-text .try, .lesson-text .questions { margin-top: 72px; padding: clamp(28px, 4.4vw, 60px); }

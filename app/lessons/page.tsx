@@ -13,7 +13,7 @@ export default function Page() {
   return (
     <>
       <Hero title={"From zero\nto the desk."} image="hidden">
-        Fourteen short days on rates, bonds and buyouts, and one extra. About {total} minutes of reading in all. Each lesson ends with something to try on this site and three interview questions.
+        Fourteen short days on rates, bonds and buyouts, and two extras. About {total} minutes of reading in all. Each lesson ends with something to try on this site and three interview questions.
       </Hero>
       <Course lengths={LENGTHS} />
       <div className="stages">

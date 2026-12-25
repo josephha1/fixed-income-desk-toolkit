@@ -34,6 +34,7 @@ export const STAGES: Stage[] = [
     lessons: [
       { slug: "day-6", file: "day-06.md", name: "Relative value", about: "Find a bond that looks cheap, then ask what is wrong with it.", tools: ["/relative-value"] },
       { slug: "day-7", file: "day-07.md", name: "The morning brief", about: "Say what moved and why it matters, and pitch a trade in four parts.", tools: ["/brief"] },
+      { slug: "profit", file: "profit.md", name: "What a trade was really paid for", about: "Split a profit into carry, roll-down, the move and the bend.", tools: ["/paper-desk"] },
     ],
   },
   {
@@ -63,7 +64,7 @@ export const STAGES: Stage[] = [
 export const LESSONS = STAGES.flatMap((stage) => stage.lessons);
 const DAYS = LESSONS.filter((lesson) => lesson.slug.startsWith("day-")).length;
 
-/** "Day 3 of 14", or "Extra lesson" for the one after the last day. */
+/** "Day 3 of 14", or "Extra lesson" for the ones that are not a day. */
 export function dayOf({ slug }: Lesson) {
   return slug.startsWith("day-") ? `Day ${slug.slice(4)} of ${DAYS}` : "Extra lesson";
 }

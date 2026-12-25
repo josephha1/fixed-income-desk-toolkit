@@ -47,11 +47,11 @@ function block(token: Token, key: number) {
       return <List key={key}>{items.map((each, i) => <li key={i}>{item(each)}</li>)}</List>;
     }
     case "table": {
-      const { header, rows } = token as Tokens.Table;
+      const { header, rows, align } = token as Tokens.Table, number = (i: number) => align[i] === "right" || undefined; // "---:" in the Markdown
       return (
         <table key={key}>
-          <thead><tr>{header.map((cell, i) => <th key={i} scope="col">{inline(cell.tokens)}</th>)}</tr></thead>
-          <tbody>{rows.map((row, r) => <tr key={r}>{row.map((cell, i) => <td key={i}>{inline(cell.tokens)}</td>)}</tr>)}</tbody>
+          <thead><tr>{header.map((cell, i) => <th key={i} scope="col" data-number={number(i)}>{inline(cell.tokens)}</th>)}</tr></thead>
+          <tbody>{rows.map((row, r) => <tr key={r}>{row.map((cell, i) => <td key={i} data-number={number(i)}>{inline(cell.tokens)}</td>)}</tr>)}</tbody>
         </table>
       );
     }
