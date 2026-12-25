@@ -36,6 +36,7 @@ jobs:
         with: { python-version: "3.13" }
       - run: pip install -r requirements.txt
       - run: python -m scripts.update_data
+      - run: python -m scripts.build_paper # the paper desk: each daily curve, and what every trade since 2006 earned
       - name: Update the Fed and recession projections
         id: projections
         continue-on-error: true # keep the last good numbers and still save the new curve

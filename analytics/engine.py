@@ -5,6 +5,7 @@ import json
 from analytics.bonds import bond_lab
 from analytics.lbo import deal_lab, sensitivities
 from analytics.memo import credit_memo
+from analytics.paper import paper_book, paper_trade
 from analytics.projections import fan_chart, future_curve, scenario_returns
 from analytics.relative_value import pair_trade, screen
 from analytics.savings import your_money
@@ -18,6 +19,8 @@ FUNCTIONS = {
     "fan_chart": fan_chart,
     "future_curve": future_curve,
     "pair_trade": pair_trade,
+    "paper_book": paper_book,
+    "paper_trade": paper_trade,
     "scenario_returns": scenario_returns,
     "screen": screen,
     "sensitivities": sensitivities,
