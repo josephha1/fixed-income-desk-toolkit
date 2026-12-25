@@ -36,7 +36,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data
+          git add data public/daily.csv
           git diff --cached --quiet || (git commit -m "Update market data and news" && git push)
       - name: Report a failed projections download
         if: steps.projections.outcome == 'failure'

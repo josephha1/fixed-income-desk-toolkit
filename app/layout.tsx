@@ -7,6 +7,7 @@ import Loader from "@/components/Loader";
 import MotionButton from "@/components/MotionButton";
 import Nav from "@/components/Nav";
 import Page from "@/components/Page";
+import Signature from "@/components/Signature";
 import Ticker from "@/components/Ticker";
 import news from "@/data/news.json";
 import "./globals.css";
@@ -50,6 +51,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </p>
             <MotionButton />
           </div>
+          <Signature />
         </footer>
         <Dock snapshot={news.items.slice(0, 5)} />
       </body>

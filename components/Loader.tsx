@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { startEngine } from "@/lib/engine";
-import { animateWhileVisible, useMotion } from "@/lib/motion";
+import { animateWhileVisible, openSite, useMotion } from "@/lib/motion";
 
 const LONGEST = 9000; // never keep anyone waiting longer than this
 const PATIENCE = 2500; // after this many milliseconds the seal hurries, so it never adds to a long wait
@@ -46,6 +46,10 @@ export default function Loader() {
   latest.current = ready ? STAGES.length : stage;
   const started = useRef(0);
   const late = () => performance.now() - started.current > PATIENCE;
+
+  // Later pages of a visit have no opening screen, so what is on screen stays put.
+  useLayoutEffect(() => { if (seen()) openSite({ plain: true }); }, []);
+  useEffect(() => { if (done) openSite(); }, [done]);
 
   // Warm up Python and keep count of the stages.
   useEffect(() => {
@@ -133,7 +137,7 @@ export default function Loader() {
         ))}
       </ol>
       <p className="unseen" role="status">{ready ? "Ready" : STAGES[now]}</p>
-      <button type="button" onClick={() => { remember(); setGone(true); }}>Skip</button>
+      <button type="button" onClick={() => { remember(); openSite(); setGone(true); }}>Skip</button>
     </div>
   );
 }

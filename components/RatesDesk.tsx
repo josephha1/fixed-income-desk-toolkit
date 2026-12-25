@@ -48,7 +48,7 @@ export default function RatesDesk({ tenors, latest, comparisons }: Props) {
 
   return (
     <>
-      <Hero title="The Treasury curve" image="treasury">
+      <Hero title={"The\nTreasury\ncurve"} image="treasury">
         What the US government pays to borrow, from one month to thirty years. Every other
         dollar bond is priced off this line.
       </Hero>

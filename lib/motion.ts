@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useLayoutEffect, useSyncExternalStore, type RefObject } from "react";
 
 // One switch for all movement on the site. It starts off for anyone whose device asks for less motion.
 const KEY = "motion", EVENT = "motionchange";
@@ -50,4 +50,41 @@ export function animateWhileVisible(element: Element, step: (dt: number, time: n
   });
   watcher.observe(element);
   return () => { watcher.disconnect(); cancelAnimationFrame(frame); };
+}
+
+// Titles and pictures make an entrance. On a first visit the opening screen covers the page, so they wait for it.
+// "plain" is the moment a page loads without an opening screen: what is already on screen just stays there.
+let stage: "covered" | "plain" | "open" = "covered";
+const queue = new Set<() => void>();
+
+/** Called by components/Loader.tsx when the page can be seen. */
+export function openSite({ plain = false } = {}) {
+  stage = plain ? "plain" : "open";
+  if (plain) setTimeout(() => { stage = "open"; }, 150);
+  queue.forEach((run) => run());
+  queue.clear();
+}
+
+/**
+ * Marks an element data-reveal="wait" until it is on screen, then "go". The CSS in app/styles/shared.css hides
+ * and moves things by those marks. With motion off nothing is marked, so everything simply shows.
+ */
+export function useReveal(box: RefObject<HTMLElement | null>) {
+  const moving = useMotion();
+  useLayoutEffect(() => {
+    const element = box.current;
+    if (!element) return;
+    if (!moving) { delete element.dataset.reveal; return; }
+    if (element.dataset.reveal === "go") return;
+    if (stage === "plain" && element.getBoundingClientRect().top < innerHeight) return;
+    element.dataset.reveal = "wait";
+    const watcher = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      element.dataset.reveal = "go";
+      watcher.disconnect();
+    }, { rootMargin: "0px 0px -12% 0px" });
+    const watch = () => watcher.observe(element);
+    if (stage === "covered") queue.add(watch); else watch();
+    return () => { queue.delete(watch); watcher.disconnect(); };
+  }, [box, moving]);
 }

@@ -1,18 +1,22 @@
 """Refresh the website's data. Run with: python -m scripts.update_data
 
-Writes three files:
+Writes:
+  public/daily.csv    every daily number since 2006, which visitors can download too
   data/treasury.json  the latest curve and the earlier ones it is compared with
   data/history.json   one curve a week since 2006, for the time machine
   data/markets.json   SOFR and corporate credit conditions
+  data/candles/       weekly to yearly candles, one file for each line on the chart desk
 
-The first run downloads every year. Later runs only download the last two.
-If a download fails, the old files are left untouched.
+The first run downloads every year. Later runs only download the last two and read the rest from
+public/daily.csv. If a download fails, the old files are left untouched.
 """
 
+import csv
 import json
 from datetime import date
 from pathlib import Path
 
+from analytics.candles import candles, range_since
 from analytics.curve_moves import (
     curve_days_ago, describe_move, last_curve_each_week, slopes,
 )
@@ -20,30 +24,66 @@ from analytics.money_and_credit import (
     AVERAGES_URL, CMDI_URL, EBP_URL, EFFR_URL, SOFR_URL, download, parse_averages,
     parse_bond_premium, parse_distress, parse_funding, percentile,
 )
-from analytics.treasury import TENORS, download_year, parse_curves
+from analytics.treasury import REAL, REAL_TENORS, TENORS, breakeven, download_year, parse_curves, slope_bp
 
-DATA = Path(__file__).resolve().parent.parent / "data"
+ROOT = Path(__file__).resolve().parent.parent
+DATA = ROOT / "data"
+DAILY = ROOT / "public" / "daily.csv"
 FIRST_YEAR = 2006  # the 30-year bond returned to the curve in February 2006
 QUARTER = 13  # weeks
 
 
+LABELS = [label for label, _, _ in TENORS]
+REAL_LABELS = [label for label, _, _ in REAL_TENORS]
+COLUMNS = ["date", *LABELS, *(f"{label} real" for label in REAL_LABELS), "SOFR"]
+
+# The lines on the chart desk: (file name, title, unit, how to read it from one day of public/daily.csv)
+LINES = [
+    ("3m", "3-month Treasury", "percent", lambda day: day.get("3M")),
+    ("2y", "2-year Treasury", "percent", lambda day: day.get("2Y")),
+    ("5y", "5-year Treasury", "percent", lambda day: day.get("5Y")),
+    ("10y", "10-year Treasury", "percent", lambda day: day.get("10Y")),
+    ("30y", "30-year Treasury", "percent", lambda day: day.get("30Y")),
+    ("2s10s", "2s10s slope", "bp", lambda day: slope_bp(day, "2Y", "10Y")),
+    ("5s30s", "5s30s slope", "bp", lambda day: slope_bp(day, "5Y", "30Y")),
+    ("sofr", "SOFR", "percent", lambda day: day.get("SOFR")),
+    ("real10y", "10-year real yield", "percent", lambda day: day.get("10Y real")),
+    ("breakeven10y", "10-year breakeven inflation", "percent",
+     lambda day: breakeven(day, {"10Y": day["10Y real"]} if "10Y real" in day else {}, "10Y")),
+]
+
+
 def main():
     this_year = date.today().year
-    old_weeks = read_old_weeks(before=f"{this_year - 1}-01-01")
-    start = this_year - 1 if old_weeks else FIRST_YEAR
+    days = read_days()
+    for year in range(this_year - 1 if days else FIRST_YEAR, this_year + 1):
+        curves = parse_curves(download_year(year))
+        if not curves and year < this_year:
+            raise SystemExit("Treasury returned no curves, so the old files were kept.")
+        for curve in curves:
+            days.setdefault(curve["date"], {}).update(curve["yields"])
+        for curve in parse_curves(download_year(year, REAL), REAL_TENORS):
+            real = {f"{label} real": number for label, number in curve["yields"].items()}
+            days.setdefault(curve["date"], {}).update(real)
+    funding = parse_funding(download(SOFR_URL), download(EFFR_URL))
+    for day in funding:
+        days.setdefault(day["date"], {})["SOFR"] = day["sofr"]
 
-    daily = []
-    for year in range(start, this_year + 1):
-        daily += parse_curves(download_year(year))
-    if not daily:
-        raise SystemExit("Treasury returned no curves, so the old files were kept.")
+    days = dict(sorted(days.items()))
+    daily = [curve_on(day, numbers) for day, numbers in days.items() if any(t in numbers for t in LABELS)]
+    markets = markets_view(funding)  # the last download, so nothing has been written if it fails
 
-    markets = markets_view()
-
+    write_days(days)
     save("treasury.json", latest_view(daily))
-    save("history.json", history_view(last_curve_each_week(old_weeks + daily)))
+    save("history.json", history_view(last_curve_each_week(daily)))
     save("markets.json", markets)
+    save_candles(days, markets)
     print(f"Latest curve: {daily[-1]['date']} {daily[-1]['yields']}")
+
+
+def curve_on(day, numbers):
+    return {"date": day, "yields": {label: numbers[label] for label in LABELS if label in numbers},
+            "real": {label: numbers[f"{label} real"] for label in REAL_LABELS if f"{label} real" in numbers}}
 
 
 def latest_view(daily):
@@ -55,28 +95,38 @@ def latest_view(daily):
     return {
         "source": "US Treasury, daily par yield curve",
         "tenors": [{"label": label, "years": years} for label, _, years in TENORS],
-        "latest": {**latest, "slopes": slopes(latest["yields"])},
+        "latest": full(latest),
         "comparisons": [
             {
                 "label": label,
-                "curve": {**curve, "slopes": slopes(curve["yields"])},
+                "curve": full(curve),
                 "move": describe_move(curve["yields"], latest["yields"]),
+                "candles": {
+                    tenor: range_since([(d["date"], d["yields"][tenor]) for d in daily[-400:] if tenor in d["yields"]],
+                                       curve["date"])
+                    for tenor in LABELS
+                },
             }
             for label, curve in comparisons
         ],
     }
 
 
+def full(curve):
+    """One curve with its slopes and, for the maturities that have a real yield, breakeven inflation."""
+    return {**curve, "slopes": slopes(curve["yields"]),
+            "breakeven": {tenor: breakeven(curve["yields"], curve["real"], tenor) for tenor in curve["real"]}}
+
+
 def history_view(weeks):
     result = []
     for i, week in enumerate(weeks):
         move = describe_move(weeks[i - QUARTER]["yields"], week["yields"]) if i >= QUARTER else None
-        result.append({**week, "slopes": slopes(week["yields"]), "quarter_move": move})
+        result.append({"date": week["date"], "yields": week["yields"], "slopes": slopes(week["yields"]), "quarter_move": move})
     return {"source": "US Treasury, last par yield curve of each week", "weeks": result}
 
 
-def markets_view():
-    funding = parse_funding(download(SOFR_URL), download(EFFR_URL))
+def markets_view(funding):
     premium = parse_bond_premium(download(EBP_URL))
     distress = parse_distress(download(CMDI_URL))
 
@@ -95,16 +145,44 @@ def markets_view():
     }
 
 
-def read_old_weeks(before):
-    path = DATA / "history.json"
-    if not path.exists():
-        return []
-    weeks = json.loads(path.read_text())["weeks"]
-    return [
-        {"date": week["date"], "yields": week["yields"]}
-        for week in weeks
-        if week["date"] < before
-    ]
+def save_candles(days, markets):
+    (DATA / "candles").mkdir(parents=True, exist_ok=True)
+    for name, title, unit, read in LINES:
+        points = [(day, number) for day, numbers in days.items() if (number := read(numbers)) is not None]
+        source = "New York Fed" if name == "sofr" else "US Treasury"
+        save_line(name, title, unit, f"{source}, one number per business day", points, ["week", "month", "quarter", "year"])
+    save_line("spread", "Corporate bond spread", "bp", "Federal Reserve Board, one average per month",
+              [(row["date"], row["spread"]) for row in markets["premium"]], ["quarter", "year"])
+    for name, title in (("ig", "Investment grade distress"), ("hy", "High yield distress")):
+        save_line(f"distress-{name}", title, "index", "New York Fed, one reading per week",
+                  [(row["date"], row[name]) for row in markets["distress"]], ["month", "quarter", "year"])
+
+
+def save_line(name, title, unit, source, points, periods):
+    """Weeks and months also keep the numbers inside each candle, so the site can show what a candle is made of."""
+    def rows(period):
+        for c in candles(points, period):
+            inside = [c["numbers"]] if period in ("week", "month") else []
+            yield [c["start"], c["end"], c["open"], c["high"], c["low"], c["close"], *inside]
+    save(f"candles/{name}.json", {
+        "id": name, "title": title, "unit": unit, "source": source,
+        "periods": {period: list(rows(period)) for period in periods},
+    })
+
+
+def read_days():
+    if not DAILY.exists():
+        return {}
+    with DAILY.open(newline="") as file:
+        return {row.pop("date"): {name: float(text) for name, text in row.items() if text}
+                for row in csv.DictReader(file)}
+
+
+def write_days(days):
+    with DAILY.open("w", newline="") as file:
+        table = csv.DictWriter(file, COLUMNS, lineterminator="\n")
+        table.writeheader()
+        table.writerows({"date": day, **numbers} for day, numbers in days.items())
 
 
 def save(name, content):

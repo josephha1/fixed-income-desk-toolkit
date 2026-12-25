@@ -20,3 +20,54 @@
 .slider input[type="range"]:active:enabled::-moz-range-thumb { transform: scale(1.22, 0.8); }
 [data-still] .slider input[type="range"]::-webkit-slider-thumb { transition: none; }
 [data-still] .slider input[type="range"]::-moz-range-thumb { transition: none; }
+
+/* Candles: filled when the close is above the open, hollow when it is below */
+.candles .wick { fill: none; stroke-width: 1.75; stroke-linecap: round; }
+.candles .up { stroke: var(--now); } .candles .down { stroke: var(--then); }
+.candles .body { stroke-width: 1.5; } .candles .body.up { fill: var(--now); } .candles .body.down { fill: var(--ink); }
+.candles .lane { fill: #0f3d2b; }
+i.candle { position: relative; width: 9px; height: 15px; border: 1.5px solid var(--then); border-radius: 3px; margin: 0 12px 0 3px; }
+i.candle.up { background: var(--now); border-color: var(--now); }
+i.candle::before { content: ""; position: absolute; left: 50%; top: -5px; bottom: -5px; width: 1.5px; margin-left: -0.75px; background: linear-gradient(var(--then) 4px, transparent 4px calc(100% - 4px), var(--then) calc(100% - 4px)); }
+i.candle.up::before { background: var(--now); }
+
+/* Entrances. lib/motion.ts marks an element "wait" until it is on screen, then "go" */
+.word { display: inline-block; transform-origin: 0 100%; }
+[data-reveal="wait"] .word { opacity: 0; }
+[data-reveal="go"] .word { animation: settle 0.55s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--i) * 60ms) both; }
+@keyframes settle { from { opacity: 0; transform: translateY(0.45em) rotate(4deg); } }
+@keyframes rise { from { opacity: 0; transform: translateY(20px); } }
+
+/* A picture behind a lime panel: the panel slides across, then the picture opens over it */
+.wipe { position: relative; overflow: clip; }
+.wipe::before { content: ""; position: absolute; inset: 0; background: var(--accent); }
+.wipe-inside { position: relative; height: 100%; }
+[data-reveal="wait"].wipe, .hero figure[data-reveal="wait"] { opacity: 0; } /* not clipped away: a browser never calls a fully clipped box visible */
+[data-reveal="go"].wipe, .hero figure[data-reveal="go"] { animation: wipe 0.7s cubic-bezier(0.6, 0, 0.2, 1) both; }
+[data-reveal="go"] > .wipe-inside { animation: picture 0.9s cubic-bezier(0.3, 0, 0.2, 1) 0.45s both; }
+@keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes picture { from { clip-path: inset(0 100% 0 0); transform: scale(1.08); } to { clip-path: inset(0); } }
+
+/* The title pool: photograph, words, then the floating figures */
+.hero figure[data-reveal="go"] { animation: wipe 0.8s cubic-bezier(0.6, 0, 0.2, 1) both, swell 26s ease-in-out 0.8s infinite alternate; }
+.hero figure[data-reveal="go"] img { animation: photo 1.2s ease-out 0.45s both; }
+@keyframes photo { from { opacity: 0; transform: scale(1.12); } }
+.hero [data-reveal="wait"] > p { opacity: 0; }
+.hero [data-reveal="go"] > p { animation: rise 0.6s ease-out 0.45s both; }
+.field-live li > * { transition: scale 0.6s var(--float); }
+.field-live[data-reveal="wait"] li > * { scale: 0; }
+.field-live[data-reveal="go"] li:nth-child(3n + 1) > * { transition-delay: 0.5s; }
+.field-live[data-reveal="go"] li:nth-child(3n + 2) > * { transition-delay: 0.65s; }
+.field-live[data-reveal="go"] li:nth-child(3n) > * { transition-delay: 0.8s; }
+
+/* The round arrow */
+.ring { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.ring-track { opacity: 0.35; stroke-width: 1.5; }
+.ring-draw { stroke: var(--ring, currentColor); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 0.4s ease-in; }
+:is(a, button):is(:hover, :focus-visible) .ring-draw { stroke-dashoffset: 0; }
+:is(a, button):is(:hover, :focus-visible) .ring-arrow { animation: fly 0.5s ease-in-out; }
+@keyframes fly { 45% { transform: translateX(14px); opacity: 0; } 46% { transform: translateX(-14px); opacity: 0; } }
+.ring-link { display: inline-flex; align-items: center; gap: 14px; font: 600 17px/1.2 var(--body); text-decoration: none; }
+.ring-link span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; padding-bottom: 3px; transition: background-size 0.4s ease-out; }
+.ring-link:is(:hover, :focus-visible) span { background-size: 100% 1.5px; }
+[data-still] :is(.ring-draw, .ring-link span) { transition: none; } [data-still] .ring-arrow { animation: none !important; }

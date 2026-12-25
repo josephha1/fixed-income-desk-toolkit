@@ -139,3 +139,12 @@ html:has(.menu[open]) { overflow: hidden; }
 @media print { .dock { display: none; } }
 [data-still] :is(.menu, .menu *, .loader *, .capsule nav a), [data-still] .menu::before { transition: none; }
 @media (prefers-reduced-motion: reduce) { .tape { overflow: hidden; } .menu nav a { transition-delay: 0s; } }
+
+/* JH. The loading screen moves its parts one by one */
+.logo { display: block; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
+.logo .wick { stroke-width: var(--wick); }
+.logo .rise { stroke-width: 12; }
+.logo:not(.plain) :is(.h, .rise) { stroke: var(--accent); }
+.signature { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font: 13px/1.5 var(--mono); color: #cfe3d6; }
+.signature .logo { color: #fff; }
+.signature a { color: #fff; }
