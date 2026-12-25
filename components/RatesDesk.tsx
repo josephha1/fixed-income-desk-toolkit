@@ -2,9 +2,10 @@
 
 import { useState } from "react";
 import CurveChart from "./CurveChart";
-import { formatBp, formatDate, type Curve, type Tenor } from "@/lib/market";
+import { formatBp, formatDate, formatYield } from "@/lib/format";
+import { MOVE_MEANING } from "@/lib/moves";
+import type { Comparison, Curve, Tenor } from "@/lib/types";
 
-type Comparison = { label: string; curve: Curve };
 type Props = { tenors: Tenor[]; latest: Curve; comparisons: Comparison[] };
 
 const METRICS = [
@@ -57,6 +58,13 @@ export default function RatesDesk({ tenors, latest, comparisons }: Props) {
         })}
       </div>
 
+      {base.move && (
+        <p className="move">
+          <b>{base.move.name}</b> since {formatDate(base.curve.date)}: 2Y {formatBp(base.move.short_bp)},
+          10Y {formatBp(base.move.long_bp)}. {MOVE_MEANING[base.move.name]}
+        </p>
+      )}
+
       <div className="grid">
         <section className="panel">
           <div className="legend">
@@ -67,7 +75,7 @@ export default function RatesDesk({ tenors, latest, comparisons }: Props) {
               Space by years
             </label>
           </div>
-          <CurveChart tenors={tenors} now={latest} then={base.curve} trueTime={trueTime} />
+          <CurveChart tenors={tenors} now={latest} then={base.curve} nowName={formatDate(latest.date)} thenName={formatDate(base.curve.date)} trueTime={trueTime} />
         </section>
 
         <aside className="panel" aria-live="polite">
@@ -106,8 +114,8 @@ export default function RatesDesk({ tenors, latest, comparisons }: Props) {
                 return (
                   <tr key={label}>
                     <th>{label}</th>
-                    <td>{a == null ? "–" : `${a.toFixed(2)}%`}</td>
-                    <td>{b == null ? "–" : `${b.toFixed(2)}%`}</td>
+                    <td>{formatYield(a)}</td>
+                    <td>{formatYield(b)}</td>
                     <td>{a == null || b == null ? "–" : formatBp((a - b) * 100)}</td>
                   </tr>
                 );

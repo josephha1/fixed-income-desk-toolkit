@@ -1,14 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatBp, formatDate, type Curve, type Tenor } from "@/lib/market";
+import { formatBp, formatYield } from "@/lib/format";
+import type { Curve, Tenor } from "@/lib/types";
 
-type Props = { tenors: Tenor[]; now: Curve; then: Curve; trueTime: boolean };
+type Props = {
+  tenors: Tenor[];
+  now: Curve;
+  then: Curve;
+  nowName: string;
+  thenName: string;
+  trueTime?: boolean;
+  /** Keep the vertical scale fixed, so curves can be compared while time moves. */
+  range?: [number, number];
+};
 
 const H = 380, LEFT = 48, RIGHT = 20, TOP = 16, BOTTOM = 34;
 const LONG_LABELS = ["1Y", "3Y", "5Y", "7Y", "10Y", "20Y", "30Y"];
 
-export default function CurveChart({ tenors, now, then, trueTime }: Props) {
+export default function CurveChart({ tenors, now, then, nowName, thenName, trueTime = false, range }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(760);
   const [active, setActive] = useState<number | null>(null);
@@ -21,9 +31,9 @@ export default function CurveChart({ tenors, now, then, trueTime }: Props) {
 
   const values = tenors.flatMap(({ label }) => [now.yields[label], then.yields[label]])
     .filter((v): v is number => v != null);
-  const low = Math.floor((Math.min(...values) - 0.05) * 4) / 4;
-  const high = Math.ceil((Math.max(...values) + 0.05) * 4) / 4;
-  const step = high - low > 2 ? 0.5 : 0.25;
+  const low = range ? range[0] : Math.floor((Math.min(...values) - 0.05) * 4) / 4;
+  const high = range ? range[1] : Math.ceil((Math.max(...values) + 0.05) * 4) / 4;
+  const step = high - low > 4 ? 1 : high - low > 2 ? 0.5 : 0.25;
   const ticks = Array.from({ length: Math.floor((high - low) / step) + 1 }, (_, i) => low + i * step);
 
   const x = (i: number) =>
@@ -53,7 +63,7 @@ export default function CurveChart({ tenors, now, then, trueTime }: Props) {
     <div className="chart" ref={box}>
       <svg
         width={W} height={H} tabIndex={0} role="img"
-        aria-label={`Treasury yields by maturity on ${formatDate(now.date)} and ${formatDate(then.date)}. Use the arrow keys to read values.`}
+        aria-label={`Treasury yields by maturity for ${nowName} and ${thenName}. Use the arrow keys to read values.`}
         onPointerMove={(e) => pick(e.clientX, e.currentTarget)}
         onPointerDown={(e) => pick(e.clientX, e.currentTarget)}
         onPointerLeave={() => setActive(null)}
@@ -83,8 +93,8 @@ export default function CurveChart({ tenors, now, then, trueTime }: Props) {
       {active != null && tenor && (
         <div className="tooltip" style={{ left: Math.min(W - 176, Math.max(0, x(active) + (x(active) > W / 2 ? -188 : 14))) }}>
           <span>{tenor.label} maturity</span>
-          <div><i className="now" /><b>{a == null ? "–" : `${a.toFixed(2)}%`}</b> {formatDate(now.date)}</div>
-          <div><i className="then" /><b>{b == null ? "–" : `${b.toFixed(2)}%`}</b> {formatDate(then.date)}</div>
+          <div><i className="now" /><b>{formatYield(a)}</b> {nowName}</div>
+          <div><i className="then" /><b>{formatYield(b)}</b> {thenName}</div>
           {a != null && b != null && <div>Change <b>{formatBp((a - b) * 100)}</b></div>}
         </div>
       )}
