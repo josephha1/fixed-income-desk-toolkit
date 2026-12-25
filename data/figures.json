@@ -13,6 +13,7 @@
  "convexity": 73.4268559319918,
  "dv01_per_million": 777.9875595132924,
  "slope": 19.0,
+ "butterfly": -8.5,
  "slope_change": -9.0,
  "slope_since": "2026-11-24",
  "inverted": 161,

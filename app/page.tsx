@@ -99,6 +99,7 @@ const pictures: Record<string, [shows: string, picture: React.ReactNode]> = {
   "/bond-lab": ["Picture: a made-up bond, yield up, price down", <Pictures.SeesawPicture key="" tilts={home.tilts} />],
   "/relative-value": ["Picture: 70 made-up bonds against a fair line", <Pictures.GapsPicture key="" bonds={home.gaps} />],
   "/curve-lab": ["Picture: two 5-year steps equal one 10-year step", <Pictures.HopsPicture key="" {...home.hops} />],
+  "/paper-desk": [`Picture: a year of one practice trade from ${home.trade.from}`, <Pictures.TradePicture key="" profit={home.trade.profit} />],
   "/news": ["Picture: the headlines to read first", <Pictures.NewsPicture key="" slips={home.slips} />],
   "/brief": ["Picture: a number tied to its source", <Pictures.BriefPicture key="" facts={home.sourced} />],
   "/lessons": ["Picture: every lesson, as tall as it is long", <Pictures.LessonsPicture key="" lengths={LENGTHS} />],

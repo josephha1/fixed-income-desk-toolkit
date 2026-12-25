@@ -10,6 +10,7 @@ import spread from "@/data/candles/spread.json";
 import defaults from "@/data/defaults.json";
 import markets from "@/data/markets.json";
 import news from "@/data/news.json";
+import paper from "@/data/paper_opening.json";
 import treasury from "@/data/treasury.json";
 import type { Row } from "./candles";
 import { comparisons, latest, tenors, weeks } from "./data";
@@ -157,6 +158,9 @@ export const moves = ["Bear steepener", "Bear flattener", "Bull steepener", "Bul
   const before = [after[0] - week.quarter_move.short_bp / 100, after[1] - week.quarter_move.long_bp / 100];
   return [{ name, date: formatDate(week.date), before, after }];
 });
+
+// The Paper desk's opening trade: its profit at the end of each week, in dollars, starting from nothing
+export const trade = { from: formatDate(paper.from), profit: [0, ...paper.weeks.map((week) => Math.round(Number(week[5])))] };
 
 // The last weeks of the 10-year, for the chart desk
 export const lately = lastWeeks(tenYear, 14);

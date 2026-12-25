@@ -149,6 +149,27 @@ short size = long size x long DV01 / short DV01
     ],
   },
   {
+    id: "paper", name: "Paper trades", code: "analytics/paper.py", see: ["/paper-desk", "Put on a trade"],
+    does: "Values a Treasury trade at every close since it was put on, and splits the profit into its causes.",
+    formula: `face value = size / DV01 of the note, so that one basis point is worth the size
+profit = change in price + coupon earned - interest on the loan
+carry = coupon earned - interest on the loan
+roll-down = (price for the time left, on the first day's curve) - 100
+yields moved = -DV01 x change in the yield for the time left
+the bend = the rest of the change in price`,
+    assumes: [
+      "A trade starts with new notes at the day's published yields. A new note costs 100, and its coupon is its yield.",
+      "Later it is valued at the yield for the time it has left, read from the same smooth curve that the Bond lab uses.",
+      "All the money is borrowed, and the loan is renewed every business day. It costs SOFR, or the yield of a one-month Treasury bill before April 2018. A short seller earns the same rate on the cash from the sale.",
+      "A bet on a gap has the same DV01 on both sides. In a butterfly each end has half of the middle's.",
+    ],
+    limits: [
+      "No fees, no gap between buying and selling prices, no tax, and no extra charge for borrowing a note that is hard to find.",
+      "Nothing is adjusted after the first day. The sides of a trade age at different speeds, so it slowly becomes a bet on one of them.",
+      "Published yields are for new notes. A note that has been around for a while can trade a little away from them.",
+    ],
+  },
+  {
     id: "lbo", name: "Leveraged buyout", code: "analytics/lbo.py", see: ["/deal-lab", "Open the Deal lab"],
     does: "Runs a company's cash flow, debt and sale value one year at a time.",
     formula: `equity = price + fees + cash kept - debt
@@ -234,7 +255,7 @@ memo decision = result of the tests listed in the memo`,
     ],
     limits: [
       "Treasury publishes one close per trading day, so nothing here ticks during the day.",
-      "The labs and Projections work from the last saved close. For some hours they can be one day behind the live figures. The date beside them says which day they use.",
+      "The Paper desk uses these figures too. The other labs and Projections work from the last saved close, and for some hours they can be one day behind. The date beside them says which day they use.",
     ],
   },
   {

@@ -65,6 +65,13 @@ export const TERMS: Term[] = [
     value: formatYield(F.breakeven), of: `a year over the next 10 years, ${close}`, also: ["tips", "real-yield"],
   },
   {
+    id: "butterfly", term: "Butterfly", page: "/paper-desk",
+    short: "A bet on the middle of the yield curve against its two ends, such as the 5-year against the 2-year and the 10-year.",
+    desk: "The ends are the wings. Each one gets half of the middle's DV01, so a move of the whole curve by the same amount cancels out. Here 2s5s10s is the 5-year yield minus the average of the other two. Many desks quote twice that number.",
+    example: "With yields of 4.00%, 4.10% and 4.40%, the middle is 10 basis points below the average of the ends, 4.20%.",
+    value: formatBp(F.butterfly), of: `2s5s10s, ${close}`, also: ["2s10s", "yield-curve", "dv01"],
+  },
+  {
     id: "candle", term: "Candle", page: "/charts",
     short: "A mark on a chart that shows where a number started and ended, and how high and low it went in between.",
     desk: "The body runs from open to close and the wick from high to low. Treasury publishes one yield a day, so here a week's wick reaches the highest and lowest daily closes, never a trade during the day.",
@@ -300,6 +307,13 @@ export const TERMS: Term[] = [
     desk: "It counts on the curve keeping its shape. A steep curve gives more of it, and an inverted curve turns it into a loss. Desks add it to carry.",
     example: "Buy a 10-year note at 100 with a 5% coupon. If 9-year notes yield 4.95% a year later, it is worth 100.36.",
     value: `${F.roll_down < 0 ? "−" : "+"}${Math.abs(F.roll_down).toFixed(2)}%`, of: `on a new 10-year Treasury over 12 months, if the ${close} curve does not change`, also: ["carry", "yield-curve", "maturity"],
+  },
+  {
+    id: "short-sale", term: "Short sale", page: "/paper-desk",
+    short: "Selling a bond that you borrowed, to buy it back later. You gain if its price falls, which happens when its yield rises.",
+    desk: "The cash from the sale earns interest, and you owe the bond's coupons for as long as you are short. Both run through the repo market. A bond that many people want to borrow is called special, and it costs more to be short.",
+    example: "Sell at 100.00 and buy back at 97.00, and you keep 3.00 per 100 before interest.",
+    value: `$${(1000 / F.dv01_per_million).toFixed(2)} million`, of: `of a new 10-year Treasury to sell short, to gain about $1,000 for each basis point its yield rises, ${close}`, also: ["repo", "carry", "hedge"],
   },
   {
     id: "sofr", term: "SOFR", page: "/credit",

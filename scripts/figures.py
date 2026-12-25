@@ -4,6 +4,7 @@ scripts/build_defaults.py calls this and saves data/figures.json. The words arou
 """
 
 from analytics.bonds import price_from_yield, risk_measures, treasury_yield
+from analytics.paper import level
 
 
 def figures(treasury, weeks, markets, defaults, candles):
@@ -31,7 +32,7 @@ def figures(treasury, weeks, markets, defaults, candles):
         "old_price": price_from_yield(old_coupon, 9, treasury_yield(yields, 9)),
         "duration": risk["modified"], "convexity": risk["convexity"],
         "dv01_per_million": risk["dv01"] * 10_000,  # dv01 is for 100 of face value
-        "slope": latest["slopes"]["2s10s"],
+        "slope": latest["slopes"]["2s10s"], "butterfly": round(level("2s5s10s", yields), 1),
         "slope_change": round(latest["slopes"]["2s10s"] - curves["1 month"]["slopes"]["2s10s"], 1),
         "slope_since": curves["1 month"]["date"],
         "inverted": sum(slope < 0 for slope in slopes), "weeks": len(slopes), "weeks_from": weeks[0]["date"],

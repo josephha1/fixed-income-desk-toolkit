@@ -195,6 +195,22 @@ export function HopsPicture({ first, next, whole }: { first: string; next: strin
   );
 }
 
+/** Paper desk: what one practice trade had earned by each week. The bead runs from the first day to the last. */
+export function TradePicture({ profit }: { profit: number[] }) {
+  const [ref, time] = useClock(4.6), last = profit.length - 1, at = time ? smooth(time / 4.6) * last : last;
+  const i = Math.min(last - 1, Math.floor(at)), now = blend(profit[i], profit[i + 1], at - i);
+  const low = Math.min(...profit), high = Math.max(...profit), x = (n: number) => 8 + (n / last) * 130, y = (v: number) => 96 - ((v - low) / (high - low)) * 68;
+  const path = [...profit.slice(0, i + 1).map((v, n) => `${x(n).toFixed(1)} ${y(v).toFixed(1)}`), `${x(at).toFixed(1)} ${y(now).toFixed(1)}`];
+  return (
+    <Picture clock={ref}>
+      <text className="big" x="6" y="18">{now < 0 ? "−" : "+"}${Math.round(Math.abs(now) / 1000)}k</text>
+      <path className="medium dash" d={`M4 ${y(0)}H146`} />
+      <path className="thick" d={`M${path.join("L")}`} />
+      <circle className="bead" cx={x(at)} cy={y(now)} r="7" />
+    </Picture>
+  );
+}
+
 /** Bond lab: a seesaw. When the yield goes up the price goes down, by the made-up bond's own amounts. */
 export function SeesawPicture({ tilts }: { tilts: { shift: number; price: number }[] }) {
   const [ref, time] = useClock(tilts.length * 1.8, 0.8), { from, to, mix, near } = turn(time, tilts.length, 1, 0.8), now = tilts[near];
