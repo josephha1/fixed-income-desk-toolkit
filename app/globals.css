@@ -54,7 +54,8 @@ main > .hero { margin-inline: 0; }
 .hero figure { position: absolute; z-index: -2; top: -6%; right: -5%; width: 56%; height: 104%; overflow: hidden; background: var(--accent); border-radius: 58% 42% 38% 62% / 46% 58% 42% 54%; animation: swell 26s ease-in-out infinite alternate; }
 /* The photograph colors and rounds itself. Safari can lose both when the box around a moving picture has to do it. */
 .hero .shot { height: 100%; border-radius: inherit; background: var(--accent) 50% / cover; background-blend-mode: multiply; }
-.hero figure::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: var(--ink); opacity: 0.42; }
+/* Darker where the menu and the name of the photographer lie on it */
+.hero figure::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(rgb(6 41 28 / 0.68) 14%, rgb(6 41 28 / 0.42) 34% 72%, rgb(6 41 28 / 0.74) 92%); }
 .hero .credit { position: absolute; right: 12%; bottom: 26px; font: 12px/1.5 var(--mono); color: #cfe3d6; }
 .hero .guilloche { position: absolute; z-index: -1; width: min(720px, 90vw); aspect-ratio: 1; left: -220px; top: -260px; opacity: 0.22; animation: turn 240s linear infinite; }
 .hero .wrap { position: relative; z-index: 2; padding: 88px var(--gutter) 72px; max-width: 1000px; pointer-events: none; }
@@ -233,10 +234,11 @@ thead th { font: 13px/1.5 var(--mono); color: var(--quiet); border-bottom: 1px s
   .grid > .panel + .panel, .grid > .panel + .stack { border-left: 0; border-top: 1px solid var(--rule); }
   .grid > .panel:nth-child(n):not(:has(.chart)), .grid > aside.panel, .grid > .panel + .panel:not(:has(.chart)) { padding-inline: 0; }
   .hero { min-height: 640px; align-items: start; border-radius: 0 0 50% 50% / 0 0 32px 32px; }
-  .hero figure { width: 118%; right: -9%; top: auto; bottom: -51px; height: 400px; }
+  .hero figure { width: 118%; right: -9%; top: auto; bottom: -51px; height: 420px; }
+  .hero figure::after { background: linear-gradient(rgb(6 41 28 / 0.42) 52%, rgb(6 41 28 / 0.78) 68%); } /* the menu does not lie on it here, the small print does */
   .hero .guilloche { display: none; }
-  .hero .wrap { padding: 44px var(--gutter) 356px; } /* room for the photograph, so that no text lies on it */
-  .hero .credit { left: var(--gutter); right: 92px; bottom: 10px; } /* clear of the round button */
+  .hero .wrap { padding: 44px var(--gutter) 380px; } /* room for the photograph, so that no text lies on it */
+  .hero .credit { left: 20px; right: 92px; top: calc(100% - 80px); bottom: auto; line-height: 1.4; } /* under the note about the numbers, clear of the round button and of the curved corner */
 
   .three > div { grid-template-columns: minmax(0, 1fr); }
   footer p { border-left: 0; border-top: 1px solid var(--rule); padding-left: var(--gutter); }

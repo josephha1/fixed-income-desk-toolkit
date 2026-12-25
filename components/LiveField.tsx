@@ -228,7 +228,7 @@ function Bubble({ figure, loud, scale }: { figure: Figure; loud: boolean; scale:
   const about = `${name}, ${formatDate(date)}${week ? `, ${describeWeek(week)}` : ""}`;
   return (
     <Link className={`bubble${loud ? " loud" : ""}`} href={href} title={about}>
-      <span>{name}</span>
+      <span>{name.split(/(?= Treasury$)/).map((part, i) => (i ? <span key={part}>{part}</span> : part))}</span>
       <b>{week && <TinyCandle week={week} scale={scale} />}<span className="number"><Roll from={old} to={value} /></span></b>
       {move != null && <em>{describeMove(move)}</em>}
       {week && <span className="unseen">, {describeWeek(week)}</span>}

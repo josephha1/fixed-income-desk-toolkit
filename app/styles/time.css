@@ -122,7 +122,7 @@
   /* The 3D shape */
   .twenty { --quiet: #a9c6b6; --wash: #0f3d2b; background: var(--ink); color: var(--paper); border-radius: 50% 50% 0 0 / 56px 56px 0 0; padding: 84px var(--gutter) 90px; }
   .twenty + footer { margin-top: 0; }
-  .shape { min-height: min(620px, 78vh); } .twenty :focus-visible { outline-color: var(--accent); }
+  .shape { min-height: min(620px, 78vh); } .shape:has(> .lead) { min-height: 0; } /* no 3D in this browser: only the sentence that says so */ .twenty :focus-visible { outline-color: var(--accent); }
 
   /* Slope chart: water below zero */
   .tide { position: absolute; overflow: hidden; background: #1c5f46; border-radius: 0 0 26px 26px; }
