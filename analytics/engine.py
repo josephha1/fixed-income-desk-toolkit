@@ -3,11 +3,14 @@
 import json
 
 from analytics.bonds import bond_lab
+from analytics.relative_value import pair_trade, screen
 from analytics.zero_curve import curve_lab
 
 FUNCTIONS = {
     "bond_lab": bond_lab,
     "curve_lab": curve_lab,
+    "pair_trade": pair_trade,
+    "screen": screen,
 }
 
 

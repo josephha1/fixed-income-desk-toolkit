@@ -9,6 +9,7 @@ const PAGES = [
   ["/curve-lab", "Curve lab"],
   ["/credit", "Credit"],
   ["/bond-lab", "Bond lab"],
+  ["/relative-value", "Relative value"],
   ["/trainer", "Trainer"],
 ];
 

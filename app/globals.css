@@ -153,6 +153,19 @@ i.box { height: 12px; background: #1b5540; }
 .presets .btn { padding: 6px 11px; font-size: 14px; }
 .up { color: #17703f; font-weight: 600; } .down { color: #b3261e; font-weight: 600; }
 
+/* Relative value */
+.bond { cursor: pointer; }
+.bond path { fill: #86a596; stroke: var(--deep); stroke-width: 1.5; }
+.bond.cheap path { fill: var(--now); } .bond.rich path { fill: var(--then); }
+.bond:hover path, .bond.picked path { stroke: #fff; stroke-width: 2.5; }
+.gap { stroke: #86a596; stroke-width: 1.5; } .gap.cheap { stroke: var(--now); } .gap.rich { stroke: var(--then); }
+.key { vertical-align: middle; margin-right: 6px; cursor: default; }
+.check { display: flex; gap: 8px; align-items: center; accent-color: var(--ink); cursor: pointer; }
+.field { display: grid; gap: 4px; margin-top: 14px; }
+.field select { width: 100%; padding: 10px; }
+.picks button { background: none; border: 0; padding: 0; text-decoration: underline; text-underline-offset: 3px; text-align: left; }
+.picks tr.on { background: #cfdecd; }
+
 /* Inputs */
 input[type="number"], input[type="text"], select { font: inherit; color: var(--ink); background: #fff; border: 1.5px solid var(--ink); padding: 5px 8px; }
 input:disabled, select:disabled { opacity: 0.45; }
