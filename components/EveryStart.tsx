@@ -40,8 +40,9 @@ export default function EveryStart({ starts, results, from, months, disabled, on
   const say = (i: number) => {
     const value = results[i];
     if (value == null) return `Put on ${formatDate(starts[i])}: not over yet.`;
-    const worse = results.filter((v) => v != null && v < value).length / record.count, all = record.count.toLocaleString("en-US");
-    const rank = i === record.best ? `the best of all ${all} starts` : i === record.worst ? `the worst of all ${all} starts` : `better than ${Math.round(worse * 100)}% of the starts`;
+    const beaten = Math.round((results.filter((v) => v != null && v < value).length / record.count) * 100), all = record.count.toLocaleString("en-US");
+    const rank = i === record.best ? `the best of all ${all} starts` : i === record.worst ? `the worst of all ${all} starts`
+      : beaten === 100 ? "one of the best starts" : beaten === 0 ? "one of the worst starts" : `better than ${beaten}% of the starts`;
     return `Put on ${formatDate(starts[i])}: ${value < 0 ? "lost" : "made"} about ${dollars(Math.abs(about(value)))} in ${LENGTH[months]}, ${rank}.`;
   };
   const to = (i: number) => { if (!disabled) onStart(starts[Math.min(last, Math.max(0, i))]); };

@@ -5,9 +5,9 @@ import Glide from "./BondGlide";
 import Freshness from "./Freshness";
 import Words from "./Words";
 import { usePython } from "@/lib/engine";
-import { formatDate, formatYield } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import { dollars } from "@/lib/money";
-import { addMonths, closeOn, lineOf, type Day, type Trade, type TradeWeek } from "@/lib/paper";
+import { addMonths, closeOn, levelOf, lineOf, type Day, type Trade, type TradeWeek } from "@/lib/paper";
 import { remove, takeOff, type BookTrade } from "@/lib/paperBook";
 
 const signed = (v: number) => (v > 0.5 ? "+" : "") + dollars(v);
@@ -43,7 +43,7 @@ export default function PaperBook({ book, days, onLook }: Props) {
         <ul>
           {book.map((t) => {
             const line = lineOf(t.line), words = line[t.view], r = values.get(t.id), live = isOpen(t);
-            const level = (v: number) => (line.gap ? `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))} bp` : formatYield(v));
+            const level = (v: number) => levelOf(line, v);
             return (
               <li key={t.id} data-open={live || undefined}>
                 <Strip weeks={r?.weeks ?? []} />

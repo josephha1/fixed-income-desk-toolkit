@@ -20,6 +20,14 @@ const OPENING = { size: 2, years: 5, kind: "loan", fast: false };
 const read = (text) => readCase(RULES, new URLSearchParams(text), OPENING);
 const linkOf = (rules, inputs, opening, href = "https://desk.test/deal-lab") => { globalThis.location = { href }; return caseLink(rules, inputs, opening); };
 
+test("a day in a link has to be on the calendar", () => {
+  const rules = { start: { name: "d", day: true } }, opening = { start: "2021-11-05" };
+  const day = (text) => readCase(rules, new URLSearchParams(text), opening).start;
+  assert.equal(day("d=2007-07-06"), "2007-07-06");
+  for (const text of ["d=2021-02-30", "d=2021-2-3", "d=1999-01-04", "d=yesterday", "d=", "x=2007-07-06"]) assert.equal(day(text), opening.start, text);
+  assert.equal(linkOf(rules, { start: "2007-07-06" }, opening, "https://desk.test/paper-desk"), "https://desk.test/paper-desk?d=2007-07-06");
+});
+
 test("a link is read, and anything odd in it is ignored", () => {
   assert.deepEqual(read("z=3.5&y=6&k=bond&f=1"), { size: 3.5, years: 6, kind: "bond", fast: true });
   assert.deepEqual(read(""), OPENING);

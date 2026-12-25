@@ -37,7 +37,8 @@ export const useBook = () => useSyncExternalStore(listen, read, () => NOTHING);
 
 /** Does nothing when the book is full, so an older trade is never lost. */
 export function putOn(trade: Omit<BookTrade, "id" | "to">) {
-  if (read().length < MOST) keep([{ ...trade, id: Date.now() }, ...read()]);
+  const book = read(), id = Math.max(Date.now(), ...book.map((t) => t.id + 1)); // the time, unless a trade already has it
+  if (book.length < MOST) keep([{ ...trade, id }, ...book]);
 }
 export const takeOff = (id: number, to: string) => keep(read().map((t) => (t.id === id ? { ...t, to } : t)));
 export const remove = (id: number) => keep(read().filter((t) => t.id !== id));

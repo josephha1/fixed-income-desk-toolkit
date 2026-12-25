@@ -1,5 +1,6 @@
 // The paper desk: what can be traded, how a trade is said in words, and the days it is valued on.
 // The money is worked out by analytics/paper.py. The days and the results since 2006 come from data/paper.json.
+import { formatYield } from "./format";
 import type { DayCurve, Sofr } from "./market";
 
 export type View = "up" | "down";
@@ -98,6 +99,12 @@ export function recordOf(results: (number | null)[]): StartRecord {
 }
 
 /* Writing amounts */
+
+/** Where a line stands: "5.04%" or "−3 bp". The middle of a butterfly can stand on half a basis point. */
+export function levelOf({ gap }: Line, value: number): string {
+  const bp = Number(value.toFixed(1)); // so that a hair below zero is not "−0"
+  return gap ? `${bp < 0 ? "−" : ""}${Math.abs(bp)} bp` : formatYield(value);
+}
 
 /** For a scale: "$50k", "−$1.2m". */
 export function shortDollars(value: number): string {

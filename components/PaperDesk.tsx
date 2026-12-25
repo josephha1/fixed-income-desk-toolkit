@@ -14,7 +14,7 @@ import Words from "./Words";
 import { usePython } from "@/lib/engine";
 import { formatDate, formatYield } from "@/lib/format";
 import { dollars } from "@/lib/money";
-import { addMonths, daysOf, LINES, lineOf, loadPaper, nameOfNote, shortDollars, withNewest, type PaperFile, type Trade, type View } from "@/lib/paper";
+import { addMonths, daysOf, levelOf, LINES, lineOf, loadPaper, nameOfNote, shortDollars, withNewest, type PaperFile, type Trade, type View } from "@/lib/paper";
 import { MOST, putOn, SIZE, useBook, type BookTrade } from "@/lib/paperBook";
 import { saveCsv, useCase, type Rules } from "@/lib/share";
 import { longDate } from "@/lib/stories";
@@ -52,7 +52,7 @@ export default function PaperDesk({ opening }: { opening: Trade }) {
   const same = (goal: Inputs) => (Object.keys(goal) as (keyof Inputs)[]).every((key) => goal[key] === aim[key]);
   const waiting = !on && !error && !lost && !same(OPENING);
   const until = addMonths(r.from, Number(months)), over = until <= newest, fresh = r.from === r.to;
-  const level = (v: number) => (line.gap ? `${v < 0 ? "−" : ""}${Math.abs(Math.round(v))} bp` : formatYield(v));
+  const level = (v: number) => levelOf(line, v);
   const made = r.total < -0.5 ? "lost" : "made";
 
   const cases: { name: string; hint: string; change: Partial<Inputs>; says: string }[] = [
@@ -156,7 +156,7 @@ export default function PaperDesk({ opening }: { opening: Trade }) {
             <>
               <Candles label={`Weekly candles of the profit, from ${formatDate(r.from)} to ${formatDate(r.to)}`} candles={candles} format={dollars} scale={shortDollars}
                 change={(from, to) => signed(to - from)} tick={(_, i) => (named.includes(i) ? monthName(r.weeks[i][1]) : null)} onRead={setWeek} />
-              <p className="pd-read"><b>{formatDate(read[1])}: {signed(read[5])}.</b> Carry {signed(read[6])}, roll-down {signed(read[7])}, yields {signed(read[8])}, the bend {signed(read[9])}.</p>
+              <p className="pd-read"><b>{formatDate(read[1])}: {signed(read[5])}.</b> Carry <span>{signed(read[6])}</span>, roll-down <span>{signed(read[7])}</span>, yields <span>{signed(read[8])}</span>, the bend <span>{signed(read[9])}.</span></p>
             </>
           ) : <p className="pd-none">The first close after {longDate(r.from)} draws the first candle here.</p>}</div>
 
