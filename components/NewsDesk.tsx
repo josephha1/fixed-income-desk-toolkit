@@ -1,23 +1,28 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Hero from "./Hero";
-import NewsRiver, { easternDate, type Current } from "./NewsRiver";
-import { formatDate } from "@/lib/format";
-import { safeLink, SOURCES, TOPICS, topicsOf, type News, type NewsItem } from "@/lib/news";
+import { flushSync } from "react-dom";
+import ComingUp from "./Calendar";
+import Feed, { ALL, labels, nameOf, type Story } from "./Feed";
+import NewsRiver from "./NewsRiver";
+import Reveal from "./Reveal";
+import { Ring } from "./RingLink";
+import Wipe from "./Wipe";
+import { words } from "./Words";
+import { inNewYork, longDay, twelveHour, type BondCalendar } from "@/lib/calendar";
+import { IMAGES, type ImageName } from "@/lib/images";
+import { useMotion } from "@/lib/motion";
+import { safeLink, SOURCES, tidy, TOPICS, topicsOf, type News, type NewsItem } from "@/lib/news";
+import { saveVisit, startVisit, type Visit } from "@/lib/visit";
 
 const FIVE_MINUTES = 300_000;
-const PAGE = 12;
-const PER_CURRENT = 12; // slips on one current of the river
-const SEEN = "news-seen"; // the browser remembers which links it has shown before
-const nameOf = (id: string) => SOURCES.find((s) => s.id === id)?.name ?? id;
+const OPENING = 2500; // milliseconds after opening the page in which nobody has started to read yet
+const PICTURES: Record<string, ImageName> = { supply: "note", inflation: "note", credit: "towers", global: "exchange" };
 
-/** Washington time, because that is when these offices publish. */
-function stamp(iso: string | null) {
-  if (!iso) return "No date given";
-  const time = new Date(iso).toLocaleTimeString("en-GB", { timeZone: "America/New_York", hour: "2-digit", minute: "2-digit" });
-  return `${easternDate(iso)}, ${time} ET`;
+/** "Dec 23, 2026, 1:30 PM" in New York, because that is the clock these offices use. */
+function stamp(moment: string | number) {
+  const { day, time } = inNewYork(moment);
+  return `${longDay(day, { month: "short", day: "numeric", year: "numeric" })}, ${twelveHour(time)}`;
 }
 function ago(iso: string, now: number) {
   const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000));
@@ -25,58 +30,59 @@ function ago(iso: string, now: number) {
   const [count, unit] = minutes < 60 ? [minutes, "minute"] : [Math.floor(minutes / 60), "hour"];
   return `${count} ${unit}${count === 1 ? "" : "s"} ago`;
 }
-
-/** Private browsing can block storage, so both of these may quietly do nothing. */
-function readSeen(): string[] | null {
-  try {
-    const links: unknown = JSON.parse(localStorage.getItem(SEEN) ?? "null");
-    return Array.isArray(links) ? links : null;
-  } catch { return null; }
-}
-function saveSeen(links: string[]) {
-  try { localStorage.setItem(SEEN, JSON.stringify(links.slice(0, 500))); } catch { /* not remembered */ }
-}
+const and = (names: string[]) => new Intl.ListFormat("en-US").format(names);
 
 /** Gets fresh news. The address is relative, so the site also works from a subfolder. */
 async function getNews(signal: AbortSignal): Promise<News> {
   const response = await fetch(new URL("api/news", document.baseURI), { signal, cache: "no-store" });
   if (!response.ok) throw new Error(`News answered ${response.status}`);
   const news = (await response.json()) as News;
-  if (!Array.isArray(news.items) || !Array.isArray(news.sources) || !news.items.length) throw new Error("News was not readable");
-  return { ...news, items: news.items.filter((item) => safeLink(item.link)) };
+  if (!Array.isArray(news.items) || !Array.isArray(news.sources) || Number.isNaN(Date.parse(news.checked))) throw new Error("News was not readable");
+  // The server has checked all of this already. We check again, because a bad link would sit under a trusted headline.
+  const items = tidy(news.items
+    .filter((item) => typeof item.title === "string" && safeLink(String(item.link)))
+    .map((item) => ({ ...item, date: Number.isNaN(Date.parse(item.date ?? "")) ? null : item.date })));
+  if (!items.length) throw new Error("News had no stories");
+  return { ...news, items };
 }
 
-export default function NewsDesk({ snapshot }: { snapshot: News }) {
-  const [news, setNews] = useState(snapshot);
-  const [live, setLive] = useState(false);
+export default function NewsDesk({ snapshot, calendar }: { snapshot: News; calendar: BondCalendar }) {
+  const moving = useMotion();
+  const [items, setItems] = useState(snapshot.items); // the headlines on the page
+  const [waiting, setWaiting] = useState<NewsItem[]>([]); // a newer list, held back until the reader asks for it
+  const [feeds, setFeeds] = useState({ live: false, checked: snapshot.checked, sources: snapshot.sources });
   const [check, setCheck] = useState<"busy" | "done" | "failed">("busy");
   const [now, setNow] = useState<number | null>(null);
   const [next, setNext] = useState<number | null>(null); // when the next check is due
-  const [topic, setTopic] = useState("");
-  const [search, setSearch] = useState("");
-  const [hidden, setHidden] = useState<string[]>([]);
-  const [count, setCount] = useState(PAGE);
-  const [fresh, setFresh] = useState<string[]>([]);
-  const seen = useRef<string[] | null>(null); // links known before this visit
+  const [visit, setVisit] = useState<Visit | null>(null);
+  const [remembers, setRemembers] = useState(true);
+  const [arrived, setArrived] = useState<string[]>([]); // links that came in while the page was open
+  const [view, setView] = useState(ALL);
+  const list = useRef<HTMLDivElement>(null);
+  const onPage = useRef(new Set(snapshot.items.map((item) => item.link)));
 
+  // Ask for news when the page opens, and then every five minutes while someone can see it.
   useEffect(() => {
-    const stop = new AbortController();
-    let last = 0;
+    const stop = new AbortController(), opened = performance.now();
+    let last = 0, touched = false;
+    const touch = () => { touched = true; };
+    const signs = ["pointerdown", "keydown", "wheel"];
+    signs.forEach((sign) => addEventListener(sign, touch, { passive: true }));
+    const nobodyReads = () => document.querySelector(".loader:not(.done)") != null || (!touched && scrollY < 80 && performance.now() - opened < OPENING);
+
     const load = async () => {
       last = Date.now();
       setNext(last + FIVE_MINUTES);
       setCheck("busy");
       try {
         const answer = await getNews(stop.signal);
-        const links = answer.items.map((item) => item.link);
-        // On a first visit nothing is marked. Only stories that arrive later are.
-        seen.current ??= readSeen() ?? links;
-        const known = new Set(seen.current);
-        setFresh(links.filter((link) => !known.has(link)));
-        saveSeen([...new Set([...links, ...known])]);
-        setNews(answer);
-        setLive(true);
+        setFeeds({ live: true, checked: answer.checked, sources: answer.sources });
         setCheck("done");
+        if (answer.items.some((item) => !onPage.current.has(item.link))) {
+          // Never move the list under someone who is reading. New stories wait behind a button.
+          if (nobodyReads()) { onPage.current = new Set(answer.items.map((item) => item.link)); setItems(answer.items); }
+          else setWaiting(answer.items);
+        }
       } catch {
         if (!stop.signal.aborted) setCheck("failed"); // keep what is on screen
       }
@@ -88,166 +94,135 @@ export default function NewsDesk({ snapshot }: { snapshot: News }) {
       setNow((old) => Math.max(old ?? 0, step));
       if (document.visibilityState === "visible" && Date.now() - last >= FIVE_MINUTES) load();
     };
+    setVisit(startVisit());
     load();
     const timer = setInterval(tick, 1000); // each second, so a check starts when the countdown ends
     document.addEventListener("visibilitychange", tick);
-    return () => { stop.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", tick); };
+    return () => {
+      stop.abort(); clearInterval(timer); document.removeEventListener("visibilitychange", tick);
+      signs.forEach((sign) => removeEventListener(sign, touch));
+    };
   }, []);
 
-  const tagged = useMemo(() => news.items.map((item) => ({ ...item, topics: topicsOf(item) })), [news]);
-  const matches = useMemo(() => {
-    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
-    return tagged.filter((item) => {
-      const text = `${item.title} ${item.summary ?? ""} ${nameOf(item.source)}`.toLowerCase();
-      return !hidden.includes(item.source) && words.every((word) => text.includes(word));
+  // Only headlines that were on the page count as seen. Those still behind the button stay new for next time.
+  useEffect(() => { if (visit) setRemembers(saveVisit(visit, items.map((item) => item.link))); }, [visit, items, feeds]);
+
+  const stories = useMemo<Story[]>(() => items.map((item) => ({ ...item, topics: topicsOf(item) })), [items]);
+  const fresh = useMemo(() => {
+    const before = visit?.before && new Set(visit.before);
+    return new Set([...arrived, ...(before ? items.filter((item) => !before.has(item.link)).map((item) => item.link) : [])]);
+  }, [visit, items, arrived]);
+  const older = useMemo(() => {
+    const own = stories.slice(ALL.count, ALL.count + 24);
+    return [0, 1].map((lane) => ({ id: `older-${lane}`, name: ["From earlier weeks", "More from earlier weeks"][lane], items: own.filter((_, i) => i % 2 === lane) })).filter((c) => c.items.length);
+  }, [stories]);
+  const held = waiting.filter((item) => !items.some((shown) => shown.link === item.link));
+
+  function showNew() {
+    flushSync(() => {
+      setArrived([...arrived, ...held.map((item) => item.link)]);
+      setItems(waiting);
+      setWaiting([]);
+      setView(ALL); // a filter could hide the new ones
     });
-  }, [tagged, search, hidden]);
-  // One current for each topic. When a topic is chosen, one for each source inside it.
-  const currents = useMemo<Current[]>(() => {
-    const groups = topic
-      ? SOURCES.map((s) => ({ id: s.id, name: s.name, items: matches.filter((item) => item.source === s.id && item.topics.includes(topic)) }))
-      : [...TOPICS, { id: "", name: "Everything else" }].map((t) => ({ id: `topic-${t.id}`, name: t.name, items: matches.filter((item) => (item.topics[0] ?? "") === t.id) }));
-    return groups.filter((g) => g.items.length).map((g) => ({ ...g, items: g.items.slice(0, PER_CURRENT) }));
-  }, [matches, topic]);
-  const shown = topic ? matches.filter((item) => item.topics.includes(topic)) : matches;
-  // The lead is the newest headline that fits a topic, so routine notices do not take the front page.
-  const lead = shown.find((item) => item.topics.length) ?? shown[0];
-  const rest = shown.filter((item) => item !== lead);
-  const about = TOPICS.find((t) => t.id === (topic || lead?.topics[0]));
-  const change = (apply: () => void) => { apply(); setCount(PAGE); };
-  const statusOf = (id: string) => news.sources.find((s) => s.id === id);
-  const answered = SOURCES.filter((s) => statusOf(s.id)?.ok), silent = SOURCES.filter((s) => !statusOf(s.id)?.ok);
-  const sourceBox = ({ id, name }: { id: string; name: string }, note = "") => (
-    <label className="check" key={id}>
-      <input type="checkbox" checked={!hidden.includes(id)}
-        onChange={(e) => change(() => setHidden(e.target.checked ? hidden.filter((h) => h !== id) : [...hidden, id]))} />
-      {name}{note}
-    </label>
-  );
-  const clear = () => change(() => { setTopic(""); setSearch(""); setHidden([]); });
+    onPage.current = new Set(waiting.map((item) => item.link));
+    list.current?.scrollIntoView({ block: "start", behavior: moving ? "smooth" : "auto" });
+    list.current?.querySelector("a")?.focus({ preventScroll: true });
+  }
+
+  const silent = SOURCES.filter((s) => !feeds.sources.find((f) => f.id === s.id)?.ok).map((s) => s.name);
+  const checked = <time dateTime={feeds.checked}>{stamp(feeds.checked)}</time>;
+  const newSince = visit?.before ? items.filter((item) => fresh.has(item.link) && !arrived.includes(item.link)).length : 0;
 
   return (
     <>
-      <Hero title="Off the wire" image="newspaper">
-        Headlines straight from the offices that move bond prices. The page looks for new ones every five minutes while it is open.
-      </Hero>
+      {stories[0] && <TopStory story={stories[0]} fresh={fresh.has(stories[0].link)} />}
 
-      <div className="wire">
-        <Pulse busy={check === "busy"} next={next} />
-        <div className="wire-state">
-          <p role="status">
-            {live
-              ? <><b>Updated {ago(news.checked, now ?? Date.parse(news.checked))}.</b>{check === "failed" && " The last check did not get through, so these are the headlines from the one before."}</>
-              : check === "busy"
-                ? <span className="checking">Checking for new headlines</span>
-                : <>Showing the saved copy from <b>{stamp(news.checked)}</b>. Live updates are not available here.</>}
-            {fresh.length > 0 && ` ${fresh.length} new since your last visit.`}
-          </p>
-          <p>Last successful check of the feeds: <time dateTime={news.checked}>{stamp(news.checked)}</time></p>
-        </div>
-        <input type="text" inputMode="search" aria-label="Search headlines" placeholder="Search headlines" value={search}
-          onChange={(e) => change(() => setSearch(e.target.value))} />
-      </div>
-
-      <div className="springs" role="group" aria-label="Topic">
-        {[{ id: "", name: "All" }, ...TOPICS].map((t) => {
-          const total = t.id ? matches.filter((item) => item.topics.includes(t.id)).length : matches.length;
-          return (
-            <button key={t.id} aria-pressed={topic === t.id} onClick={() => change(() => setTopic(t.id))}>
-              {/* The area of the shape follows the story count, so the width follows its square root. */}
-              <span className={total ? "spring" : "spring none"}><i style={{ transform: `scale(${total ? Math.sqrt(total / Math.max(1, matches.length)) : 0.14})` }} /></span>
-              <b>{total}</b> {t.name}
-            </button>
-          );
-        })}
-      </div>
-
-      <NewsRiver currents={currents} fresh={fresh} nameOf={nameOf} />
-
-      <div className="wire-filters">
-        {answered.length > 0 && (
-          <fieldset>
-            <legend>Sources</legend>
-            {answered.map((s) => sourceBox(s))}
-          </fieldset>
-        )}
-        {silent.length > 0 && (
-          <details>
-            <summary>{silent.length} of {SOURCES.length} sources did not answer the last check</summary>
-            <fieldset>
-              <legend>Their stories appear here when they answer.</legend>
-              {silent.map((s) => {
-                const read = statusOf(s.id)?.checked;
-                return sourceBox(s, read ? `, last read ${formatDate(read.slice(0, 10))}` : ", not reached yet");
-              })}
-            </fieldset>
-          </details>
+      <div className="arrivals" role="status">
+        {held.length > 0 && (
+          <button onClick={showNew}>
+            <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M10 16V4M4.5 9.5L10 4L15.5 9.5" /></svg>
+            {held.length} new {held.length === 1 ? "headline" : "headlines"}
+          </button>
         )}
       </div>
 
-      <div className="front">
-        <div className="lead-story">
-          {lead ? <Story item={lead} fresh={fresh.includes(lead.link)} large /> : (
-            <>
-              <h2>No headlines match</h2>
-              <p>{topic === "inflation" && news.sources.some((s) => s.id === "bls" && !s.checked)
-                ? "Most inflation and jobs news comes from the Bureau of Labor Statistics, which has not been reached yet."
-                : "Try another topic, a shorter search or more sources."}</p>
-              <button className="btn" onClick={clear}>Clear the filters</button>
-            </>
-          )}
-          {about && (
-            <aside>
-              <h3>Why this matters to a bond desk</h3>
-              <p>{about.why}</p>
-              <Link href={about.href}>Open the {about.tool} page</Link>
-            </aside>
-          )}
-        </div>
-        <div className="column-stories">
-          <ol>
-            {rest.slice(0, count).map((item) => <li key={item.link}><Story item={item} fresh={fresh.includes(item.link)} /></li>)}
-          </ol>
-          {rest.length > count && (
-            <button className="btn" onClick={() => setCount(count + PAGE)}>Show {Math.min(PAGE, rest.length - count)} more</button>
-          )}
-        </div>
-      </div>
-
-      <section className="meanders" aria-label="What each topic means for bonds">
-        {TOPICS.map((t) => (
-          <div key={t.id}>
-            <h2>{t.name}</h2>
-            <p>{t.why} <Link href={t.href}>Open the {t.tool} page</Link></p>
+      <Feed {...{ stories, view, setView, fresh, arrived, list }} today={now ? inNewYork(now).day : null}>
+        <div className="checked">
+          {/* For screen readers: the text beside the clock changes every minute, which would be read out each time. */}
+          <p className="unseen" role="status">{check === "failed" ? "The last check for headlines failed." : feeds.live ? "The headlines are up to date." : ""}</p>
+          <Pulse busy={check === "busy"} next={next} />
+          <div>
+            <p>
+              {feeds.live
+                ? check === "failed"
+                  ? <><b>The last check did not get through.</b> These headlines are from the one before, on {checked}, New York time.</>
+                  : <><b>Checked {ago(feeds.checked, now ?? Date.parse(feeds.checked))}</b>, on {checked}, New York time.</>
+                : check === "failed"
+                  ? <><b>Live updates are not available right now.</b> This is the copy we saved on {checked}, New York time.</>
+                  : <><b>Checking for newer headlines.</b> Until then, this is the copy we saved on {checked}, New York time.</>}
+              {newSince > 0 && ` ${newSince} new since your last visit${visit?.last ? ` on ${stamp(visit.last)}` : ""}.`}
+            </p>
+            <p>
+              {silent.length > 0
+                ? `${silent.length} of ${SOURCES.length} sources did not answer: ${and(silent)}. Their stories appear once they do. `
+                : `All ${SOURCES.length} sources answered. `}
+              {!remembers && "Your browser does not let this page remember your visits, so it cannot mark what is new since the last one."}
+            </p>
           </div>
-        ))}
-      </section>
+        </div>
+      </Feed>
 
-      <p className="lead">
-        We wrote the topic notes above as general background. They are not comments on any one story. Topics are picked by matching
-        words in the headline, so some will be wrong. The large story is the newest one that fits a topic. All times are in
-        Washington, D.C. Our server reads the feeds again at most once every ten minutes. Headlines and links come from{" "}
+      <ComingUp calendar={calendar} now={now} />
+
+      <NewsRiver currents={older} fresh={[]} nameOf={nameOf} />
+
+      <p className="small-print">
+        This page only links to the offices. It copies the headline, the date and the address, and for the Federal Reserve, whose text is
+        in the public domain, a short description to search in. Our server reads each source at most once every ten minutes, and this page asks
+        our server every five. Topics are picked by matching words in the headline, so some will be wrong. The notes on why a topic
+        matters are general background, not comments on a story. Sources:{" "}
         {SOURCES.map((s, i) => <span key={s.id}>{i > 0 && (i === SOURCES.length - 1 ? " and " : ", ")}<a href={s.home} rel="noreferrer">{s.name}</a></span>)}.
-        Short descriptions appear only for the Federal Reserve, whose text is in the public domain. None of these offices is
-        connected to this site.
+        New York Fed headlines are used subject to the Terms of Use at newyorkfed.org. None of these offices is connected to this site.
       </p>
     </>
   );
 }
 
-function Story({ item, fresh, large }: { item: NewsItem & { topics: string[] }; fresh: boolean; large?: boolean }) {
-  const Heading = large ? "h2" : "h3";
+/** The newest headline, set as large as its length allows, beside a picture. */
+function TopStory({ story, fresh }: { story: Story; fresh: boolean }) {
+  const { time, from, topic: topicName, day } = labels(story);
+  const topic = TOPICS.find((t) => t.id === story.topics[0]);
+  const { src, credit } = IMAGES[PICTURES[story.topics[0]] ?? "newspaper"];
+  const fit = Math.min(1, Math.sqrt(46 / story.title.length)); // a headline twice as long gets letters 0.7 times the size
   return (
-    <article>
-      <p className="stamp">{fresh && <mark>New</mark>}<time dateTime={item.date ?? undefined}>{stamp(item.date)}</time><span>{nameOf(item.source)}</span></p>
-      <Heading><a href={item.link} target="_blank" rel="noreferrer">{item.title}</a></Heading>
-      {item.summary && <p>{item.summary}</p>}
-      {item.topics.length > 0 && (
-        <p className="stamp">
-          {TOPICS.filter((t) => item.topics.includes(t.id)).map((t) => <Link key={t.id} href={t.href} title={`Open the ${t.tool} page`}>{t.name}: {t.tool}</Link>)}
-        </p>
-      )}
-    </article>
+    <section className="top-story" aria-label="The newest headline">
+      <Wipe key={src} className="top-picture">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt="" />
+      </Wipe>
+      <div className="top-words">
+        <h1>News</h1>
+        <Reveal key={story.link}>
+          <a href={story.link} target="_blank" rel="noreferrer">
+            <h2 style={{ "--fit": fit } as React.CSSProperties}>{words(story.title)}</h2>
+            <span className="go"><Ring size={56} />Read it at {new URL(story.link).hostname.replace(/^www\./, "")}</span>
+          </a>
+          <p className="top-labels">
+            {fresh && <mark>New</mark>}
+            <time dateTime={story.date ?? undefined}>{day ? `${longDay(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}${story.dayOnly ? "" : `, ${time} New York time`}` : "No date given"}</time>
+            <span>{from}</span><span>{topicName}</span>
+          </p>
+        </Reveal>
+        {topic && (
+          <div className="top-why">
+            <p><b>On a bond desk.</b> {topic.why}</p>
+            <p><b>For everyone else.</b> {topic.you}</p>
+          </div>
+        )}
+      </div>
+      <span className="top-credit">Photo: {credit}. It does not show this story.</span>
+    </section>
   );
 }
 
@@ -269,7 +244,7 @@ function Pulse({ busy, next }: { busy: boolean; next: number | null }) {
         {/* The ring empties over five minutes */}
         <circle className="ring" cx="60" cy="60" r="50" pathLength="1" strokeDasharray={`${left / FIVE_MINUTES} 1`} transform="rotate(-90 60 60)" />
       </svg>
-      <p>{busy ? <><b>Now</b>checking</> : <>Next check<b>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</b></>}</p>
+      <p>{busy ? <><b>Now</b>checking</> : <><b>{Math.floor(seconds / 60)}:{String(seconds % 60).padStart(2, "0")}</b>next check</>}</p>
     </div>
   );
 }

@@ -13,7 +13,7 @@ import { useFigures } from "@/lib/useFigures";
 const FIVE_MINUTES = 300_000;
 const TURN = 7000; // how long each figure or headline stays
 const HEADLINES = 5;
-const KEY = "dock"; // the browser remembers the side and the size
+const KEY = "dock-size"; // the browser remembers the side and the size
 type Saved = { side: "left" | "right"; small: boolean };
 
 // Treasury yields are a daily close. These four are published on another schedule, so they say so.
@@ -74,11 +74,9 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
   const held = useRef(false);
 
   useEffect(() => {
+    // It starts as a coin, so it does not cover the page. It is only open when someone opened it.
     const saved = readSaved();
-    // On a small screen it starts as a coin, so it does not cover the page. A media query is safer than
-    // innerWidth, which a phone reports too large while a wide chart is still being laid out.
-    const phone = matchMedia("(max-width: 700px)").matches;
-    setState({ side: saved.side === "left" ? "left" : "right", small: typeof saved.small === "boolean" ? saved.small : phone });
+    setState({ side: saved.side === "left" ? "left" : "right", small: saved.small !== false });
   }, []);
 
   useEffect(() => {
@@ -152,11 +150,13 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
     };
     const soon = () => { clearTimeout(timer); timer = window.setTimeout(dodge, 220); };
     soon();
+    const left = new AbortController(); // it never moves under a mouse, so it looks again when the mouse has left
+    for (const event of ["pointerleave", "focusout"]) box.current?.addEventListener(event, soon, { signal: left.signal });
     addEventListener("scroll", soon, { passive: true });
     addEventListener("resize", soon);
     const grown = new ResizeObserver(soon); // tools change their length as you use them
     grown.observe(document.querySelector("main")!);
-    return () => { clearTimeout(timer); removeEventListener("scroll", soon); removeEventListener("resize", soon); grown.disconnect(); };
+    return () => { clearTimeout(timer); left.abort(); removeEventListener("scroll", soon); removeEventListener("resize", soon); grown.disconnect(); };
   }, [state, path, moving]);
   useEffect(() => () => stop.current(), []);
 

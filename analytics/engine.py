@@ -7,6 +7,7 @@ from analytics.lbo import deal_lab, sensitivities
 from analytics.memo import credit_memo
 from analytics.projections import fan_chart, future_curve, scenario_returns
 from analytics.relative_value import pair_trade, screen
+from analytics.savings import your_money
 from analytics.zero_curve import curve_lab
 
 FUNCTIONS = {
@@ -20,6 +21,7 @@ FUNCTIONS = {
     "scenario_returns": scenario_returns,
     "screen": screen,
     "sensitivities": sensitivities,
+    "your_money": your_money,
 }
 
 

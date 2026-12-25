@@ -1,13 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import Link from "next/link";
 import { Instrument_Sans, JetBrains_Mono, Syne } from "next/font/google";
 import Dock from "@/components/Dock";
-import Guilloche from "@/components/Guilloche";
+import Footer from "@/components/Footer";
 import Loader from "@/components/Loader";
-import MotionButton from "@/components/MotionButton";
 import Nav from "@/components/Nav";
 import Page from "@/components/Page";
-import Signature from "@/components/Signature";
+import Passage, { Arrival } from "@/components/Passage";
+import Search from "@/components/Search";
 import Ticker from "@/components/Ticker";
 import news from "@/data/news.json";
 import "./globals.css";
@@ -25,6 +24,7 @@ import "./styles/brief.css";
 import "./styles/credit.css";
 import "./styles/outlook.css";
 import "./styles/money.css";
+import "./styles/live.css";
 
 // No automatic fallback font: it would be a resized Arial.
 const syne = Syne({ subsets: ["latin"], variable: "--syne", adjustFontFallback: false });
@@ -45,20 +45,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Loader />
         <Ticker />
         <Nav />
-        <Page>{children}</Page>
-        <footer className="floor">
-          <Guilloche petals={16} color="#b7e32e" />
-          <strong>Desk Toolkit</strong>
-          <div>
-            <p>
-              Treasury yields: <a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">US Treasury daily par yield curve</a>.
-              Educational project, not investment advice. <Link href="/methodology">Methodology and data sources</Link>.
-            </p>
-            <MotionButton />
-          </div>
-          <Signature />
-        </footer>
+        <Page><Arrival>{children}</Arrival></Page>
+        <Footer />
         <Dock snapshot={news.items.slice(0, 5)} />
+        <Search />
+        <Passage />
       </body>
     </html>
   );

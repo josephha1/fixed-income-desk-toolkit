@@ -1,6 +1,6 @@
 # Fixed Income Desk Toolkit
 
-An educational website about rates, bonds and leveraged finance. You can read the Treasury curve, price a bond, compare bonds with their peers, and build a buyout and stress it. Market yields come from official sources. The companies and corporate bonds are made up.
+An educational website about rates, bonds and leveraged finance. You can read the Treasury curve, chart 20 years of yields as candles, follow official news, price a bond, compare bonds with their peers, and build a buyout and stress it. Market yields come from official sources. The companies and corporate bonds are made up.
 
 Python does the finance, and Next.js draws the pages.
 
@@ -17,6 +17,7 @@ Python does the finance, and Next.js draws the pages.
 | Page | What it does |
 | --- | --- |
 | Rates | Compares the latest Treasury curve with a day, week, month or year ago |
+| Chart desk | Candle charts of 13 lines, such as the 10-year yield, with zoom, measuring, replay and event flags |
 | Time machine | Replays weekly curves since 2006, with recessions marked |
 | Trainer | A quiz on real curve moves, such as a bear flattener |
 | Curve lab | Turns par yields into zero rates and forward rates |
@@ -24,11 +25,13 @@ Python does the finance, and Next.js draws the pages.
 | Bond lab | Prices a bond, measures its risk and sizes a Treasury hedge |
 | Relative value | Finds cheap and rich bonds in a made-up sample, and builds a pair trade |
 | Deal lab | Runs a leveraged buyout, its returns, its debt and its breaking points |
-| News | Lists headlines from official feeds, fetched by the site through `app/api/news` |
+| News | A feed of headlines from official sources, each with a link, and a calendar of what comes next |
 | Projections | Shows forward curves, the Fed's own projections and statistical ranges |
 | Morning brief | Summarises the day's market data in one short read |
+| Your money | Shows what a Treasury would pay you, and what happens if you sell early |
+| Glossary | 52 desk words in plain English, with today's numbers and flash cards |
 | Credit memo | Writes up a deal from the Deal lab as a lender's note |
-| Methodology | Lists every formula, assumption and data source. The link is in the footer |
+| How it works | Lists every formula, assumption and data source |
 
 ## Run it
 
@@ -46,7 +49,11 @@ To download new data and rebuild the opening numbers:
 ```bash
 pip install -r requirements.txt
 python -m scripts.update_data
+python -m scripts.update_projections
+python -m scripts.update_calendar
 python -m scripts.build_defaults
+python -m scripts.build_live
+npm run snapshot-news
 ```
 
 On a Mac, type `python3` if `python` is not found.
@@ -55,7 +62,7 @@ On a Mac, type `python3` if `python` is not found.
 
 1. `npm run dev` and `npm run build` first run `scripts/prepare-engine.mjs`. It copies Pyodide, which is Python compiled for browsers, and the files in `analytics/` into `public/engine/`.
 2. A page opens with numbers already worked out by `scripts/build_defaults.py`, so there is no wait for Python.
-3. `lib/engine.ts` loads Pyodide. The sliders switch on once it is ready.
+3. `lib/engine.ts` starts Pyodide in a background worker, so the page stays smooth while it loads. The sliders switch on once it is ready.
 4. Each change calls one function through `analytics/engine.py`. Inputs and results travel as JSON text.
 
 The website and the tests run the same Python files. The calculations use only Python's standard library, so there are no packages to download in the browser.
@@ -68,13 +75,18 @@ The website and the tests run the same Python files. The calculations use only P
 | `analytics/bonds.py` | Price, yield, duration, convexity, DV01 and spreads |
 | `analytics/relative_value.py` | Fitted spread curves and the pair trade |
 | `analytics/lbo.py` | The buyout model, stress tests and recovery |
+| `analytics/savings.py` | What a Treasury pays, and its price if you sell early |
 | `analytics/curve_moves.py` | Names curve moves |
+| `analytics/candles.py`, `line_facts.py` | Turn daily numbers into weekly to yearly candles, and describe a line |
+| `analytics/events.py` | Reads the calendars of the Fed, Treasury and the New York Fed |
 | `analytics/treasury.py`, `money_and_credit.py` | Download and read official data |
 | `analytics/engine.py` | The list of functions the browser may call |
 | `scripts/` | Data refresh, opening numbers and the made-up bonds |
 | `data/` | The files the pages read |
 | `app/`, `components/` | Pages, charts and controls |
-| `tests/` | Checks on the Python |
+| `app/api/news`, `app/api/market` | Ask the official sources for new headlines and new closes while someone reads |
+| `lib/owner.ts` | The name and link at the bottom of every page |
+| `tests/` | Checks on the Python and on the parts of the site that read data |
 | `docs/lessons/` | A finance lesson for each stage. Day 13 explains the tests |
 | `docs/interview-prep.md` | Practice questions and answers |
 
@@ -83,6 +95,7 @@ The website and the tests run the same Python files. The calculations use only P
 ```bash
 pip install -r requirements-dev.txt
 python -m pytest
+npm run test:site
 ```
 
 They compare formulas with sums done by hand, reprice bonds after a small move in yield, and check that the buyout balance sheet balances every year. GitHub runs them on every push.
@@ -95,9 +108,10 @@ They compare formulas with sums done by hand, reprice bonds after a small move i
 | SOFR and the Fed target range | [New York Fed](https://www.newyorkfed.org/markets/reference-rates/sofr) | Each business day, for the day before |
 | Corporate spread and excess bond premium | [Federal Reserve Board staff](https://www.federalreserve.gov/econres/notes/feds-notes/updating-the-recession-risk-and-the-excess-bond-premium-20161006.html) | Monthly |
 | Corporate Bond Market Distress Index | [New York Fed](https://www.newyorkfed.org/research/policy/cmdi) | Weekly readings, released with a delay |
+| Coming events | [Federal Reserve](https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm), [US Treasury auctions](https://home.treasury.gov/policy-issues/financing-the-government/quarterly-refunding), [New York Fed](https://www.newyorkfed.org/research/calendars/nationalecon_cal.html) | Checked with each data update |
 | Recession dates | [NBER](https://www.nber.org/research/data/us-business-cycle-expansions-and-contractions) | Typed in by hand |
 
-A GitHub Action downloads new data on weekday evenings, US time, and commits it. New York Fed data is subject to the Terms of Use at newyorkfed.org. The notice on the Credit page must stay.
+The numbers on the site refresh in two ways. While someone reads, the site asks Treasury and the New York Fed for a newer close every 15 minutes, and the news feeds every five. A GitHub Action also downloads everything on weekdays at about 9:20 AM, 4:20 PM and 6:20 PM New York time, and commits it if something is new. Treasury publishes one yield per maturity per day, so a candle covers a week or longer and no intraday price is ever shown. New York Fed data is subject to the Terms of Use at newyorkfed.org. The notice on the Credit page must stay.
 
 ## Limits
 

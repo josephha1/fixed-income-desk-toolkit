@@ -6,6 +6,7 @@ Writes:
   data/history.json   one curve a week since 2006, for the time machine
   data/markets.json   SOFR and corporate credit conditions
   data/candles/       weekly to yearly candles, one file for each line on the chart desk
+  data/line_facts.json  where each of those lines stands, and its largest moves
 
 The first run downloads every year. Later runs only download the last two and read the rest from
 public/daily.csv. If a download fails, the old files are left untouched.
@@ -20,6 +21,7 @@ from analytics.candles import candles, range_since
 from analytics.curve_moves import (
     curve_days_ago, describe_move, last_curve_each_week, slopes,
 )
+from analytics.line_facts import line_facts
 from analytics.money_and_credit import (
     AVERAGES_URL, CMDI_URL, EBP_URL, EFFR_URL, SOFR_URL, download, parse_averages,
     parse_bond_premium, parse_distress, parse_funding, percentile,
@@ -147,19 +149,24 @@ def markets_view(funding):
 
 def save_candles(days, markets):
     (DATA / "candles").mkdir(parents=True, exist_ok=True)
+    facts = {}
     for name, title, unit, read in LINES:
         points = [(day, number) for day, numbers in days.items() if (number := read(numbers)) is not None]
         source = "New York Fed" if name == "sofr" else "US Treasury"
-        save_line(name, title, unit, f"{source}, one number per business day", points, ["week", "month", "quarter", "year"])
-    save_line("spread", "Corporate bond spread", "bp", "Federal Reserve Board, one average per month",
-              [(row["date"], row["spread"]) for row in markets["premium"]], ["quarter", "year"])
+        facts[name] = save_line(name, title, unit, f"{source}, one number per business day", points, ["week", "month", "quarter", "year"])
+    facts["spread"] = save_line(
+        "spread", "Corporate bond spread", "bp", "Federal Reserve Board, one average per month",
+        [(row["date"], row["spread"]) for row in markets["premium"]], ["quarter", "year"])
     for name, title in (("ig", "Investment grade distress"), ("hy", "High yield distress")):
-        save_line(f"distress-{name}", title, "index", "New York Fed, one reading per week",
-                  [(row["date"], row[name]) for row in markets["distress"]], ["month", "quarter", "year"])
+        facts[f"distress-{name}"] = save_line(
+            f"distress-{name}", title, "index", "New York Fed, one reading per week",
+            [(row["date"], row[name]) for row in markets["distress"]], ["month", "quarter", "year"])
+    save("line_facts.json", facts)
 
 
 def save_line(name, title, unit, source, points, periods):
-    """Weeks and months also keep the numbers inside each candle, so the site can show what a candle is made of."""
+    """Weeks and months also keep the numbers inside each candle, so the site can show what a candle is made of.
+    Returns the facts about the line, for data/line_facts.json."""
     def rows(period):
         for c in candles(points, period):
             inside = [c["numbers"]] if period in ("week", "month") else []
@@ -168,6 +175,7 @@ def save_line(name, title, unit, source, points, periods):
         "id": name, "title": title, "unit": unit, "source": source,
         "periods": {period: list(rows(period)) for period in periods},
     })
+    return line_facts(points, periods[0], unit)
 
 
 def read_days():

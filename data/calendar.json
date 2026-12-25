@@ -1,0 +1,508 @@
+{
+ "checked": "2026-12-25",
+ "sources": [
+  {
+   "id": "fed",
+   "name": "Federal Reserve",
+   "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
+   "ok": true,
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "treasury",
+   "name": "US Treasury",
+   "url": "https://home.treasury.gov/system/files/221/Tentative-Auction-Schedule.xml",
+   "ok": true,
+   "checked": "2026-12-25"
+  },
+  {
+   "id": "nyfed",
+   "name": "New York Fed",
+   "url": "https://www.newyorkfed.org/research/calendars/nationalecon_cal.html",
+   "ok": true,
+   "checked": "2026-12-25"
+  }
+ ],
+ "kinds": {
+  "auction": {
+   "group": "auction",
+   "weight": 1,
+   "what": "The US government borrows by selling new notes to the investors who accept the lowest yields.",
+   "surprise": "Weak demand usually pushes yields up, because the government has to pay more to borrow. Strong demand tends to pull them down."
+  },
+  "claims": {
+   "group": "report",
+   "weight": 1,
+   "what": "How many people asked for unemployment pay for the first time last week.",
+   "surprise": "More claims than expected tend to pull yields down, because the job market looks weaker. One week rarely matters much."
+  },
+  "empire": {
+   "group": "report",
+   "weight": 1,
+   "what": "Factories in New York State say whether business is better or worse. It is one of the first signs of how a month went.",
+   "surprise": "A higher number than expected can push yields up a little, and a lower one can pull them down. The effect is usually small."
+  },
+  "expectations": {
+   "group": "report",
+   "weight": 1,
+   "what": "The New York Fed asks households how fast they think prices will rise over the next years.",
+   "surprise": "If people expect more inflation than before, yields may edge up. If they expect less, yields may ease. The effect is usually small."
+  },
+  "fomc": {
+   "group": "fed",
+   "weight": 3,
+   "what": "The Fed's rate-setting committee meets for two days and says what it will do with its interest rate.",
+   "surprise": "Short yields usually rise if the Fed sounds more worried about inflation than traders expected, and fall if it sounds readier to cut rates."
+  },
+  "long-auction": {
+   "group": "auction",
+   "weight": 2,
+   "what": "The US government borrows for ten years or more. This is where buyers show what they want to be paid for a long wait.",
+   "surprise": "Weak demand usually pushes long yields up, and strong demand tends to pull them down. Mortgage rates often lean the same way."
+  },
+  "minutes": {
+   "group": "fed",
+   "weight": 2,
+   "what": "A longer written record of the last Fed meeting. It shows what members agreed and disagreed on.",
+   "surprise": "Short yields tend to rise if more members leaned toward higher rates than traders thought, and fall if more leaned toward cuts."
+  },
+  "tips": {
+   "group": "auction",
+   "weight": 1,
+   "what": "The US government sells bonds whose value rises with consumer prices.",
+   "surprise": "Weak demand usually pushes real yields up, which are the yields left after inflation. Strong demand tends to pull them down."
+  }
+ },
+ "unlisted": [
+  "Jobs report",
+  "Consumer prices (CPI)"
+ ],
+ "holidays": [
+  {
+   "date": "2026-12-25",
+   "name": "Christmas Day",
+   "kind": "holiday",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-01",
+   "name": "New Year's Day",
+   "kind": "holiday",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-18",
+   "name": "Birthday of Martin Luther King, Jr.",
+   "kind": "holiday",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-15",
+   "name": "Washington's Birthday",
+   "kind": "holiday",
+   "source": "treasury"
+  }
+ ],
+ "events": [
+  {
+   "date": "2026-12-28",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 2-year notes",
+   "short": "2-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2026-12-28",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 5-year notes",
+   "short": "5-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2026-12-29",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 7-year notes",
+   "short": "7-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2026-12-30",
+   "time": "14:00",
+   "kind": "minutes",
+   "title": "Fed minutes",
+   "short": "Minutes",
+   "source": "fed"
+  },
+  {
+   "date": "2026-12-31",
+   "time": "08:30",
+   "kind": "claims",
+   "title": "New jobless claims",
+   "short": "Claims",
+   "source": "nyfed"
+  },
+  {
+   "date": "2027-01-08",
+   "time": "11:00",
+   "kind": "expectations",
+   "title": "What households expect of inflation",
+   "short": "Survey",
+   "source": "nyfed"
+  },
+  {
+   "date": "2027-01-11",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 3-year notes",
+   "short": "3-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-12",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 10-year notes",
+   "short": "10-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-13",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 30-year bonds",
+   "short": "30-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-15",
+   "time": "08:30",
+   "kind": "empire",
+   "title": "New York factory survey",
+   "short": "Empire",
+   "source": "nyfed"
+  },
+  {
+   "date": "2027-01-20",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 20-year bonds",
+   "short": "20-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-21",
+   "time": null,
+   "kind": "tips",
+   "title": "Auction of 10-year inflation-protected notes (TIPS)",
+   "short": "TIPS",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-25",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 2-year notes",
+   "short": "2-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-26",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 5-year notes",
+   "short": "5-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-01-27",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-01-26"
+  },
+  {
+   "date": "2027-01-28",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 7-year notes",
+   "short": "7-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-08",
+   "time": "11:00",
+   "kind": "expectations",
+   "title": "What households expect of inflation",
+   "short": "Survey",
+   "source": "nyfed"
+  },
+  {
+   "date": "2027-02-09",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 3-year notes",
+   "short": "3-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-10",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 10-year notes",
+   "short": "10-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-11",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 30-year bonds",
+   "short": "30-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-16",
+   "time": "08:30",
+   "kind": "empire",
+   "title": "New York factory survey",
+   "short": "Empire",
+   "source": "nyfed"
+  },
+  {
+   "date": "2027-02-17",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 20-year bonds",
+   "short": "20-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-18",
+   "time": null,
+   "kind": "tips",
+   "title": "Auction of 30-year inflation-protected bonds (TIPS)",
+   "short": "TIPS",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-23",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 2-year notes",
+   "short": "2-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-24",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 5-year notes",
+   "short": "5-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-02-25",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 7-year notes",
+   "short": "7-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-09",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 3-year notes",
+   "short": "3-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-10",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 10-year notes",
+   "short": "10-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-11",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 30-year bonds",
+   "short": "30-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-16",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 20-year bonds",
+   "short": "20-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-17",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision and forecasts",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-03-16"
+  },
+  {
+   "date": "2027-03-18",
+   "time": null,
+   "kind": "tips",
+   "title": "Auction of 10-year inflation-protected notes (TIPS)",
+   "short": "TIPS",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-23",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 2-year notes",
+   "short": "2-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-24",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 5-year notes",
+   "short": "5-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-03-25",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 7-year notes",
+   "short": "7-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-12",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 10-year notes",
+   "short": "10-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-12",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 3-year notes",
+   "short": "3-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-13",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 30-year bonds",
+   "short": "30-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-21",
+   "time": null,
+   "kind": "long-auction",
+   "title": "Auction of 20-year bonds",
+   "short": "20-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-22",
+   "time": null,
+   "kind": "tips",
+   "title": "Auction of 5-year inflation-protected notes (TIPS)",
+   "short": "TIPS",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-26",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 2-year notes",
+   "short": "2-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-26",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 5-year notes",
+   "short": "5-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-27",
+   "time": null,
+   "kind": "auction",
+   "title": "Auction of 7-year notes",
+   "short": "7-year",
+   "source": "treasury"
+  },
+  {
+   "date": "2027-04-28",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-04-27"
+  },
+  {
+   "date": "2027-06-09",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision and forecasts",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-06-08"
+  },
+  {
+   "date": "2027-07-28",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-07-27"
+  },
+  {
+   "date": "2027-09-15",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision and forecasts",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-09-14"
+  },
+  {
+   "date": "2027-10-27",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-10-26"
+  },
+  {
+   "date": "2027-11-17",
+   "time": null,
+   "kind": "fomc",
+   "title": "Fed decision and forecasts",
+   "short": "Fed",
+   "source": "fed",
+   "starts": "2027-11-16"
+  }
+ ]
+}

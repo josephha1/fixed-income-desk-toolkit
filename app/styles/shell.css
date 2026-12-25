@@ -1,7 +1,8 @@
-/* shell: the frame around every page. Ribbon, navigation, opening screen, dock and footer. */
+/* shell: the frame around every page. Ribbon, header, menus, search, page change, dock and footer. */
 
-/* Space the floating navigation takes at the top. Sticky parts of a page should use top: var(--nav-height). */
-:root { --nav-height: 76px; }
+/* --nav-height is the space the small header takes. Sticky parts of a page should use top: var(--nav-height).
+   --arc is the depth of the curved edge that the title pool, the sheets and the header panel share. */
+:root { --nav-height: 72px; --arc: 64px; --panel: min(500px, calc(100dvh - 144px)); --line: #6fae92; --soft: #a9c6b6; }
 html { scroll-padding-top: calc(var(--nav-height) + 10px); }
 .index figure, .dials, .lead-story { top: var(--nav-height); }
 .index figure { height: calc(100vh - var(--nav-height)); }
@@ -24,57 +25,159 @@ html { scroll-padding-top: calc(var(--nav-height) + 10px); }
 .riders b { color: var(--ink); }
 .riders em { color: var(--quiet); }
 
-/* Navigation */
-.topbar { display: block; background: none; border: 0; padding: 11px 12px; height: var(--nav-height); pointer-events: none; }
-.capsule { pointer-events: auto; width: fit-content; max-width: 100%; margin-inline: auto; height: 54px; display: flex; align-items: center; gap: 8px; padding: 0 8px 0 26px; background: var(--ink); color: #fff; border: 1.5px solid #6fae92; border-radius: 27px; }
-.topbar .mark { border: 0; padding: 10px 14px 10px 0; font-size: 18px; }
-.capsule nav { position: relative; overflow: visible; align-items: center; }
-.capsule nav a { position: relative; border: 0; border-radius: 19px; min-height: 38px; padding: 0 11px; transition: color 0.15s; }
-.capsule nav a:hover { background: none; }
-.capsule nav a[aria-current] { background: none; color: var(--accent); }
-.capsule nav a.marked { color: var(--ink); transition: color 0.12s 0.1s; } /* waits for the marker to arrive */
-.nav-marker { position: absolute; inset: 0; width: 100%; height: 38px; overflow: visible; fill: var(--accent); }
-.menu-open, .menu-close { display: none; align-items: center; gap: 8px; min-height: 44px; padding: 0 18px 0 14px; border: 0; border-radius: 22px; background: var(--accent); color: var(--ink); font: 500 14px/1 var(--mono); }
-.menu-open svg { width: 22px; fill: currentColor; }
-/* The title pool runs up behind the navigation */
+/* Header. It floats on the title pool with room around it. After a little scrolling it gets a ground of its own and shrinks */
+.topbar { height: var(--nav-height); z-index: 9; align-items: center; gap: 10px; padding: 0 var(--gutter); background: none; border: 0; color: #fff; pointer-events: none; }
+.topbar > :is(a, nav, button) { pointer-events: auto; }
+/* The bar lies inside the scroll padding above. Without this, a browser scrolls the page when the keyboard reaches the bar */
+.topbar :is(a, button) { scroll-margin-top: calc(-1 * (var(--nav-height) + 10px)); }
+.topbar::before { content: ""; position: fixed; z-index: -2; inset: 0; background: rgb(6 41 28 / 0.62); opacity: 0; pointer-events: none; transition: opacity 0.25s; }
+.topbar.open::before { opacity: 1; }
+@media (hover: none) { .topbar.open::before { pointer-events: auto; } .search-open kbd { display: none; } } /* a tap beside the panel only closes it */
+.grounds { position: absolute; z-index: -1; inset: 0 0 auto; height: calc(var(--nav-height) + var(--panel) + 2px); overflow: clip; }
+.strip, .ground { position: absolute; inset: 0 -6% auto; background: var(--ink); border: solid var(--line); border-width: 0 0 1.5px; }
+.strip { height: calc(var(--nav-height) - 2px); border-radius: 0 0 50% 50% / 0 0 26px 26px; opacity: 0; transform: translateY(-26px); transition: transform 0.2s ease-out, opacity 0.2s; }
+.topbar.small .strip { opacity: 1; transform: none; pointer-events: auto; }
+.topbar.open .strip { border-color: transparent; }
+.ground { inset-inline: 0; height: 100%; border-radius: 0 0 50% 50% / 0 0 var(--arc) var(--arc); transform: translateY(-101%); transition: transform 0.3s cubic-bezier(0.5, 0, 0.7, 0.4); }
+.topbar.open .ground { transform: none; transition: transform 0.42s cubic-bezier(0.3, 0, 0.1, 1); }
+
+.topbar .mark { display: flex; align-items: center; gap: 12px; margin-right: auto; padding: 8px 0; border: 0; font-size: 20px; line-height: 1.2; color: #fff; }
+.topbar > .mark { transform: translateY(8px) scale(1.2); transform-origin: 0 50%; transition: transform 0.2s ease-out; }
+.topbar nav { overflow: visible; font: 500 16px/1.2 var(--body); }
+.topbar > nav > ul { display: flex; list-style: none; padding: 0; }
+.topbar > nav > ul > li > :is(a, button), .topbar > button { position: relative; display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 15px; border: 0; border-radius: 22px; background: none; color: #fff; text-decoration: none; white-space: nowrap; transform: translateY(8px); transition: transform 0.2s ease-out; }
+.topbar.small > .mark, .topbar.small > nav > ul > li > :is(a, button), .topbar.small > button { transform: none; }
+.topbar > nav button svg { width: 10px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform 0.25s; pointer-events: none; }
+.topbar > nav button[aria-expanded="true"] svg { transform: scaleY(-1); }
+/* A lime arc under the page you are on. A white one draws itself under the name you point at */
+.topbar > nav > ul > li > :is(a, button)::after { content: ""; position: absolute; inset: auto 13px 4px; height: 8px; border-bottom: 3px solid #fff; border-radius: 0 0 50% 50% / 0 0 8px 8px; clip-path: inset(0 100% 0 0); transition: clip-path 0.3s cubic-bezier(0.3, 0, 0.1, 1); }
+.topbar > nav > ul > li > :is(a, button):is(:hover, :focus-visible, [aria-current], [aria-expanded="true"])::after { clip-path: inset(0); }
+.topbar > nav > ul > li > [aria-current]::after { border-color: var(--accent); }
+.search-open { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 16px; border-radius: 22px; font: 500 16px/1.2 var(--body); }
+.topbar > .search-open { border: 1.5px solid var(--line); margin-left: 8px; }
+.search-open svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.search-open kbd { font: 12px/1 var(--mono); color: var(--soft); margin-left: 4px; }
+.search-open:hover { background: var(--accent); border-color: var(--accent); color: var(--ink); } .search-open:hover kbd { color: var(--ink); }
+.topbar > .menu-open, .full-close { display: none; align-items: center; gap: 10px; min-height: 46px; padding: 0 20px 0 15px; border: 0; border-radius: 23px; background: var(--accent); color: var(--ink); font: 600 16px/1 var(--body); }
+.menu-open svg { width: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; } .menu-open path + path { stroke-width: 6; }
+
+/* The panel of a group: its pages on the left, one picture on the right */
+.panel-drop { position: absolute; top: var(--nav-height); left: 0; right: 0; height: var(--panel); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; overflow: clip; border-radius: 0 0 50% 50% / 0 0 var(--arc) var(--arc); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.12s, visibility 0s 0.12s; }
+.panel-drop.shown { visibility: visible; opacity: 1; pointer-events: auto; transition: none; }
+.panel-pages { align-self: stretch; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 22px 6px 46px var(--gutter); display: grid; align-content: center; }
+.panel-pages p { font: 13px/1.5 var(--mono); color: var(--soft); margin-bottom: 6px; }
+.panel-pages ul { list-style: none; padding: 0; }
+.topbar .panel-pages a { display: grid; grid-template-columns: minmax(0, 1fr) auto; place-items: center start; column-gap: 24px; min-height: 0; margin-left: -16px; padding: 8px 8px 8px 16px; border: 0; border-radius: 30px 14px 30px 14px; background: none; color: #fff; white-space: normal; text-decoration: none; }
+.panel-pages strong { position: relative; font: 700 clamp(27px, 2.6vw, 38px)/1.12 var(--display); letter-spacing: -0.03em; transition: color 0.15s; }
+.panel-pages a > span { margin-top: 3px; font: 15px/1.4 var(--body); color: var(--soft); }
+.panel-pages .ring { grid-area: 1 / 2 / span 2; opacity: 0; transition: opacity 0.15s; }
+.panel-pages a:is(:hover, :focus-visible) :is(strong, .ring) { color: var(--accent); opacity: 1; }
+.panel-pages a[aria-current] strong::after { content: ""; position: absolute; inset: auto 0 -3px; height: 9px; border-bottom: 3px solid var(--accent); border-radius: 0 0 50% 50% / 0 0 9px 9px; }
+html:not([data-still]) .shown :is(.panel-pages p, .panel-pages li) { animation: rise 0.55s ease-out calc(60ms + var(--i, 0) * 50ms) both; }
+.panel-picture { position: relative; overflow: hidden; border-radius: 48% 0 0 52% / 64% 0 0 36%; }
+.panel-picture span { position: absolute; inset: 0; isolation: isolate; background: var(--accent); }
+.panel-picture img { display: block; width: 100%; height: 100%; object-fit: cover; filter: grayscale(1) contrast(1.3); mix-blend-mode: multiply; }
+html:not([data-still]) .shown .panel-picture span { animation: wipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
+html:not([data-still]) .shown .panel-picture img { animation: picture 0.6s cubic-bezier(0.5, 0, 0.2, 1) 0.12s both; }
+
+/* Below 1000 pixels: one button, and one sheet with every page */
+@media (max-width: 999.98px) {
+  .topbar > nav, .topbar > .search-open, .topbar .ground, .topbar::before { display: none; }
+  .topbar > .menu-open { display: inline-flex; }
+  .topbar > .mark { transform: translateY(8px) scale(1.12); }
+}
+@media (max-width: 370px) { .topbar > .mark { transform: translateY(8px); gap: 9px; } }
+
+/* The title pool runs up behind the header */
 main > .hero:first-child { margin-top: calc(-1 * var(--nav-height)); padding-top: var(--nav-height); }
 @media (min-width: 961px) { .hero .field-live { top: var(--nav-height); } }
 /* On a phone the photograph moves down by the same amount, so it stays clear of the words */
 @media (max-width: 960px) {
+  :root { --arc: 32px; }
   main > .hero:first-child { min-height: calc(640px + var(--nav-height)); }
   main > .hero:first-child figure { height: calc(0.62 * (100% - var(--nav-height))); bottom: calc(-0.08 * (100% - var(--nav-height))); }
 }
+body:not(:has(main .hero)) .strip { opacity: 1; transform: none; } /* a page without a title pool */
 
-/* Phone menu: a dark drop grows out of the button and the pages float up in it */
-.menu { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: #fff; overflow: hidden; pointer-events: none; transition: display 0.35s allow-discrete, overlay 0.35s allow-discrete; }
-.menu[open] { pointer-events: auto; }
-.menu::backdrop { background: none; }
-.menu::before { content: ""; position: absolute; right: 62px; top: 38px; width: 260vmax; height: 260vmax; margin: -130vmax; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform 0.45s cubic-bezier(0.5, 0, 0.2, 1); }
-.menu[open]::before { transform: scale(1); }
-.menu-inside { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; padding: 11px 12px 24px; display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; transition: opacity 0.2s; }
-.menu[open] .menu-inside { opacity: 1; }
-.menu .guilloche { position: absolute; width: 130vw; aspect-ratio: 1; left: -50vw; bottom: -40vw; opacity: 0.2; animation: turn 200s linear infinite; pointer-events: none; }
-.menu-top { position: relative; align-self: stretch; display: flex; justify-content: space-between; align-items: center; padding: 5px 9px 5px 27px; }
-.menu-close { display: inline-flex; padding: 0 20px; }
-.menu nav { position: relative; margin-block: auto; display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 8px; overflow: visible; max-width: 460px; font: 600 16px/1.15 var(--body); }
-.menu nav a { display: grid; place-items: center; text-align: center; white-space: normal; width: 104px; min-height: 104px; padding: 10px; border: 1.5px solid #6fae92; border-radius: 50%; background: #0c3a29; opacity: 0; transform: translate(90px, -160px) scale(0.2); transition: transform 0.55s var(--float), opacity 0.25s; transition-delay: calc(80ms + var(--i) * 28ms); }
-.menu nav a:nth-child(3n + 1) { width: 116px; min-height: 96px; border-radius: 54% 46% 48% 52% / 58% 52% 48% 42%; }
-.menu nav a:nth-child(4n + 3) { width: 122px; min-height: 100px; border-radius: 46% 54% 56% 44% / 48% 56% 44% 52%; }
-.menu[open] nav a { opacity: 1; transform: none; }
-.menu nav a:is(:hover, :focus-visible) { background: #1d5a42; }
-.menu nav a[aria-current] { background: var(--accent); border-color: var(--accent); color: var(--ink); }
-.menu .motion-button { position: relative; min-height: 44px; padding: 0 18px; border: 1.5px solid #6fae92; border-radius: 22px; background: var(--ink); color: #fff; }
-@starting-style {
-  .menu[open]::before { transform: scale(0); }
-  .menu[open] .menu-inside { opacity: 0; }
-  .menu[open] nav a { opacity: 0; transform: translate(90px, -160px) scale(0.2); }
-}
-html:has(.menu[open]) { overflow: hidden; }
-@media (max-width: 1160px) {
-  .capsule { width: 100%; justify-content: space-between; padding-right: 4px; }
-  .capsule nav { display: none; }
-  .menu-open { display: inline-flex; }
-}
+/* A full sheet: the menu and the search. Deep green comes down from the header with a curved edge in front */
+.full { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: #fff; overflow: clip; pointer-events: auto; transition: display 0.3s allow-discrete, overlay 0.3s allow-discrete, opacity 0.12s; }
+.full::backdrop { background: none; }
+.full::before { content: ""; position: absolute; inset: 0 0 -14vh; background: var(--ink); border-radius: 0 0 50% 50% / 0 0 14vh 14vh; transform: translateY(-101%); transition: transform 0.3s cubic-bezier(0.5, 0, 0.8, 0.4); }
+.full[open]::before { transform: none; transition: transform 0.42s cubic-bezier(0.3, 0, 0.1, 1); }
+.full-inside { position: relative; height: 100%; overflow-y: auto; overscroll-behavior: contain; opacity: 0; transition: opacity 0.12s; }
+.full[open] .full-inside { opacity: 1; }
+.full :focus-visible { outline-color: var(--accent); }
+.full a, .site-map a { -webkit-tap-highlight-color: transparent; }
+@starting-style { .full[open]::before { transform: translateY(-101%); } }
+html:has(.full[open]) { overflow: hidden; }
+[data-passage] .full:not([open]) { opacity: 0; } /* the sheet of the page change is already behind it, in the same green */
+.full .full-close { display: inline-flex; padding: 0 22px; }
+
+.menu .full-inside { display: flex; flex-direction: column; padding: 0 var(--gutter); }
+.full-top { display: flex; justify-content: space-between; align-items: center; min-height: calc(var(--nav-height) + 10px); padding-top: 10px; }
+.menu nav { flex: 1; display: grid; align-content: space-evenly; gap: 14px; padding: 4px 0 10px; }
+.menu h2 { font: 12px/1.5 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.menu nav ul { list-style: none; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+.menu nav a { display: flex; align-items: center; min-height: 48px; padding: 0; border: 0; background: none; color: #fff; text-decoration: none; font: 700 clamp(19px, 5.6vw, 34px)/1.1 var(--display); letter-spacing: -0.03em; white-space: nowrap; }
+.menu nav a:is(:hover, :active), .menu nav a[aria-current] { background: none; color: var(--accent); }
+.menu nav a[aria-current]::before { content: ""; flex: none; width: 9px; height: 18px; margin-right: 10px; border-radius: 3px; background: var(--accent); }
+.menu-end { position: sticky; bottom: 0; display: flex; gap: 10px; padding: 12px 0 max(16px, env(safe-area-inset-bottom)); background: var(--ink); }
+.menu-end button { flex: 1; justify-content: center; min-height: 52px; padding: 0 12px; border: 1.5px solid var(--line); border-radius: 26px; background: var(--ink); color: #fff; font: 500 16px/1 var(--body); }
+.menu-end .search-open { background: var(--accent); border-color: var(--accent); color: var(--ink); }
+.menu-end kbd { display: none; }
+html:not([data-still]) .menu[open] section { animation: rise 0.5s ease-out calc(120ms + var(--i) * 70ms) both; }
+@media (min-width: 640px) { .menu nav { grid-template-columns: 1fr 1fr; align-content: center; gap: 40px 28px; } .menu nav ul { grid-template-columns: 1fr; } .menu nav a { font-size: 32px; min-height: 52px; } }
+
+/* Search */
+.search .full-inside { padding: 0 var(--gutter) 40px; }
+.search-top { display: flex; justify-content: space-between; align-items: center; min-height: calc(var(--nav-height) + 10px); padding-top: 10px; }
+.search-top label { font: 14px/1.5 var(--mono); color: var(--soft); }
+.search-line { position: relative; padding-bottom: 18px; }
+.search-line::after { content: ""; position: absolute; inset: auto 0 0; height: 20px; border-bottom: 3px solid var(--accent); border-radius: 0 0 50% 50% / 0 0 20px 20px; } /* the arc again, very wide */
+.search-line input { width: 100%; border: 0; border-radius: 0; padding: 0; background: none; color: #fff; caret-color: var(--accent); font: 800 clamp(52px, 11vw, 148px)/1.12 var(--display); font-variant-numeric: lining-nums; letter-spacing: -0.03em; }
+.search-line input:focus-visible { outline: 0; box-shadow: none; }
+.search-line input::placeholder { color: #2f6b52; opacity: 1; }
+.search-note { margin: 22px 0 10px; font: 14px/1.5 var(--mono); color: var(--soft); }
+.search-list { display: grid; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); grid-auto-columns: minmax(0, 1fr); gap: 4px 36px; } /* down the first column, then the second, like the arrow keys */
+.find { display: grid; grid-template-columns: 62px minmax(0, 1fr) auto; align-items: baseline; gap: 0 12px; padding: 12px 24px 14px; border-radius: 34px 14px 34px 14px; text-decoration: none; }
+.find-kind { font: 12px/1.5 var(--mono); color: var(--soft); }
+.find strong { font: 700 clamp(22px, 2vw, 28px)/1.2 var(--display); font-variant-numeric: lining-nums; letter-spacing: -0.03em; }
+.find b { font: 500 20px/1.2 var(--mono); letter-spacing: -0.05em; }
+.find-note { grid-column: 2 / -1; font: 15px/1.4 var(--body); color: var(--soft); }
+.find[aria-selected="true"] { background: var(--accent); color: var(--ink); } .find[aria-selected="true"] :is(.find-kind, .find-note) { color: var(--ink); }
+.search-keys { margin-top: 20px; font: 13px/1.5 var(--mono); color: var(--soft); }
+html:not([data-still]) .search[open] :is(.search-line, .search-note) { animation: rise 0.45s ease-out 0.08s both; }
+html:not([data-still]) .search[open] .find { animation: rise 0.45s ease-out calc(min(var(--i), 8) * 45ms) both; }
+@media (max-width: 760px) { .search-list { display: block; margin-inline: -12px; } .find { padding: 9px 12px 11px; grid-template-columns: 54px minmax(0, 1fr) auto; } }
+@media (hover: none) { .search-keys { display: none; } }
+
+/* The page change. components/Passage.tsx marks <html> with how far it is. The sheet is as wide and as curved as the
+   title pool, so it can turn into it. The ribbon and the header stay above it and frame both pages */
+.passage, .passage-logo { position: fixed; inset: 0; pointer-events: none; visibility: hidden; }
+.passage { z-index: 7; inset-block: calc(-1 * var(--arc)); background: var(--ink); border-radius: 50% / var(--arc); }
+.passage-logo { z-index: 10; display: grid; place-items: center; color: #fff; }
+[data-passage] :is(.passage, .passage-logo) { visibility: visible; }
+[data-passage] .tape { z-index: 9; }
+[data-passage] :is(.strip, .ground) { border-color: transparent; }
+[data-passage^="cover"] .passage { pointer-events: auto; }
+[data-passage="cover"] .passage { animation: sheet-in 0.2s cubic-bezier(0.4, 0, 0.3, 1) both; }
+[data-passage="cover"] .passage-logo { animation: sheet-logo-in 0.24s ease-out both; }
+[data-passage="lift"] .passage { animation: sheet-up 0.36s cubic-bezier(0.4, 0, 0.1, 1) both; }
+[data-passage="lift"] .passage-logo { animation: sheet-logo-out 0.18s ease-in both; }
+[data-passage="lift"] main > .hero:first-child { z-index: 8; }
+[data-passage="lift"] :is(.tape, .topbar) { animation: roll-in 0.36s cubic-bezier(0.4, 0, 0.1, 1); }
+[data-passage="late"] .passage { animation: sheet-off 0.36s cubic-bezier(0.5, 0, 0.7, 0.4) both; }
+[data-passage="late"] .passage-logo { visibility: hidden; }
+/* While a page takes its time, the two candles of the logo trade up and down */
+:is([data-passage^="cover"] .passage-logo, [data-passage="late"] .topbar > .mark) :is(.j, .h) { animation: trade 0.42s ease-in-out infinite alternate; }
+:is([data-passage^="cover"] .passage-logo, [data-passage="late"] .topbar > .mark) .h { animation-direction: alternate-reverse; }
+@keyframes sheet-in { from { transform: translateY(calc(100% - var(--arc))); } }
+@keyframes sheet-up { to { transform: translateY(min(0px, calc(var(--pool, 0px) + var(--arc) - 100%))); } }
+@keyframes sheet-off { to { transform: translateY(-100%); } }
+@keyframes sheet-logo-in { from { transform: translateY(70px); opacity: 0; } }
+@keyframes sheet-logo-out { to { transform: translateY(-60px); opacity: 0; } }
+@keyframes roll-in { from { transform: translateY(var(--drop, 0px)); } }
+@keyframes trade { from { transform: translateY(-7px); } to { transform: translateY(7px); } }
 
 /* Dock. components/Dock.tsx moves it */
 .dock { position: fixed; z-index: 6; bottom: 16px; width: min(348px, calc(100vw - 24px)); background: var(--ink); color: #fff; border: 1.5px solid #6fae92; border-radius: 40px 40px 14px 40px; touch-action: pan-y; /* a swipe up or down still scrolls the page */ user-select: none; cursor: grab; }
@@ -106,28 +209,40 @@ html:has(.menu[open]) { overflow: hidden; }
 @keyframes flip { from { transform: rotateY(90deg); } }
 @media (max-width: 960px) { body:has(.brief aside) .dock { bottom: 138px; } }
 
-/* Footer: the pool again, this time with a curved top */
-.floor { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); align-items: end; gap: 28px 48px; border: 0; padding: 110px var(--gutter) 104px; background: var(--ink); color: #fff; border-radius: 50% 50% 0 0 / 72px 72px 0 0; }
+/* Footer: the pool again, with its curve at the top. A map of the site, then one small line */
+.floor { position: relative; isolation: isolate; overflow: hidden; display: block; border: 0; padding: 80px var(--gutter) 22px; background: var(--ink); color: #fff; border-radius: 50% 50% 0 0 / var(--arc) var(--arc) 0 0; }
 .floor > * { padding: 0; }
-.floor p { border: 0; padding: 0; }
-.floor strong { font-size: clamp(38px, 8vw, 132px); }
-.floor .guilloche { position: absolute; z-index: -1; right: -160px; top: -60px; width: 640px; aspect-ratio: 1; opacity: 0.26; animation: turn 240s linear infinite; }
+.floor .guilloche { position: absolute; z-index: -1; right: -200px; top: -120px; width: 760px; aspect-ratio: 1; opacity: 0.22; animation: turn 240s linear infinite; }
 .floor :focus-visible { outline-color: var(--accent); }
-.floor .motion-button { margin-top: 20px; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--accent); border-radius: 22px; background: var(--ink); }
+/* The name fills the width: it is 9.2 times as wide as its letters are high. On a phone it takes two lines */
+.floor .floor-name { display: block; font-size: calc((100vw - 2 * var(--gutter)) / 9.2); line-height: 0.9; letter-spacing: -0.045em; margin-left: -0.04em; }
+.site-map { display: grid; grid-template-columns: 1.15fr 1.15fr 0.9fr 1.1fr; gap: 40px 32px; margin-top: 38px; overflow: visible; font: inherit; }
+.site-map h2 { font: 12px/1.5 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.site-map ul { list-style: none; padding: 0; margin-top: 8px; }
+.site-map a { display: block; place-items: normal; min-height: 0; padding: 7px 0; border: 0; white-space: normal; text-decoration: none; font: 700 23px/1.2 var(--display); letter-spacing: -0.03em; }
+.site-map a:hover { background: none; color: var(--accent); }
+.site-map small { display: block; margin-top: 2px; max-width: 32ch; font: 14px/1.4 var(--body); letter-spacing: 0; color: var(--soft); }
+.floor-notes { display: flex; justify-content: space-between; align-items: end; gap: 24px 48px; margin-top: 34px; }
+.floor p { border: 0; padding: 0; }
+.floor-notes p { max-width: 74ch; font: 13px/1.6 var(--mono); color: #cfe3d6; }
+.floor .motion-button { flex: none; min-height: 44px; padding: 0 20px; border: 1.5px solid var(--accent); border-radius: 22px; background: var(--ink); }
 .floor .motion-button:hover { background: var(--accent); color: var(--ink); }
+.signature { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 22px; font: 13px/1.5 var(--mono); color: #cfe3d6; }
+.signature .logo { color: #fff; }
+.signature a { display: inline-block; padding: 12px 6px; color: #fff; }
 @media (max-width: 960px) {
-  .floor { grid-template-columns: minmax(0, 1fr); padding: 72px var(--gutter) 112px; border-radius: 50% 50% 0 0 / 36px 36px 0 0; }
+  .floor { padding-top: 64px; }
+  .site-map { grid-template-columns: 1fr 1fr; gap: 28px 20px; margin-top: 34px; }
+  .floor-notes { flex-direction: column; align-items: start; margin-top: 36px; }
 }
-
-@media print { .dock { display: none; } }
-[data-still] :is(.menu, .menu *, .capsule nav a), [data-still] .menu::before { transition: none; }
-@media (prefers-reduced-motion: reduce) { .tape { overflow: hidden; } .menu nav a { transition-delay: 0s; } }
+@media (max-width: 640px) { .site-map small { display: none; } .site-map a { font-size: 19px; padding: 11px 0; } .floor .floor-name { font-size: calc((100vw - 2 * var(--gutter)) / 5.5); } }
 
 /* JH. The loading screen moves its parts one by one */
 .logo { display: block; flex: none; overflow: visible; fill: none; stroke: currentColor; stroke-width: 18; stroke-linecap: round; stroke-linejoin: round; }
 .logo .wick { stroke-width: var(--wick); }
 .logo .rise { stroke-width: 12; }
 .logo:not(.plain) :is(.h, .rise) { stroke: var(--accent); }
-.signature { grid-column: 1 / -1; display: flex; align-items: center; gap: 12px; font: 13px/1.5 var(--mono); color: #cfe3d6; }
-.signature .logo { color: #fff; }
-.signature a { color: #fff; }
+
+/* With motion off nothing glides: every part shows its end state at once */
+[data-still] :is(.topbar, .topbar *, .full, .full *), [data-still] :is(.topbar, .full)::before, [data-still] .topbar *::after { transition: none; }
+@media print { .dock, .passage, .passage-logo, .full { display: none; } }

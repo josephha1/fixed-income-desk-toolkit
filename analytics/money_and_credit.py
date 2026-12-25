@@ -19,7 +19,7 @@ CMDI_URL = (
 
 def download(url):
     url = url.format(today=date.today().isoformat())
-    request = urllib.request.Request(url, headers={"User-Agent": "desk-toolkit/1.0"})
+    request = urllib.request.Request(url, headers={"User-Agent": "data-reader/1.0"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()
 

@@ -1,36 +1,104 @@
 // Picks the small pieces of data that the home page draws. Only app/page.tsx (a server page) imports this,
 // so visitors download these few numbers and not the full history files.
 import brief from "@/data/brief.json";
+import tenYear from "@/data/candles/10y.json";
+import slope from "@/data/candles/2s10s.json";
+import twoYear from "@/data/candles/2y.json";
+import realTenYear from "@/data/candles/real10y.json";
+import sofr from "@/data/candles/sofr.json";
+import spread from "@/data/candles/spread.json";
 import defaults from "@/data/defaults.json";
 import markets from "@/data/markets.json";
 import news from "@/data/news.json";
+import treasury from "@/data/treasury.json";
+import type { Row } from "./candles";
 import { comparisons, latest, tenors, weeks } from "./data";
 import { formatBp, formatDate, formatYield } from "./format";
-import { SOURCES } from "./news";
+import { SOURCES, type NewsItem } from "./news";
+import * as stories from "./stories";
 
-export type Reading = { date: string; value: number };
-export type Headline = { name: string; unit: "%" | "bp"; readings: Reading[] };
+/** One candle: the day it ends, then open, high, low and close. */
+export type Bar = [end: string, open: number, high: number, low: number, close: number];
+type Rows = { periods: { week?: unknown[]; year?: unknown[] } };
+const bars = (rows: unknown[] = [], count = rows.length): Bar[] =>
+  (rows as Row[]).slice(-count).map(([, end, open, high, low, close]) => [end, open, high, low, close]);
+const lastWeeks = (file: Rows, count: number) => bars(file.periods.week, count);
 
-/** Readings from the 52 weeks before the last one, one a week. The last one is always the figure in the text. */
-function lastYear(readings: Reading[]): Reading[] {
-  const end = new Date(readings[readings.length - 1].date + "T00:00:00Z");
-  end.setUTCDate(end.getUTCDate() - 7 * 52);
-  const start = end.toISOString().slice(0, 10);
-  return readings.filter((r) => r.date >= start);
-}
-/** Weekly history, ending on the latest daily curve. */
-function weekly(value: (curve: typeof latest) => number | null | undefined): Reading[] {
-  const curves = [...weeks.filter((w) => w.date < latest.date), latest];
-  return lastYear(curves.flatMap((c) => { const v = value(c); return v == null ? [] : [{ date: c.date, value: v }]; }));
-}
-const funding = lastYear(markets.funding.map((f) => ({ date: f.date, value: f.sofr })));
+// ---------- The close: four figures, each with its last 26 weekly candles ----------
 
-export const headlines: Headline[] = [
-  { name: "2-year", unit: "%", readings: weekly((c) => c.yields["2Y"]) },
-  { name: "10-year", unit: "%", readings: weekly((c) => c.yields["10Y"]) },
-  { name: "2s10s", unit: "bp", readings: weekly((c) => c.slopes["2s10s"]) },
-  { name: "SOFR", unit: "%", readings: funding },
+export type Figure = { name: string; about: string; unit: "percent" | "bp"; bars: Bar[] };
+const HALF_YEAR = 26;
+export const figures: Figure[] = [
+  { name: "2-year", about: "What the US government pays to borrow for two years", unit: "percent", bars: lastWeeks(twoYear, HALF_YEAR) },
+  { name: "10-year", about: "What it pays for ten years. Mortgage rates tend to follow", unit: "percent", bars: lastWeeks(tenYear, HALF_YEAR) },
+  { name: "2s10s", about: "The gap between those two. 100 bp is 1%", unit: "bp", bars: lastWeeks(slope, HALF_YEAR) },
+  { name: "SOFR", about: "The price of borrowing cash overnight", unit: "percent", bars: lastWeeks(sofr, HALF_YEAR) },
 ];
+
+// ---------- Today's stories ----------
+// Each story is its words and the numbers for its picture. lib/stories.ts writes the words. A story whose numbers are
+// missing one evening is left out, so nothing on the page is ever guessed.
+
+type Numbers = Record<string, number | null | undefined>;
+type Inside = { open: number; high: number; low: number; close: number } | null | undefined;
+const today = treasury.latest as unknown as { date: string; yields: Numbers; real?: Numbers; breakeven?: Numbers };
+const YEAR = 52; // weeks
+
+function rangeStory() {
+  const year = lastWeeks(tenYear, YEAR);
+  const now = year[year.length - 1][4], low = Math.min(...year.map((b) => b[3])), high = Math.max(...year.map((b) => b[2]));
+  return { date: year[year.length - 1][0], now, low, high, bars: year, words: stories.rangeStory({ now, low, high }) };
+}
+
+/** One candle for each maturity: it opens a month ago and closes today. */
+function moveStory() {
+  const month = treasury.comparisons.find((c) => c.label === "1 month");
+  const then = month?.curve.yields as Numbers | undefined, name = (month?.move as { name: string } | null | undefined)?.name;
+  const [short, long, shortNow, longNow] = [then?.["2Y"], then?.["10Y"], today.yields["2Y"], today.yields["10Y"]];
+  if (!month || !name || short == null || long == null || shortNow == null || longNow == null) return null;
+  const candles = month.candles as Record<string, Inside>;
+  return {
+    date: today.date, from: month.curve.date, gap: formatBp((longNow - shortNow) * 100),
+    bars: tenors.flatMap(({ label }): Bar[] => { const c = candles[label]; return c ? [[label, c.open, c.high, c.low, c.close]] : []; }),
+    words: stories.moveStory({ from: month.curve.date, to: today.date, short: [short, shortNow], long: [long, longNow], name }),
+  };
+}
+
+/** The ordinary and the inflation-protected 10-year at the end of each week. The gap between them is breakeven inflation. */
+function inflationStory() {
+  const ordinary = today.yields["10Y"], real = today.real?.["10Y"], breakeven = today.breakeven?.["10Y"];
+  if (ordinary == null || real == null || breakeven == null) return null;
+  const protectedOnes = new Map(lastWeeks(realTenYear, YEAR + 1).map((b) => [b[0], b[4]]));
+  const weeks = lastWeeks(tenYear, YEAR).flatMap(([end, , , , close]): [number, number][] =>
+    protectedOnes.has(end) ? [[close, protectedOnes.get(end)!]] : []);
+  return { date: today.date, breakeven, weeks, words: stories.inflationStory({ ordinary, real, breakeven }) };
+}
+
+function companyStory() {
+  const months = markets.premium, last = months[months.length - 1];
+  const wider = months.filter((m) => m.spread > last.spread).length / months.length;
+  return {
+    date: last.date, spread: last.spread, bars: bars(spread.periods.year),
+    words: stories.companyStory({ month: last.date, spread: last.spread, wider, since: months[0].date }),
+  };
+}
+
+/** The day a headline came out in Washington, or null when its office gave no date. */
+export const newsDay = (item: NewsItem) =>
+  item.date ? new Date(item.date).toLocaleDateString("en-CA", { timeZone: "America/New_York" }) : null;
+export const officeOf = (item: NewsItem) => SOURCES.find((s) => s.id === item.source)?.name ?? item.source.toUpperCase();
+export const headlines = (news.items as NewsItem[]).slice(0, 3);
+export const newsChecked = newsDay({ ...headlines[0], date: news.checked })!;
+
+function newsStory() {
+  const [item] = headlines, days = (news.items as NewsItem[]).flatMap((i) => newsDay(i) ?? []).sort();
+  if (!item || days.length < 2) return null;
+  return { item, days, words: stories.newsStory({ title: item.title, source: officeOf(item), date: newsDay(item) }) };
+}
+
+export const range = rangeStory(), move = moveStory(), inflation = inflationStory(), company = companyStory(), wire = newsStory();
+
+// ---------- All the tools along the curve ----------
 
 /** The curve that runs down the page: one published yield for each maturity, shortest first. */
 export const curve = tenors.flatMap(({ label }) => {
@@ -66,9 +134,8 @@ export const years = Object.values(Object.fromEntries(weeks.map((w) => [w.date.s
   .map((w) => ({ year: w.date.slice(0, 4), values: LINES.map((t) => w.yields[t]!) }))
   .sort((a, b) => Number(a.year) - Number(b.year));
 
-const since = funding[0].date;
-export const target = markets.funding.filter((f) => f.date >= since)
-  .map(({ date, sofr, low, high }) => ({ date: formatDate(date), sofr, low, high }));
+// A year of SOFR beside the Fed's target range, one reading a week
+export const target = markets.funding.slice(-YEAR - 1).map(({ date, sofr, low, high }) => ({ date: formatDate(date), sofr, low, high }));
 
 const { start_rate, end_rate, forward_rate } = defaults.curve_lab.result;
 export const hops = { first: formatYield(start_rate), next: formatYield(forward_rate), whole: formatYield(end_rate) };
@@ -90,3 +157,15 @@ export const moves = ["Bear steepener", "Bear flattener", "Bull steepener", "Bul
   const before = [after[0] - week.quarter_move.short_bp / 100, after[1] - week.quarter_move.long_bp / 100];
   return [{ name, date: formatDate(week.date), before, after }];
 });
+
+// The last weeks of the 10-year, for the chart desk
+export const lately = lastWeeks(tenYear, 14);
+
+// $1,000 lent to the US government for one year, at the published 1-year yield. Rounded to a dollar.
+export const oneYear = latest.yields["1Y"]!;
+export const interest = Math.round(oneYear * 10);
+
+export const terms: [word: string, meaning: string][] = [
+  ["1 basis point", "0.01%"], ["2s10s", "10Y minus 2Y"], ["bull market", "yields fall"], ["bear market", "yields rise"],
+];
+export const saved = { count: news.items.length, offices: new Set(news.items.map((i) => i.source)).size };

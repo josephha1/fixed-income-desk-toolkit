@@ -1,58 +1,51 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { formatBp, formatDate, formatYield } from "@/lib/format";
-import type { Headline } from "@/lib/home";
-import { animateWhileVisible, useMotion } from "@/lib/motion";
+import { memo, useState } from "react";
+import Reveal from "./Reveal";
+import { Bars, scale } from "./StoryPictures";
+import { formatYield } from "@/lib/format";
+import type { Bar, Figure } from "@/lib/home";
+import { longDate } from "@/lib/stories";
 
-const INTRO = 1.4; // seconds to run through the year
-
-/** Four headline figures. Each runs through its last year of weekly readings and stops on the latest one. */
-export default function HomeFigures({ figures }: { figures: Headline[] }) {
-  return <div className="pods">{figures.map((f) => <Pod key={f.name} {...f} />)}</div>;
+/** Four headline figures. Each pebble holds half a year of weekly candles, and any week can be read. */
+export default function HomeFigures({ figures }: { figures: Figure[] }) {
+  return <Reveal className="pods">{figures.map((f) => <Pod key={f.name} {...f} />)}</Reveal>;
 }
 
-function Pod({ name, unit, readings }: Headline) {
-  const last = readings.length - 1, [at, setAt] = useState(last), touched = useRef(false);
-  const box = useRef<HTMLDivElement>(null), moving = useMotion();
+// The candles never change, so picking a week does not draw them again
+const Drawing = memo(function Drawing({ bars, low, high }: { bars: Bar[]; low: number; high: number }) {
+  return <svg aria-hidden="true"><Bars bars={bars} y={scale(low, high, 5, 95)} /></svg>;
+});
 
-  useEffect(() => {
-    if (!moving) { setAt(last); return; }
-    let start = 0; // read the real clock, so a slow device does not wait longer
-    const stop = animateWhileVisible(box.current!, () => {
-      if (touched.current) return stop(); // the visitor has taken over
-      start ||= performance.now();
-      const done = Math.min(1, (performance.now() - start) / 1000 / INTRO);
-      setAt(Math.round((1 - (1 - done) ** 3) * last));
-      if (done === 1) stop();
-    });
-    return stop;
-  }, [moving, last]);
+function Pod({ name, about, unit, bars }: Figure) {
+  const last = bars.length - 1, [at, setAt] = useState(last);
+  const show = (value: number) => (unit === "bp" ? `${Math.round(value * 10) / 10}\u00a0bp` : formatYield(value)); // a space that never breaks a line
+  const low = Math.min(...bars.map((b) => b[3])), high = Math.max(...bars.map((b) => b[2]));
 
-  const show = (value: number) => (unit === "bp" ? formatBp(value) : formatYield(value));
-  const values = readings.map((r) => r.value), low = Math.min(...values), high = Math.max(...values);
-  const x = (i: number) => (i / last) * 100, y = (v: number) => 36 - ((v - low) / (high - low || 1)) * 32;
-  const path = (part: number[]) => "M" + part.map((v, i) => `${x(i).toFixed(2)} ${y(v).toFixed(2)}`).join("L");
-  const back = () => { touched.current = true; setAt(last); };
-  const pick = (i: number) => { touched.current = true; setAt(Math.max(0, Math.min(last, i))); };
+  const [end, open, top, bottom, close] = bars[at];
+  const moved = Math.round((close - open) * (unit === "bp" ? 1 : 100) * 10) / 10; // in basis points
+  const change = moved > 0 ? `up ${moved} bp` : moved < 0 ? `down ${-moved} bp` : "unchanged";
+  const words = `The week to ${longDate(end)} opened at ${show(open)} and closed at ${show(close)}, ${change}. The high was ${show(top)} and the low ${show(bottom)}.`;
 
   return (
-    <div className="pod" ref={box}>
+    <div className="pod">
       <h3>{name}</h3>
-      <b>{show(readings[at].value)}</b>
-      <span>{formatDate(readings[at].date)}</span>
-      {/* The line is a slider: drag it, or use the arrow keys, to read any week */}
-      <div className="spark">
-        <svg viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true">
-          <path className="rest" d={path(values)} /><path d={path(values.slice(0, at + 1))} />
-        </svg>
-        <i style={{ left: `${x(at)}%`, top: `${(y(readings[at].value) / 40) * 100}%` }} />
-        <input type="range" min={0} max={last} value={at} aria-label={`${name}, pick a week of the last year`}
-          aria-valuetext={`${formatDate(readings[at].date)}, ${show(readings[at].value)}`}
-          onChange={(e) => pick(Number(e.target.value))} onBlur={back} onPointerLeave={back}
-          onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); pick(Math.round(((e.clientX - r.left) / r.width) * last)); }} />
+      <p>{about}</p>
+      <b>{show(close)}</b>
+      {/* The chart is a slider: point at it, drag it, or use the arrow keys */}
+      <div className="trade">
+        <i className="lane" style={{ width: `${100 / bars.length}%`, transform: `translateX(${at * 100}%)` }} />
+        <Drawing bars={bars} low={low} high={high} />
+        <input
+          type="range" min={0} max={last} value={at} aria-label={`${name}, pick one of the last ${bars.length} weeks`} aria-valuetext={words}
+          onChange={(e) => setAt(Number(e.target.value))}
+          onPointerMove={(e) => { const r = e.currentTarget.getBoundingClientRect(); setAt(Math.max(0, Math.min(last, Math.floor(((e.clientX - r.left) / r.width) * bars.length)))); }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") setAt(last); }} // a finger that lifts keeps its week
+          onBlur={() => setAt(last)}
+        />
       </div>
-      <small>52-week range<br />{show(low)} to {show(high)}</small>
+      <p className="read">{words}</p>
+      <small>{bars.length} weeks, between {show(low)} and {show(high)}</small>
     </div>
   );
 }

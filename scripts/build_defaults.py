@@ -9,6 +9,7 @@ from pathlib import Path
 
 from analytics.engine import FUNCTIONS
 from analytics.projections import backtest, market_policy_path
+from scripts.figures import figures
 
 DATA = Path(__file__).resolve().parent.parent / "data"
 
@@ -34,6 +35,7 @@ def main():
         "fan_chart": {"tenor": "10Y", "months": 12, "centre": "today", "par_yields": yields,
                       "history": [week["yields"]["10Y"] for week in weeks if "10Y" in week["yields"]]},
         "scenario_returns": {"par_yields": yields, "months": 12, "yield_bp": 50, "spread_bp": 25},
+        "your_money": {"amount": 1000, "tenor": "10Y", "shift_bp": 100, "inflation": None, "reinvest": False, "market": latest, "year_ago": json.loads((DATA / "treasury.json").read_text())["comparisons"][-1]["curve"]},
     }
     defaults = {
         name: {"args": args, "result": FUNCTIONS[name](**args)} for name, args in inputs.items()
@@ -49,6 +51,8 @@ def main():
         deal=deal, company=company["company"], result=lab["result"], **shocks,
         curve_date=latest["date"], sofr_date=funding["date"], sofr=sofr)}
     (DATA / "defaults.json").write_text(json.dumps(defaults, separators=(",", ":")) + "\n")
+    treasury, markets, candles = (json.loads((DATA / file).read_text()) for file in ("treasury.json", "markets.json", "candles/10y.json"))
+    (DATA / "figures.json").write_text(json.dumps(figures(treasury, weeks, markets, defaults, candles), indent=1) + "\n")
     print("Saved opening screens for:", ", ".join(defaults))
 
 

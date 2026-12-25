@@ -2,125 +2,173 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef } from "react";
-import Guilloche from "./Guilloche";
+import { useEffect, useRef, useState } from "react";
+import Logo from "./Logo";
 import MotionButton from "./MotionButton";
-import { animateWhileVisible, useMotion } from "@/lib/motion";
+import { Ring } from "./RingLink";
+import { SearchButton } from "./Search";
+import { GROUPS, PICTURES } from "@/lib/groups";
+import { IMAGES, type ImageName } from "@/lib/images";
+import type { Group } from "@/lib/pages";
 
-const PAGES = [
-  ["/rates", "Rates"],
-  ["/news", "News"],
-  ["/projections", "Projections"],
-  ["/brief", "Brief"],
-  ["/deal-lab", "Deal lab"],
-  ["/time-machine", "Time machine"],
-  ["/curve-lab", "Curve lab"],
-  ["/credit", "Credit"],
-  ["/bond-lab", "Bond lab"],
-  ["/relative-value", "Relative value"],
-  ["/trainer", "Trainer"],
-];
+// How long the mouse has to rest, in milliseconds, before a panel opens, changes into the next one, or closes.
+// So a mouse that only passes by, or cuts a corner on its way into the panel, changes nothing.
+const OPEN = 90, CHANGE = 160, CLOSE = 380;
+const PANELS = GROUPS.filter((g) => g.name !== "Read"); // News and Morning brief have links of their own
+const WIDE = "(min-width: 1000px)"; // the same width as in app/styles/shell.css
 
+/** A click with one of these keys opens a new tab, so this page stays as it is. */
+const staysHere = (e: React.MouseEvent) => e.metaKey || e.ctrlKey || e.shiftKey || e.altKey;
+const order = (i: number) => ({ "--i": i }) as React.CSSProperties;
+
+/** The bar at the top of every page. It has room at the top of a page and shrinks when you scroll. */
 export default function Nav() {
   const path = usePathname();
+  const bar = useRef<HTMLElement>(null);
   const menu = useRef<HTMLDialogElement>(null);
-  const close = () => menu.current?.close();
-  const open = () => {
-    menu.current?.showModal();
-    menu.current?.querySelector<HTMLElement>(".menu-close")?.focus();
-  };
+  const [open, setOpen] = useState<Group | null>(null);
+  const [small, setSmall] = useState(false);
+  const timer = useRef(0);
+  const pressed = useRef(false); // someone pressed the button of the open panel, so the next press closes it
 
-  // The menu only exists on narrow screens, so a widened window closes it.
+  const show = (group: Group | null, press = false) => { clearTimeout(timer.current); pressed.current = press; setOpen(group); };
+  const later = (group: Group | null, wait: number) => { clearTimeout(timer.current); timer.current = window.setTimeout(() => show(group), wait); };
+  const current = (href: string) => (path === href ? "page" : undefined);
+  const leave = (e: React.MouseEvent) => { if (!staysHere(e)) { show(null); menu.current?.close(); } };
+
+  /** The mouse moved onto another part of the bar or the panel. */
+  function point(e: React.PointerEvent) {
+    if (e.pointerType === "touch") return;
+    const group = ((e.target as Element).closest<HTMLElement>("[data-group]")?.dataset.group ?? null) as Group | null;
+    if (group === open) clearTimeout(timer.current);
+    else later(group, !group ? CLOSE : open ? CHANGE : OPEN);
+  }
+
   useEffect(() => {
-    const wide = matchMedia("(min-width: 1161px)");
-    wide.addEventListener("change", close);
-    return () => wide.removeEventListener("change", close);
+    // The two limits differ, so the bar does not flutter when you stop exactly on one of them.
+    const look = () => setSmall((was) => scrollY > (was ? 64 : 96));
+    look();
+    addEventListener("scroll", look, { passive: true });
+    const wide = matchMedia(WIDE), change = () => { show(null); menu.current?.close(); };
+    wide.addEventListener("change", change);
+    return () => { removeEventListener("scroll", look); wide.removeEventListener("change", change); clearTimeout(timer.current); };
   }, []);
 
+  // While a panel is open, Escape or a press on the page closes it.
+  useEffect(() => {
+    if (!open) return;
+    const key = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      if (bar.current!.contains(document.activeElement)) bar.current!.querySelector<HTMLElement>("[aria-expanded=true]")?.focus();
+      show(null);
+    };
+    // The bar itself lets the mouse through, so a press "on the bar" is a tap on the shade behind the panel
+    const away = (e: PointerEvent) => { if (e.target === bar.current || !bar.current!.contains(e.target as Node)) show(null); };
+    document.addEventListener("keydown", key);
+    document.addEventListener("pointerdown", away);
+    return () => { document.removeEventListener("keydown", key); document.removeEventListener("pointerdown", away); };
+  }, [open]);
+
   return (
-    <header className="topbar">
-      <div className="capsule">
-        <Link href="/" className="mark">Desk Toolkit</Link>
-        <WideLinks path={path} />
-        <button type="button" className="menu-open" aria-haspopup="dialog" onClick={open}>
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="4" /><circle cx="17" cy="9" r="3" /><circle cx="10" cy="17" r="3.5" /></svg>
-          Menu
-        </button>
-      </div>
-      {/* A real dialog: the browser keeps focus inside, closes it on Escape and gives focus back to the button. */}
-      <dialog className="menu" ref={menu} aria-label="All pages">
-        <div className="menu-inside">
-          <Guilloche petals={10} color="#b7e32e" />
-          <div className="menu-top">
-            <Link href="/" className="mark" onClick={close}>Desk Toolkit</Link>
-            <button type="button" className="menu-close" onClick={close}>Close</button>
+    <header className={`topbar${small ? " small" : ""}${open ? " open" : ""}`} ref={bar}
+      onPointerOver={point} onPointerLeave={(e) => { if (e.pointerType !== "touch") later(null, CLOSE); }}>
+      <div className="grounds" aria-hidden="true"><span className="strip" /><span className="ground" /></div>
+      <Link href="/" className="mark" aria-current={current("/")} onClick={leave}><Logo size={30} /><span>Desk Toolkit</span></Link>
+
+      <nav aria-label="Main">
+        <ul>
+          <li><Link href="/news" aria-current={current("/news")} onClick={leave}>News</Link></li>
+          {PANELS.map((group) => {
+            const shown = open === group.name;
+            return (
+              <li key={group.name} data-group={group.name}
+                onBlur={(e) => { if (shown && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) later(null, CHANGE); }}>
+                <button type="button" aria-expanded={shown} aria-controls={`panel-${group.name}`}
+                  aria-current={group.pages.some((p) => p.href === path) || undefined}
+                  onClick={() => show(shown && pressed.current ? null : group.name, true)}>
+                  {group.name}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5L6 6L10.5 1.5" /></svg>
+                </button>
+                <Panel group={group} open={shown} path={path} leave={leave} />
+              </li>
+            );
+          })}
+          <li><Link href="/brief" aria-current={current("/brief")} onClick={leave}>Morning brief</Link></li>
+        </ul>
+      </nav>
+      <SearchButton />
+
+      {/* Narrow screens: one button and one sheet with every page. The browser keeps the focus inside the
+          dialog, closes it on Escape and gives the focus back to the button. */}
+      <button type="button" className="menu-open" aria-haspopup="dialog" onClick={() => menu.current?.showModal()}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4V20M12 2V22M19 6V18" /><path d="M5 9V15M12 6V16M19 10V14" /></svg>Menu
+      </button>
+      <dialog className="full menu" ref={menu} aria-label="All pages">
+        <div className="full-inside">
+          <div className="full-top">
+            <Link href="/" className="mark" onClick={leave}><Logo size={30} /><span>Desk Toolkit</span></Link>
+            <button type="button" className="full-close" onClick={() => menu.current?.close()}>Close</button>
           </div>
-          <nav aria-label="Pages">
-            {PAGES.map(([href, name], i) => (
-              <Link key={href} href={href} onClick={close} aria-current={path === href ? "page" : undefined}
-                style={{ "--i": i } as React.CSSProperties}>{name}</Link>
+          <nav aria-label="All pages">
+            {GROUPS.map((group, g) => (
+              <section key={group.name} style={order(g)}>
+                <h2>{group.name}</h2>
+                <ul>
+                  {group.pages.map((page) => (
+                    <li key={page.href}><Link href={page.href} aria-current={current(page.href)} onClick={leave}>{page.name}</Link></li>
+                  ))}
+                </ul>
+              </section>
             ))}
           </nav>
-          <MotionButton />
+          <div className="menu-end"><SearchButton /><MotionButton /></div>
         </div>
       </dialog>
     </header>
   );
 }
 
-/** The row of links on a wide screen. A lime marker runs to the link you point at, then back to the current page. */
-function WideLinks({ path }: { path: string }) {
-  const row = useRef<HTMLElement>(null);
-  const rect = useRef<SVGRectElement>(null);
-  const edges = useRef<{ left: number; right: number } | null>(null); // where the marker is now
-  const stop = useRef(() => {});
-  const moving = useMotion();
+type PanelProps = { group: (typeof GROUPS)[number]; open: boolean; path: string; leave: (e: React.MouseEvent) => void };
 
-  function mark(link: HTMLElement | null) {
-    stop.current();
-    const links = [...row.current!.querySelectorAll("a")];
-    links.forEach((a) => a.classList.toggle("marked", a === link));
-    const draw = () => {
-      const { left, right } = edges.current!;
-      rect.current!.setAttribute("x", String(left));
-      rect.current!.setAttribute("width", String(Math.max(0, right - left)));
-    };
-    const from = edges.current;
-    if (!link && !from) return;
-    // With nowhere to go, the marker shrinks away where it stands.
-    const middle = link ? link.offsetLeft + link.offsetWidth / 2 : (from!.left + from!.right) / 2;
-    const goal = link ? { left: link.offsetLeft, right: link.offsetLeft + link.offsetWidth } : { left: middle, right: middle };
-    const now = (edges.current = from && from.right > from.left ? { ...from } : { left: middle, right: middle });
-    if (!moving) { edges.current = goal; draw(); return; }
-    // The edge in front moves faster than the edge behind, so the marker stretches on the way.
-    const forward = goal.left + goal.right > now.left + now.right;
-    stop.current = animateWhileVisible(row.current!, (dt) => {
-      now.left += (goal.left - now.left) * (1 - Math.exp(-dt * (forward ? 9 : 22)));
-      now.right += (goal.right - now.right) * (1 - Math.exp(-dt * (forward ? 22 : 9)));
-      if (Math.abs(goal.left - now.left) + Math.abs(goal.right - now.right) < 0.4) { Object.assign(now, goal); stop.current(); }
-      draw();
-    });
-  }
-  const home = () => mark(row.current?.querySelector<HTMLElement>("[aria-current]") ?? null);
+/** The pages of one group, set large, beside a picture for the page you point at. */
+function Panel({ group, open, path, leave }: PanelProps) {
+  const [at, setAt] = useState<string | null>(null); // the page someone points at
+  const used = useRef(false); // no picture is loaded before the first look
+  used.current ||= open;
+  const here = group.pages.find((p) => p.href === path) ?? group.pages[0];
 
   useEffect(() => {
-    home();
-    // Fonts and window size change the width of the links.
-    const watcher = new ResizeObserver(home);
-    watcher.observe(row.current!);
-    return () => { watcher.disconnect(); stop.current(); };
-  }, [path, moving]);
+    if (open) group.pages.forEach((p) => { new Image().src = IMAGES[PICTURES[p.href]].src; });
+  }, [open]);
 
-  const aim = (e: React.SyntheticEvent) => {
-    const link = (e.target as HTMLElement).closest("a");
-    if (link) mark(link);
-  };
   return (
-    <nav ref={row} aria-label="Pages" onPointerOver={aim} onFocus={aim} onPointerLeave={home} onBlur={home}>
-      <svg className="nav-marker" aria-hidden="true"><rect ref={rect} width="0" height="38" rx="19" /></svg>
-      {PAGES.map(([href, name]) => (
-        <Link key={href} href={href} aria-current={path === href ? "page" : undefined}>{name}</Link>
-      ))}
-    </nav>
+    <div className={`panel-drop${open ? " shown" : ""}`} id={`panel-${group.name}`}>
+      <div className="panel-pages">
+        <p>{group.line}</p>
+        <ul>
+          {group.pages.map((page, i) => (
+            <li key={page.href} style={order(i)}>
+              <Link href={page.href} aria-current={path === page.href ? "page" : undefined} onClick={leave}
+                onPointerEnter={() => setAt(page.href)} onFocus={() => setAt(page.href)}>
+                <strong>{page.name}</strong><span>{page.about}</span><Ring size={44} />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {used.current && <Picture name={PICTURES[at ?? here.href]} />}
+    </div>
+  );
+}
+
+/** One picture at a time. The next one slides over the last from the left, with a lime edge in front. */
+function Picture({ name }: { name: ImageName }) {
+  const [stack, setStack] = useState([{ id: 0, name }]);
+  const top = stack[stack.length - 1];
+  if (top.name !== name) setStack([top, { id: top.id + 1, name }]);
+  return (
+    <div className="panel-picture" aria-hidden="true">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {stack.map((layer) => <span key={layer.id}><img src={IMAGES[layer.name].src} alt="" /></span>)}
+    </div>
   );
 }

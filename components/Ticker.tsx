@@ -1,38 +1,38 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { comparisons, latest } from "@/lib/data";
-import { formatBp, formatDate, formatYield } from "@/lib/format";
+import { useEffect, useMemo, useRef } from "react";
+import Roll, { useChange } from "./Roll";
+import TinyCandle, { candleScale } from "./TinyCandle";
+import { formatDate } from "@/lib/format";
+import { credit, describeMove, describeWeek, readLine, readSofr, type Figure } from "@/lib/live";
+import type { Market } from "@/lib/market";
 import { animateWhileVisible, useMotion } from "@/lib/motion";
-import markets from "@/data/markets.json";
+import { useMarket } from "@/lib/useFigures";
 
-const before = comparisons[0].curve;
-const funding = markets.funding[markets.funding.length - 1];
-const credit = markets.premium[markets.premium.length - 1];
 const month = new Date(credit.date + "T00:00:00Z").toLocaleDateString("en-US", { month: "short", year: "numeric", timeZone: "UTC" });
 
-type Item = { name: string; value: string; move?: number; date?: string };
-const ITEMS: Item[] = [
-  { name: "Treasury close", value: formatDate(latest.date) },
-  ...["3M", "2Y", "5Y", "10Y", "30Y"].map((t) => ({
-    name: `UST ${t}`, value: formatYield(latest.yields[t]),
-    move: ((latest.yields[t] ?? 0) - (before.yields[t] ?? 0)) * 100,
-  })),
-  ...["2s10s", "5s30s"].map((s) => ({
-    name: s, value: formatBp(latest.slopes[s] ?? 0), move: (latest.slopes[s] ?? 0) - (before.slopes[s] ?? 0),
-  })),
-  { name: "SOFR", value: formatYield(funding.sofr), date: formatDate(funding.date) },
-  { name: "Fed target", value: `${funding.low.toFixed(2)}–${funding.high.toFixed(2)}%`, date: formatDate(funding.date) },
-  { name: "Corporate spread", value: `${credit.spread} bp`, date: month },
-];
+type Item = { name: string; value: string; move?: number | null; date?: string; week?: Figure["week"] };
 
-function describe(move: number) {
-  const size = Math.abs(Math.round(move));
-  return size === 0 ? "unch" : `${move > 0 ? "▲" : "▼"} ${size} bp`;
+function readItems(market: Market): Item[] {
+  const { latest, sofr, target } = market;
+  const line = (id: string, name: string, unit?: "bp") => {
+    const item = readLine(market, id, name, "", unit);
+    return { ...item, date: item.date === latest.date ? undefined : formatDate(item.date) }; // the ribbon starts with the date of the close
+  };
+  return [
+    { name: "Treasury close", value: formatDate(latest.date) },
+    ...["3M", "2Y", "5Y", "10Y", "30Y"].map((t) => line(t.toLowerCase(), `UST ${t}`)),
+    line("2s10s", "2s10s", "bp"), line("5s30s", "5s30s", "bp"),
+    line("real10y", "10Y real yield"), line("breakeven10y", "10Y breakeven"),
+    { ...readSofr(market), date: formatDate(sofr.date) },
+    { name: "Fed target", value: `${target.low.toFixed(2)}–${target.high.toFixed(2)}%`, date: formatDate(target.date) },
+    { name: "Corporate spread", value: `${credit.spread} bp`, date: month },
+    { name: "Small candles", value: "this week so far", date: "filled is up, hollow is down" },
+  ];
 }
+
 function say(move: number) {
-  const size = Math.abs(Math.round(move));
-  return size === 0 ? "unchanged from the trading day before" : `${move > 0 ? "up" : "down"} ${size} basis points from the trading day before`;
+  return move === 0 ? "unchanged from the trading day before" : `${move > 0 ? "up" : "down"} ${Math.abs(move)} basis points from the trading day before`;
 }
 
 // The ribbon is a sine wave. One full wave is LENGTH pixels long and rises HEIGHT pixels each way.
@@ -44,6 +44,9 @@ const WAVE = `M0 0${`c116.5 ${-c} 203.5 ${-c} 320 0c116.5 ${c} 203.5 ${c} 320 0`
 export default function Ticker() {
   const box = useRef<HTMLDivElement>(null);
   const moving = useMotion();
+  const market = useMarket(), { latest, before, sofr, target, weeks } = market;
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const items = useMemo(() => readItems(market), [latest, before, sofr, target, weeks]), scale = candleScale(items);
 
   useEffect(() => {
     const tape = box.current!, ribbon = tape.querySelector<SVGGElement>(".ribbon g")!;
@@ -100,8 +103,8 @@ export default function Ticker() {
   return (
     <div className="tape" ref={box} role="group" tabIndex={0} aria-label="Latest market levels. Left and right arrow keys move the ribbon.">
       <ul className="unseen">
-        {ITEMS.map(({ name, value, move, date }) => (
-          <li key={name}>{name}: {value}{move != null && `, ${say(move)}`}{date && `, ${date}`}</li>
+        {items.map(({ name, value, move, date, week }) => (
+          <li key={name}>{name}: {value}{move != null && `, ${say(move)}`}{date && `, ${date}`}{week && `, ${describeWeek(week)}`}</li>
         ))}
       </ul>
       {/* The same curve drawn five times, each a little thinner, makes the printed border */}
@@ -116,12 +119,19 @@ export default function Ticker() {
         </g>
       </svg>
       <div className="riders" aria-hidden="true">
-        {[0, 1, 2].flatMap((copy) => ITEMS.map(({ name, value, move, date }) => (
-          <span key={copy + name}>
-            {name} <b>{value}</b>{move != null && <em>{describe(move)}</em>}{date && <em>{date}</em>}
-          </span>
-        )))}
+        {[0, 1, 2].flatMap((copy) => items.map((item) => <Rider key={copy + item.name} item={item} scale={scale} />))}
       </div>
     </div>
+  );
+}
+
+/** One figure on the ribbon. A lime panel slides across behind it, once, when its number has changed. */
+function Rider({ item: { name, value, move, date, week }, scale }: { item: Item; scale: number }) {
+  const old = useChange(value);
+  return (
+    <span data-new={old != null || undefined}>
+      {week && <TinyCandle week={week} scale={scale} />}
+      {name} <b><Roll from={old} to={value} /></b>{move != null && <em>{describeMove(move)}</em>}{date && <em>{date}</em>}
+    </span>
   );
 }

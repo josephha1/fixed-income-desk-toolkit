@@ -45,7 +45,7 @@ REAL_TENORS = [
 def download_year(year, feed=ORDINARY):
     """Return the raw XML for one calendar year of daily curves."""
     request = urllib.request.Request(
-        FEED_URL.format(feed=feed, year=year), headers={"User-Agent": "desk-toolkit/1.0"}
+        FEED_URL.format(feed=feed, year=year), headers={"User-Agent": "data-reader/1.0"}
     )
     with urllib.request.urlopen(request, timeout=60) as response:
         return response.read()

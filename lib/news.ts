@@ -1,13 +1,19 @@
-// Reads official news feeds. Shared by app/api/news/route.ts, scripts/snapshot-news.mjs and the tests.
+// Reads headlines from official offices. Shared by app/api/news/route.ts, scripts/snapshot-news.mjs and the tests.
 // It has no imports, so plain Node can run it too.
 
-export type NewsItem = { title: string; link: string; date: string | null; source: string; summary?: string };
+export type NewsItem = {
+  title: string; link: string; date: string | null; source: string; summary?: string;
+  /** True when the office gives a day but no time. `date` is then the middle of that day in New York. */
+  dayOnly?: boolean;
+};
 /** checked is the last time the feed answered. null means it never has. ok is false when the last try failed. */
 export type SourceStatus = { id: string; ok: boolean; checked: string | null };
 export type News = { checked: string; sources: SourceStatus[]; items: NewsItem[] };
 
 type Source = {
   id: string; name: string; home: string; feeds: string[];
+  /** Web pages that list headlines, for an office whose feeds no longer work. parseList reads them. */
+  pages?: string[];
   /** Topic given to every story from this source, on top of the keyword rules. */
   topic?: string;
   /** Only the Fed: its text is in the public domain. Everyone else gets a headline and a link. */
@@ -16,7 +22,9 @@ type Source = {
 
 export const SOURCES: Source[] = [
   { id: "fed", name: "Federal Reserve", home: "https://www.federalreserve.gov/feeds/feeds.htm", summaries: true,
-    feeds: ["https://www.federalreserve.gov/feeds/press_all.xml", "https://www.federalreserve.gov/feeds/speeches.xml"] },
+    feeds: ["press_all", "speeches", "testimony"].map((name) => `https://www.federalreserve.gov/feeds/${name}.xml`) },
+  { id: "nyfed", name: "New York Fed", home: "https://www.newyorkfed.org/press", feeds: [],
+    pages: ["news", "speeches"].map((name) => `https://www.newyorkfed.org/newsevents/${name}/index.html`) },
   { id: "treasury", name: "US Treasury", home: "https://home.treasury.gov/news/press-releases",
     feeds: ["https://home.treasury.gov/news/press-releases/index.xml"] },
   { id: "bls", name: "Bureau of Labor Statistics", home: "https://www.bls.gov/feed/", topic: "inflation",
@@ -32,24 +40,35 @@ export const SOURCES: Source[] = [
 
 /* Topics. A headline joins a topic when it contains one of the whole words or phrases below, or its plural. */
 
-type Topic = { id: string; name: string; words: string[]; why: string; href: string; tool: string };
+type Topic = {
+  id: string; name: string; words: string[];
+  /** Why it matters on a bond desk, and to someone who has never bought a bond. */
+  why: string; you: string;
+  /** The page of this site that shows it. */
+  href: string; tool: string;
+};
 
 export const TOPICS: Topic[] = [
-  { id: "fed", name: "Fed and rates", href: "/credit", tool: "Credit conditions",
+  { id: "fed", name: "Fed and rates", href: "/credit", tool: "Credit",
     words: ["FOMC", "Federal Open Market Committee", "monetary policy", "interest rate", "discount rate", "reserve balance", "economic projection", "balance sheet"],
-    why: "The Fed sets the overnight rate. Two-year yields follow where traders think that rate is going, so a change in tone can move bond prices before any change in the rate." },
+    why: "The Fed sets the overnight rate. Two-year yields follow where traders think that rate is going, so a change in tone can move bond prices before any change in the rate.",
+    you: "When the Fed moves its rate, what banks pay on savings and charge on credit cards and car loans tends to move too." },
   { id: "supply", name: "Treasury supply", href: "/curve-lab", tool: "Curve lab",
     words: ["auction", "refunding", "marketable borrowing", "borrowing estimate", "Treasury bill", "Treasury note", "Treasury bond", "Treasury securities", "buyback", "debt limit", "debt management"],
-    why: "The Treasury sells new debt at auction. If it sells more long bonds than buyers want, long yields may have to rise to bring them in, which steepens the curve." },
-  { id: "inflation", name: "Inflation and jobs", href: "/rates", tool: "Treasury curve",
+    why: "The Treasury sells new debt at auction. If it sells more long bonds than buyers want, long yields may have to rise to bring them in, which steepens the curve.",
+    you: "What the government pays to borrow is the starting point for other long loans, such as a 30-year mortgage." },
+  { id: "inflation", name: "Inflation and jobs", href: "/rates", tool: "Rates",
     words: ["inflation", "CPI", "PPI", "PCE", "consumer price", "producer price", "price index", "payroll", "employment", "unemployment", "jobless", "job", "job opening", "labor market", "wage", "GDP", "personal income"],
-    why: "Inflation eats into fixed coupons, so buyers ask for higher yields when it runs hot. Weak jobs data often pushes yields down, because it makes rate cuts more likely." },
+    why: "Inflation eats into fixed coupons, so buyers ask for higher yields when it runs hot. Weak jobs data often pushes yields down, because it makes rate cuts more likely.",
+    you: "Prices and pay decide what your money buys. They also steer the Fed, and with it the rates on loans and savings." },
   { id: "credit", name: "Credit and regulation", href: "/deal-lab", tool: "Deal lab",
-    words: ["bank", "banking", "capital requirement", "capital framework", "enforcement action", "supervision", "loan", "lending", "mortgage", "credit market", "consumer credit", "credit union", "private credit", "stablecoin", "GENIUS Act", "financial stability", "bankruptcy"],
-    why: "Bank rules shape how many bonds a dealer can hold and how freely banks lend. That feeds into the extra yield companies pay over Treasuries." },
-  { id: "global", name: "Global", href: "/time-machine", tool: "Curve time machine",
-    words: ["global", "international", "foreign", "sanction", "G7", "G20", "IMF", "euro area", "Europe", "China", "Japan", "Iran", "Russia", "tariff", "trade", "exchange rate"],
-    why: "Foreign investors own a large share of Treasuries and can choose other governments' bonds. In a crisis they often buy Treasuries for safety, which pushes US yields down." },
+    words: ["bank", "banking", "capital requirement", "capital framework", "enforcement action", "supervision", "loan", "lending", "mortgage", "credit market", "consumer credit", "household debt", "delinquency", "delinquencies", "credit union", "private credit", "stablecoin", "GENIUS Act", "financial stability", "bankruptcy"],
+    why: "Bank rules shape how many bonds a dealer can hold and how freely banks lend. That feeds into the extra yield companies pay over Treasuries.",
+    you: "These rules can change how easily people and companies get a loan, and what it costs them." },
+  { id: "global", name: "Global", href: "/time-machine", tool: "Time machine",
+    words: ["global", "international", "foreign", "sanction", "G7", "G20", "IMF", "euro area", "Europe", "China", "Japan", "Iran", "Russia", "tariff", "trade", "exchange rate", "FX"],
+    why: "Foreign investors own a large share of Treasuries and can choose other governments' bonds. In a crisis they often buy Treasuries for safety, which pushes US yields down.",
+    you: "Trouble abroad can change the price of fuel and imports, and the rate you are offered on a loan at home." },
 ];
 
 const RULES = TOPICS.map((t) => ({ id: t.id, rule: new RegExp(`\\b(${t.words.join("|")})(s|es)?\\b`, "i") }));
@@ -59,6 +78,12 @@ export function topicsOf(item: Pick<NewsItem, "title" | "source">): string[] {
   // "Federal Reserve Bank" and "Bank of England" are names, not stories about banks.
   const title = item.title.replace(/Federal Reserve Banks?|Bank of England|European Central Bank/gi, "");
   return RULES.filter(({ id, rule }) => id === always || rule.test(title)).map(({ id }) => id);
+}
+
+/** Speeches have short titles, such as "Opening Remarks", so the page says what they are. The address tells us. */
+export function kindOf(link: string): "Speech" | "Testimony" | null {
+  const kind = /\/(speech|speeches|testimony)\//.exec(link)?.[1];
+  return kind ? (kind === "testimony" ? "Testimony" : "Speech") : null;
 }
 
 /* Cleaning. Feed text comes from other people's servers, so none of it is trusted. */
@@ -184,6 +209,30 @@ export function parseFeed(xml: string, source: string, now = Date.now()): NewsIt
   });
 }
 
+/** Reads a web page with one story in each table row: a day such as "Dec 7, 2026", then a linked headline. */
+export function parseList(html: string, source: string, page: string, now = Date.now()): NewsItem[] {
+  return html.split("<tr").flatMap((all) => {
+    const row = all.slice(0, 5000); // one row is far shorter, so this only guards against a broken page
+    const day = /<div>\s*([A-Z][a-z]{2} \d{1,2}, \d{4})\s*<\/div>/.exec(row)?.[1];
+    const found = /<a\s[^>]*?href="([^"]*)"[^>]*>([^]*?)<\/a>/.exec(row);
+    if (!day || !found) return [];
+    const title = plainText(found[2]);
+    const link = linkOnSite(found[1], page);
+    // 17:00 UTC is 12:00 or 1:00 PM in New York, so the story keeps its day there.
+    return title && link ? [{ title, link, source, date: cleanDate(`${day} 17:00 UTC`, now), dayOnly: true }] : [];
+  });
+}
+
+/** Makes a short address such as /newsevents/x complete. The link must stay on the office's own site. */
+function linkOnSite(href: string, page: string): string | null {
+  try {
+    const url = new URL(decodeEntities(href), page);
+    return url.host === new URL(page).host ? safeLink(url.href) : null;
+  } catch {
+    return null;
+  }
+}
+
 /** Newest first, with undated stories at the end and repeated links removed. */
 export function tidy(items: NewsItem[]): NewsItem[] {
   const byLink = new Map<string, NewsItem>();
@@ -195,35 +244,48 @@ export function tidy(items: NewsItem[]): NewsItem[] {
 
 const TIMEOUT = 8000; // milliseconds for each feed
 const PER_SOURCE = 35;
+const TOO_LARGE = 2_000_000; // characters
+const TOP_OF_PAGE = 150_000; // a list page has decades of stories, newest first, so we stop reading here
 
-export async function fetchFeed(url: string): Promise<string> {
+export async function fetchFeed(url: string, enough = Infinity): Promise<string> {
   const response = await fetch(url, {
-    headers: { "User-Agent": "rss-reader/1.0", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml" },
+    headers: { "User-Agent": "rss-reader/1.0", Accept: "application/rss+xml, application/atom+xml, application/xml, text/xml, text/html;q=0.8" },
     signal: AbortSignal.timeout(TIMEOUT),
     cache: "no-store",
   });
-  if (!response.ok) throw new Error(`${url} answered ${response.status}`);
-  const text = await response.text();
-  if (text.length > 2_000_000) throw new Error(`${url} is too large`);
-  return text;
+  if (!response.ok || !response.body) throw new Error(`${url} answered ${response.status}`);
+  const reader = response.body.getReader(), decoder = new TextDecoder();
+  let text = "";
+  for (;;) {
+    const { done, value } = await reader.read();
+    text += decoder.decode(value, { stream: !done });
+    if (done) return text;
+    if (text.length >= enough) { await reader.cancel(); return text; }
+    if (text.length > TOO_LARGE) { await reader.cancel(); throw new Error(`${url} is too large`); }
+  }
 }
 
-/** Asks every feed at once. If one fails, its stories from `previous` stay and the others carry on. */
+/** Asks every office at once. One that fails does not stop the others. A feed may hold only the last ten stories,
+    so older ones from `previous` stay too, up to PER_SOURCE. */
 export async function loadNews(previous: News, read = fetchFeed): Promise<News> {
   const checked = new Date().toISOString();
-  const results = await Promise.all(SOURCES.map(async ({ id, feeds }) => {
-    const answers = await Promise.allSettled(feeds.map(async (url) => {
-      const items = parseFeed(await read(url), id);
-      if (!items.length) throw new Error(`${url} had no stories`);
-      return items;
-    }));
+  const results = await Promise.all(SOURCES.map(async ({ id, feeds, pages = [] }) => {
+    const answers = await Promise.allSettled([
+      ...feeds.map(async (url) => some(parseFeed(await read(url), id), url)),
+      ...pages.map(async (url) => some(parseList(await read(url, TOP_OF_PAGE), id, url), url)),
+    ]);
     const fresh = answers.flatMap((a) => (a.status === "fulfilled" ? a.value : []));
-    const failed = answers.some((a) => a.status === "rejected");
-    const kept = failed ? previous.items.filter((item) => item.source === id) : [];
+    const kept = previous.items.filter((item) => item.source === id);
     const status: SourceStatus = fresh.length
       ? { id, ok: true, checked }
       : { id, ok: false, checked: previous.sources.find((s) => s.id === id)?.checked ?? null };
     return { status, items: tidy([...fresh, ...kept]).slice(0, PER_SOURCE) };
   }));
   return { checked, sources: results.map((r) => r.status), items: tidy(results.flatMap((r) => r.items)) };
+}
+
+/** An answer without a single story means the feed moved or changed its layout, so it counts as a failure. */
+function some(items: NewsItem[], url: string): NewsItem[] {
+  if (!items.length) throw new Error(`${url} had no stories`);
+  return items;
 }

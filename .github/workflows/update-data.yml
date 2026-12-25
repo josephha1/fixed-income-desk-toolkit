@@ -1,12 +1,34 @@
 name: Update market data
 on:
+  # New York time, so the runs stay right in summer and in winter. Each starts with a quick look and stops if nothing new is out.
+  # None starts on the full hour, when GitHub is busiest and may start late.
   schedule:
-    - cron: "30 23 * * 1-5" # weekdays 23:30 UTC, after Treasury's afternoon update
-  workflow_dispatch:
+    - cron: "20 9 * * 1-5" # the New York Fed posts SOFR at about 8:00 AM and the Fed's target range at about 9:00 AM
+      timezone: "America/New_York"
+    - cron: "20 16 * * 1-5" # Treasury posted its curve before 4:10 PM on each trading day from Nov 24 to Dec 24, 2026
+      timezone: "America/New_York"
+    - cron: "20 18 * * 1-5" # a second look for late days: Treasury says "usually by 6:00 PM"
+      timezone: "America/New_York"
+  workflow_dispatch: # the "Run workflow" button, which always updates
 permissions:
   contents: write
+concurrency:
+  group: update-data # one at a time, so two runs never save over each other
 jobs:
+  look:
+    runs-on: ubuntu-latest
+    outputs:
+      close: ${{ steps.look.outputs.close }}
+      anything: ${{ steps.look.outputs.anything }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" } # reads TypeScript without a build step
+      - id: look
+        run: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/look-for-data.mjs
   update:
+    needs: look
+    if: needs.look.outputs.anything == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -18,7 +40,12 @@ jobs:
         id: projections
         continue-on-error: true # keep the last good numbers and still save the new curve
         run: python -m scripts.update_projections
+      - name: Update the coming dates
+        id: calendar
+        continue-on-error: true
+        run: python -m scripts.update_calendar
       - run: python -m scripts.build_defaults
+      - run: python -m scripts.build_live # reads what the steps above have written
       - uses: actions/setup-node@v4
         with: { node-version: "24" }
       - run: npm run snapshot-news
@@ -27,7 +54,9 @@ jobs:
       # A problem in these two steps never stops the market data from being saved.
       - run: pip install -r requirements-ai.txt
         continue-on-error: true
+      # Once for each new close, not again when only SOFR is new.
       - name: Write the morning brief
+        if: needs.look.outputs.close == 'true' || github.event_name == 'workflow_dispatch'
         continue-on-error: true
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
@@ -38,8 +67,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data public/daily.csv
           git diff --cached --quiet || (git commit -m "Update market data and news" && git push)
-      - name: Report a failed projections download
-        if: steps.projections.outcome == 'failure'
+      - name: Report a failed download
+        if: steps.projections.outcome == 'failure' || steps.calendar.outcome == 'failure'
         run: |
-          echo "::error::A projections source failed or changed its layout. The site still shows the last good numbers."
+          echo "::error::The projections or the calendar failed to download, or a page changed its layout. The site still shows the last good data."
           exit 1

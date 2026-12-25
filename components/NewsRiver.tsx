@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Words from "./Words";
 import type { NewsItem } from "@/lib/news";
 import { animateWhileVisible, useMotion } from "@/lib/motion";
 
@@ -15,7 +16,7 @@ type Lane = { offset: number; speed: number; drift: number; length: number; goal
 export const easternDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { timeZone: "America/New_York", month: "short", day: "numeric", year: "numeric" });
 const clamp = (v: number, low: number, high: number) => Math.min(high, Math.max(low, v));
 
-/** Headlines as paper slips on slow currents. The reading list below the river holds every story, so nothing exists only here. */
+/** Older headlines as paper slips on slow currents. The feed holds every story too, so nothing exists only here. */
 export default function NewsRiver({ currents, fresh, nameOf }: { currents: Current[]; fresh: string[]; nameOf: (id: string) => string }) {
   const river = useRef<HTMLDivElement>(null);
   const memory = useRef(new Map<string, { x: number }>()); // where each slip was before the stories changed
@@ -69,9 +70,10 @@ export default function NewsRiver({ currents, fresh, nameOf }: { currents: Curre
       }
     }
     function measure() {
+      if (!box.clientWidth) return; // the page is leaving the screen
       W = box.clientWidth; H = box.clientHeight;
       wide = slipEls[0]?.offsetWidth ?? 200; tall = slipEls[0]?.offsetHeight ?? 90;
-      pitch = tall + 36; // the same sizes as .river in app/styles/words.css
+      pitch = tall + 36; // the same sizes as .river in app/styles/news.css
       bend = (H - pitch * lanes.length) / 2 - 26;
       lanes.forEach((lane, i) => {
         const own = slips.filter((s) => s.lane === i);
@@ -218,7 +220,12 @@ export default function NewsRiver({ currents, fresh, nameOf }: { currents: Curre
 
   if (!currents.length) return null;
   return (
-    <section className="river-part" aria-label="Headlines on the river">
+    <section className="river-part" aria-label="Older headlines">
+      <div className="river-note">
+        <Words>You may have missed</Words>
+        <p>Older stories, drifting by. Drag the water, flick a slip, or click it to open the page. All of them are in the feed too.</p>
+        {moving && <button className="btn" onClick={() => setPaused(!paused)}>{paused ? "Let it flow" : "Hold the river still"}</button>}
+      </div>
       <div className="river" ref={river} role="group" aria-label="Headlines by current. Use the arrow keys to move between them."
         style={{ "--lanes": currents.length } as React.CSSProperties}>
         <svg aria-hidden="true"><path className="water" />{currents.map((c) => <path key={c.id} className="stream" />)}</svg>
@@ -232,10 +239,6 @@ export default function NewsRiver({ currents, fresh, nameOf }: { currents: Curre
             </a>
           );
         }))}
-      </div>
-      <div className="river-note">
-        <p>The newest stories in each current. Drag the water to see more, flick a slip, or click it to open the story. Every headline is also in the list below.</p>
-        {moving && <button className="btn" onClick={() => setPaused(!paused)}>{paused ? "Let it flow" : "Hold the river still"}</button>}
       </div>
     </section>
   );

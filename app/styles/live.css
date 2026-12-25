@@ -1,0 +1,64 @@
+/* Shows how fresh the numbers are, on every page: rolling digits, small candles, the mark on a change, and the freshness line.
+   components/Roll.tsx, TinyCandle.tsx, Freshness.tsx, LiveField.tsx and Ticker.tsx use these. */
+
+/* A digit that turns from its old value to the new one, like a meter. Only there while it turns */
+.reel { position: relative; display: inline-block; clip-path: inset(0); }
+.reel > .keep { visibility: hidden; }
+.reel > .strip { position: absolute; left: 0; top: 0; animation: live-roll 0.75s cubic-bezier(0.3, 0, 0.2, 1) calc(var(--place) * 70ms) both; }
+.reel.down > .strip { animation-name: live-roll-down; }
+.strip > span { display: block; }
+@keyframes live-roll { to { transform: translateY(calc(var(--steps) * -1lh)); } }
+@keyframes live-roll-down { from { transform: translateY(calc(var(--steps) * -1lh)); } }
+
+/* This week as a small candle: filled is up, hollow is down */
+.tiny { flex: none; overflow: visible; stroke-width: 1.5; stroke-linecap: round; stroke: #fff; fill: none; }
+.tiny.up { stroke: var(--accent); fill: var(--accent); }
+.tiny rect { transition: y 0.7s ease-out, height 0.7s ease-out; }
+[data-still] .tiny rect { transition: none; }
+
+/* The floating figures */
+.bubble { position: relative; }
+.field-live li { width: var(--wide); height: var(--wide); }
+.bubble > span:first-child { max-width: calc(var(--wide, 115px) * 0.82); justify-self: center; line-height: 1.3; } /* a long name takes two lines */
+.bubble b { display: flex; align-items: center; justify-content: center; gap: 0.3em; font-size: clamp(17px, calc(var(--wide, 115px) * 0.2), 28px); }
+.bubble .number, .bubble .number span { font: inherit; white-space: nowrap; }
+.bubble .tiny.down rect { fill: var(--ink); }
+.bubble:is(.loud, :hover, :focus-visible) .tiny { stroke: var(--ink); }
+.bubble:is(.loud, :hover, :focus-visible) .tiny.up { fill: var(--ink); }
+.bubble:is(.loud, :hover, :focus-visible) .tiny.down rect { fill: var(--accent); }
+.circled { position: absolute; inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); rotate: -90deg; overflow: visible; fill: none; stroke: var(--accent); pointer-events: none; }
+.circled circle { stroke-width: 3px; vector-effect: non-scaling-stroke; }
+.circled circle:not([data-still] *) { stroke-dasharray: 1; vector-effect: none; stroke-width: 2.2; animation: live-ring 2.5s cubic-bezier(0.4, 0, 0.2, 1) both; }
+@keyframes live-ring { from { stroke-dashoffset: 1; } 38%, 78% { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: 0; opacity: 0; } }
+.field-note { position: absolute; z-index: 1; left: 16%; bottom: 16px; max-width: 390px; margin: 0; font: 12px/1.6 var(--mono); color: #cfe3d6; pointer-events: none; }
+.field-note > span { display: block; }
+.field-note b { color: #fff; }
+.field-note i.candle { display: inline-block; vertical-align: -3px; margin: 0 7px 0 10px; }
+@media (max-width: 960px) { .field-note { left: 8px; bottom: 50px; max-width: calc(100% - 16px); padding: 5px 12px; background: rgb(6 41 28 / 0.72); border-radius: 16px; } }
+
+/* The ribbon. A lime panel slides in behind a figure whose number has changed, and leaves on the other side */
+.riders > span { position: relative; }
+.riders .tiny { stroke: var(--ink); vertical-align: middle; margin-right: 8px; }
+.riders .tiny.up rect { fill: var(--accent); }
+.riders .tiny.down rect { fill: #fff; }
+.riders > span[data-new]::before { content: ""; position: absolute; z-index: -1; inset: -3px 6px; border-radius: 99px; background: var(--accent); }
+.riders > span[data-new]:not([data-still] *)::before { animation: live-sweep 2.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
+@keyframes live-sweep {
+  from { transform: scaleX(0); transform-origin: 0 50%; }
+  22%, 74% { transform: none; transform-origin: 0 50%; }
+  74.1% { transform: none; transform-origin: 100% 50%; }
+  to { transform: scaleX(0); transform-origin: 100% 50%; }
+}
+
+/* One line for any page. It takes the text color of what is around it */
+.freshness { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; }
+.freshness p { flex: 1 1 340px; margin: 0; max-width: 78ch; }
+.freshness small { display: block; margin-top: 4px; font-size: 14px; line-height: 1.5; opacity: 0.85; }
+.freshness button { display: inline-flex; align-items: center; gap: 10px; min-height: 46px; padding: 0 20px 0 14px; background: none; border: 1.5px solid currentColor; border-radius: 99px; font-weight: 600; }
+.freshness button[aria-disabled="true"] { cursor: progress; }
+.freshness svg { fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; rotate: -90deg; }
+.freshness svg path { rotate: 90deg; transform-origin: 12px 12px; }
+.freshness circle { stroke-dasharray: 1; }
+.freshness button:hover circle, .freshness button[data-checking] circle { animation: live-draw 0.8s cubic-bezier(0.4, 0, 0.2, 1); }
+[data-still] .freshness circle { animation: none !important; }
+@keyframes live-draw { from { stroke-dashoffset: 1; } }

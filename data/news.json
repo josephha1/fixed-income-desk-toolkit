@@ -1,15 +1,20 @@
 {
- "checked": "2026-12-25T04:42:29.465Z",
+ "checked": "2026-12-25T11:05:12.938Z",
  "sources": [
   {
    "id": "fed",
    "ok": true,
-   "checked": "2026-12-25T04:42:29.465Z"
+   "checked": "2026-12-25T11:05:12.938Z"
+  },
+  {
+   "id": "nyfed",
+   "ok": true,
+   "checked": "2026-12-25T11:05:12.938Z"
   },
   {
    "id": "treasury",
    "ok": true,
-   "checked": "2026-12-25T04:42:29.465Z"
+   "checked": "2026-12-25T11:05:12.938Z"
   },
   {
    "id": "bls",
@@ -137,11 +142,25 @@
    "date": "2026-12-15T21:00:00.000Z"
   },
   {
+   "title": "Williams: Undiscovered Country",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/wil261215",
+   "source": "nyfed",
+   "date": "2026-12-15T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
    "title": "Bowman, Introductory Remarks",
    "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261215a.htm",
    "source": "fed",
    "date": "2026-12-15T12:00:00.000Z",
    "summary": "Speech At the Financial Stability Board Virtual Outreach Event on the Consultation Report for Regulatory and Supervisory Modernisation (via pre-recorded video)"
+  },
+  {
+   "title": "Bowman, Supervision and Regulation",
+   "link": "https://www.federalreserve.gov/newsevents/testimony/bowman20261215a.htm",
+   "source": "fed",
+   "date": "2026-12-14T21:00:00.000Z",
+   "summary": "Testimony Before the Committee on Banking, Housing, and Urban Affairs, U.S. Senate, Washington, D.C."
   },
   {
    "title": "Cook, Continuous Improvement in Financial Stability Analysis",
@@ -175,16 +194,37 @@
    "date": "2026-12-09T19:00:00.000Z"
   },
   {
+   "title": "Short- and Medium-Term Inflation Expectations Decline; Household Finance Expectations Mixed",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20261207",
+   "source": "nyfed",
+   "date": "2026-12-07T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
    "title": "Federal Reserve Board announces approval of application by First Bancorp",
    "link": "https://www.federalreserve.gov/newsevents/pressreleases/orders20261204a.htm",
    "source": "fed",
    "date": "2026-12-04T21:30:00.000Z"
   },
   {
+   "title": "Athreya: Ethical Artificial Intelligence: A Macroeconomic Perspective",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/ath261204",
+   "source": "nyfed",
+   "date": "2026-12-04T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
    "title": "Federal Reserve Board finalizes rule that will allow U.S. banks and credit unions to use intermediaries to transfer funds through the FedNow® Service, the Federal Reserve’s instant payments infrastructure",
    "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261201a.htm",
    "source": "fed",
    "date": "2026-12-01T21:00:00.000Z"
+  },
+  {
+   "title": "Bowman, Supervision and Regulation",
+   "link": "https://www.federalreserve.gov/newsevents/testimony/bowman20261201a.htm",
+   "source": "fed",
+   "date": "2026-11-30T05:00:00.000Z",
+   "summary": "Testimony Before the Committee on Financial Services, U.S. House of Representatives, Washington, D.C."
   },
   {
    "title": "Agencies announce dollar thresholds for smaller loan exemption from appraisal requirements for higher-priced mortgage loans",
@@ -210,6 +250,13 @@
    "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261124a.htm",
    "source": "fed",
    "date": "2026-11-24T19:00:00.000Z"
+  },
+  {
+   "title": "Williams: The Economic Mixdown",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/wil261123",
+   "source": "nyfed",
+   "date": "2026-11-23T17:00:00.000Z",
+   "dayOnly": true
   },
   {
    "title": "Federal Reserve announces College Fed Challenge winners",
@@ -278,6 +325,20 @@
    "summary": "Speech At the Productivity and Jobs Task Force Conference, hosted by the Federal Reserve Board and the Federal Reserve Bank of San Francisco, San Francisco, California"
   },
   {
+   "title": "Nordstrom: Steady but Always Evolving: Reflections on Foreign Exchange Market Structure",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/nor261116",
+   "source": "nyfed",
+   "date": "2026-11-16T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Lu: Evolving Central Bank Financial Risk Management; Lessons from the Past, Navigating the Future",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/lu261116",
+   "source": "nyfed",
+   "date": "2026-11-16T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
    "title": "Barr, Some Potential Financial Stability Implications of Artificial Intelligence",
    "link": "https://www.federalreserve.gov/newsevents/speech/barr20261116a.htm",
    "source": "fed",
@@ -298,6 +359,20 @@
    "date": "2026-11-13T21:15:00.000Z"
   },
   {
+   "title": "Arvind Krishna Reelected as a Class B Director to New York Fed Board of Directors",
+   "link": "https://www.newyorkfed.org/newsevents/news/aboutthefed/2026/20261113",
+   "source": "nyfed",
+   "date": "2026-11-13T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "John H. Buhrmaster Reelected as a Class A Director to New York Fed Board of Directors",
+   "link": "https://www.newyorkfed.org/newsevents/news/aboutthefed/2026/20261113a",
+   "source": "nyfed",
+   "date": "2026-11-13T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
    "title": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
    "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
    "source": "fed",
@@ -310,18 +385,193 @@
    "date": "2026-11-12T17:45:00.000Z"
   },
   {
-   "title": "Barr, American Inequality and the Future of AI",
-   "link": "https://www.federalreserve.gov/newsevents/speech/barr20261112a.htm",
-   "source": "fed",
-   "date": "2026-11-12T15:00:00.000Z",
-   "summary": "Speech At Yale University, New Haven, Connecticut"
+   "title": "The Federal Reserve Did Not Intervene in FX Markets During the Third Quarter; The U.S. Treasury Purchased Japanese Yen in FX Markets During the Same Period",
+   "link": "https://www.newyorkfed.org/newsevents/news/markets/2026/20261112",
+   "source": "nyfed",
+   "date": "2026-11-12T17:00:00.000Z",
+   "dayOnly": true
   },
   {
-   "title": "Bowman, The U.S. Economy and Considerations for Monetary Policy",
-   "link": "https://www.federalreserve.gov/newsevents/speech/bowman20261110a.htm",
-   "source": "fed",
-   "date": "2026-11-10T20:30:00.000Z",
-   "summary": "Speech At the C. Peter McColough Series on International Economics Council on Foreign Relations, Washington, D.C."
+   "title": "Household Debt Increased Moderately; Delinquency Transition Rates Remain Flat",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20261110",
+   "source": "nyfed",
+   "date": "2026-11-10T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Inflation Expectations Stable; Labor Market Expectations Mixed",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20261109",
+   "source": "nyfed",
+   "date": "2026-11-09T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Federal Reserve Banks of Dallas and New York Open Pilot Survey of the Private Credit Market",
+   "link": "https://www.newyorkfed.org/newsevents/news/markets/2026/20261109",
+   "source": "nyfed",
+   "date": "2026-11-09T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Ostrander: Reflections on Treasury Market Innovations",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/ost261105",
+   "source": "nyfed",
+   "date": "2026-11-05T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Scally: Economic Conditions in Puerto Rico",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/sca261104",
+   "source": "nyfed",
+   "date": "2026-11-04T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Short- and Medium-Term Inflation Expectations Increase; Labor Market Expectations Improve",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20261007",
+   "source": "nyfed",
+   "date": "2026-10-07T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Athreya: The U.S. Economy: National & Regional Outlook",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/ath261007",
+   "source": "nyfed",
+   "date": "2026-10-07T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Michael P. Psyllos Appointed to New York Fed’s Community Depository Institutions Advisory Council",
+   "link": "https://www.newyorkfed.org/newsevents/news/aboutthefed/2026/20261001",
+   "source": "nyfed",
+   "date": "2026-10-01T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Jeff T. Blau Appointed to New York Fed’s Second District Advisory Council",
+   "link": "https://www.newyorkfed.org/newsevents/news/aboutthefed/2026/20260929",
+   "source": "nyfed",
+   "date": "2026-09-29T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Williams: Unwavering Dedication",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/wil260929",
+   "source": "nyfed",
+   "date": "2026-09-29T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Abel: Economic Conditions in New York State",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/abe260925",
+   "source": "nyfed",
+   "date": "2026-09-25T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Nistor: Forging A Resilient Path",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/nis260924",
+   "source": "nyfed",
+   "date": "2026-09-24T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Perli: Supplying Ample Reserves",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/per260922",
+   "source": "nyfed",
+   "date": "2026-09-22T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Williams: Do You Remember?",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/wil260922",
+   "source": "nyfed",
+   "date": "2026-09-22T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Golay: Transcript of Ellen Correia Golay on the Macro Musings Podcast",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/gol260921",
+   "source": "nyfed",
+   "date": "2026-09-21T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Medium-Term Inflation Expectations Tick Down; Unemployment Expectations Deteriorate",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20260908",
+   "source": "nyfed",
+   "date": "2026-09-08T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "New York Fed and Dallas Fed Release Frequently Asked Questions on the Private Credit Survey",
+   "link": "https://www.newyorkfed.org/newsevents/news/markets/2026/20260902",
+   "source": "nyfed",
+   "date": "2026-09-02T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "The Federal Reserve and U.S. Treasury Did Not Intervene in FX Markets During the Second Quarter",
+   "link": "https://www.newyorkfed.org/newsevents/news/markets/2026/20260813",
+   "source": "nyfed",
+   "date": "2026-08-13T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Household Debt Balances Decreased Slightly; Credit Card Delinquency Transition Rates Remained Steady",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20260811",
+   "source": "nyfed",
+   "date": "2026-08-11T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Short-Term Inflation Expectations Tick Down; Household Finance Expectations Improve",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20260807",
+   "source": "nyfed",
+   "date": "2026-08-07T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Federal Reserve Banks of Dallas and New York to Launch Pilot Survey of the Private Credit Market",
+   "link": "https://www.newyorkfed.org/newsevents/news/markets/2026/20260805",
+   "source": "nyfed",
+   "date": "2026-08-05T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Cetorelli: Regulation and the Boundaries of the Banking Firm",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/cet260715",
+   "source": "nyfed",
+   "date": "2026-07-15T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Williams: Stability of Thy Times",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/wil260715",
+   "source": "nyfed",
+   "date": "2026-07-15T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Perli: Repo Market Structure and Monetary Policy Implementation",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/per260709",
+   "source": "nyfed",
+   "date": "2026-07-09T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Short- and Medium-Term Inflation Expectations Increase, Gas Price Growth Expectations Fall",
+   "link": "https://www.newyorkfed.org/newsevents/news/research/2026/20260707",
+   "source": "nyfed",
+   "date": "2026-07-07T17:00:00.000Z",
+   "dayOnly": true
+  },
+  {
+   "title": "Nordstrom: The Value of Central Bank Relationships",
+   "link": "https://www.newyorkfed.org/newsevents/speeches/2026/nor260707",
+   "source": "nyfed",
+   "date": "2026-07-07T17:00:00.000Z",
+   "dayOnly": true
   }
  ]
 }

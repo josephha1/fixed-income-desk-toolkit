@@ -24,7 +24,7 @@ export default function ReadingIndex({ links }: { links: string[][] }) {
       const boxes = sections.map((s) => s.getBoundingClientRect());
       const i = share > 0.995 ? sections.length - 1 : Math.max(0, boxes.findLastIndex((b) => b.top <= eye));
       setCurrent(i);
-      const middle = (n: number) => items[n].offsetTop - list.current!.offsetTop + items[n].offsetHeight / 2;
+      const middle = (n: number) => items[n].offsetTop - (list.current?.offsetTop ?? 0) + items[n].offsetHeight / 2;
       const through = Math.min(1, Math.max(0, (eye - boxes[i].top) / boxes[i].height));
       return i === items.length - 1 || !motion ? middle(i) : middle(i) + (middle(i + 1) - middle(i)) * through;
     };
@@ -35,7 +35,7 @@ export default function ReadingIndex({ links }: { links: string[][] }) {
       frame = Math.abs(target - at) > 0.2 ? requestAnimationFrame(step) : 0;
     };
     const wake = () => { frame ||= requestAnimationFrame(step); };
-    const watcher = new ResizeObserver(() => { setHeight(list.current!.offsetHeight); wake(); });
+    const watcher = new ResizeObserver(() => { if (list.current) { setHeight(list.current.offsetHeight); wake(); } });
     watcher.observe(list.current!);
     addEventListener("scroll", wake, { passive: true });
     return () => { watcher.disconnect(); removeEventListener("scroll", wake); cancelAnimationFrame(frame); };
