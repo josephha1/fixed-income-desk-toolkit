@@ -26,7 +26,7 @@ function readItems(market: Market): Item[] {
     line("real10y", "10Y real yield"), line("breakeven10y", "10Y breakeven"),
     { ...readSofr(market), date: formatDate(sofr.date) },
     { name: "Fed target", value: `${target.low.toFixed(2)}–${target.high.toFixed(2)}%`, date: formatDate(target.date) },
-    { name: "Corporate spread", value: `${credit.spread} bp`, date: month },
+    { name: "Corporate spread", value: `${Math.round(credit.spread)} bp`, date: month },
     { name: "Small candles", value: "this week so far", date: "filled is up, hollow is down" },
   ];
 }

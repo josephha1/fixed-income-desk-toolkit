@@ -49,11 +49,14 @@ def parse_averages(averages_bytes):
 
 
 def parse_bond_premium(csv_bytes):
-    """Monthly average corporate spread and excess bond premium, both in bp."""
+    """Monthly average corporate spread and excess bond premium, both in bp.
+
+    Two decimals, so that a page can round once: 108.47 is 108, but 108.5 would become 109.
+    """
     rows = csv.DictReader(io.StringIO(csv_bytes.decode("utf-8-sig")))
     return [
-        {"date": row["date"], "spread": round(float(row["gz_spread"]) * 100, 1),
-         "premium": round(float(row["ebp"]) * 100, 1)}
+        {"date": row["date"], "spread": round(float(row["gz_spread"]) * 100, 2),
+         "premium": round(float(row["ebp"]) * 100, 2)}
         for row in rows if row["gz_spread"] and row["ebp"]
     ]
 

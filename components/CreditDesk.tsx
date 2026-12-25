@@ -55,7 +55,7 @@ export default function CreditDesk({ data: { sofr, spread, distress } }: { data:
         <Months rank={spread.rank} history={spread.history} />
         <p className="cr-lede">
           DCM is debt capital markets: the desk that brings new bonds to investors. A new bond is priced as a Treasury yield plus a spread, so tight spreads and calm markets make it easier to bring a deal.
-          In {monthYear(spread.now.date, "long")} the average spread was {spread.now.spread} bp. Of every 100 months since 1973, about {spread.rank} were this narrow or narrower. They are the dark bars.
+          In {monthYear(spread.now.date, "long")} the average spread was {Math.round(spread.now.spread * 10) / 10} bp. Of every 100 months since 1973, about {spread.rank} were this narrow or narrower. They are the dark bars.
         </p>
       </section>
 

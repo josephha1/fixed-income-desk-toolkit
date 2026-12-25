@@ -346,7 +346,7 @@
   },
   "spread": {
    "label": "Average corporate bond spread over Treasuries",
-   "value": 108.5,
+   "value": 108.47,
    "unit": "bp",
    "date": "2026-11-01",
    "source": "Federal Reserve Board, excess bond premium data"
@@ -375,7 +375,7 @@
   },
   "ebp": {
    "label": "Excess bond premium",
-   "value": -7.2,
+   "value": -7.23,
    "unit": "bp",
    "date": "2026-11-01",
    "source": "Federal Reserve Board, excess bond premium data"
