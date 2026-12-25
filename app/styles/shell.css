@@ -95,7 +95,6 @@ main > .hero:first-child { margin-top: calc(-1 * var(--nav-height)); padding-top
 @media (max-width: 960px) {
   :root { --arc: 32px; }
   main > .hero:first-child { min-height: calc(640px + var(--nav-height)); }
-  main > .hero:first-child figure { height: calc(0.62 * (100% - var(--nav-height))); bottom: calc(-0.08 * (100% - var(--nav-height))); }
 }
 body:not(:has(main .hero)) .strip { opacity: 1; transform: none; } /* a page without a title pool */
 

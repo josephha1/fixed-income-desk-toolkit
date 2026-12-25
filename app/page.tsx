@@ -25,7 +25,7 @@ function storySlides(): Slide[] {
     {
       topic: "Long rates", label: `10-year Treasury, ${longDate(range.date)}`, ...range.words, href: "/charts", link: "Open the chart desk",
       how: "Each candle is one week of the past year. Filled means the yield rose, so bond prices fell. Hollow means it fell. The thin line reaches the highest and lowest daily numbers.",
-      picture: <RangePicture image="exchange" bars={range.bars} low={range.low} high={range.high} value={`${range.now.toFixed(2)}%`}>10-year yield</RangePicture>,
+      picture: <RangePicture image="floor" bars={range.bars} low={range.low} high={range.high} value={`${range.now.toFixed(2)}%`}>10-year yield</RangePicture>,
     },
     move && {
       topic: "The curve", label: `The curve over a month, ${longDate(move.date)}`, ...move.words, href: "/rates", link: "Compare the whole curve",
@@ -35,12 +35,12 @@ function storySlides(): Slide[] {
     inflation && {
       topic: "Inflation", label: `Breakeven inflation, ${longDate(inflation.date)}`, ...inflation.words, href: "/rates", link: "See real yields",
       how: "The top edge is the ordinary 10-year yield over the past year. The bottom edge is the inflation-protected one. The space between them is the inflation the market has priced in.",
-      picture: <GapPicture image="note" weeks={inflation.weeks} value={`${inflation.breakeven.toFixed(2)}%`}>a year</GapPicture>,
+      picture: <GapPicture image="bills" weeks={inflation.weeks} value={`${inflation.breakeven.toFixed(2)}%`}>a year</GapPicture>,
     },
     {
       topic: "Companies", label: `Corporate bonds, ${monthOf(company.date)}`, ...company.words, href: "/credit", link: "See credit conditions",
       how: `Each candle is one year since ${company.bars[0][0].slice(0, 4)}, made of monthly averages. The taller the hill, the more companies paid over Treasuries. Filled means the gap grew that year.`,
-      picture: <RangePicture image="towers" bars={company.bars} low={0} high={Math.max(...company.bars.map((b) => b[2]))} value={`${Math.round(company.spread)} bp`}>over Treasuries</RangePicture>,
+      picture: <RangePicture image="chrysler" bars={company.bars} low={0} high={Math.max(...company.bars.map((b) => b[2]))} value={`${Math.round(company.spread)} bp`}>over Treasuries</RangePicture>,
     },
     wire && {
       topic: "News", label: "Newest official headline", ...wire.words, href: wire.item.link, link: "Read it at the source",
@@ -56,12 +56,12 @@ const slope = Math.round(latest.slopes["2s10s"]!);
 
 const reasons: Reason[] = [
   {
-    ask: "See where rates are today", image: "exchange", value: formatYield(latest.yields["10Y"]), about: `10-year Treasury yield, ${today}`,
+    ask: "See where rates are today", image: "treasury", value: formatYield(latest.yields["10Y"]), about: `10-year Treasury yield, ${today}`,
     text: "A Treasury yield is what the US government pays to borrow. Many other rates, such as mortgage rates, tend to follow it.",
     links: [["/rates", "Compare today with the past year"], ["/charts", "Read the candle charts"], ["/projections", "See what could come next"]],
   },
   {
-    ask: "See what savings could earn", image: "note", value: formatYield(home.oneYear), about: `a year on a 1-year Treasury, ${today}`,
+    ask: "See what savings could earn", image: "coins", value: formatYield(home.oneYear), about: `a year on a 1-year Treasury, ${today}`,
     text: "Lend money to the US government for a month, a year or longer, and see what it would pay you. The same page shows what could go wrong.",
     links: [["/money", "Try your own amount"], ["/rates", "See every rate, 1 month to 30 years"]],
   },
@@ -71,17 +71,17 @@ const reasons: Reason[] = [
     links: [["/news", "Read the headlines"], ["/brief", "Get today's market on one page"]],
   },
   {
-    ask: "Learn the words", image: "offices", value: "0.01%", about: "is one basis point, the unit that bond desks count rates in",
+    ask: "Learn the words", image: "ticker", value: "0.01%", about: "is one basis point, the unit that bond desks count rates in",
     text: "Bond desks have a language of their own. Look a word up in plain English, then learn to name real market moves.",
     links: [["/glossary", "Look up a word"], ["/trainer", "Practice on real moves"]],
   },
   {
-    ask: "Prepare for an interview", image: "towers", value: `${slope} bp`, about: `between the 2-year and the 10-year yield, ${today}`,
+    ask: "Prepare for an interview", image: "hidden", value: `${slope} bp`, about: `between the 2-year and the 10-year yield, ${today}`,
     text: "Know today's market, name a curve move on sight, and check how every number on this site is worked out.",
     links: [["/trainer", "Take the quiz"], ["/brief", "Read the morning brief"], ["/methodology", "See every formula"]],
   },
   {
-    ask: "Test a buyout", image: "exchange", value: `${exits[exits.length - 1].irr.toFixed(1)}%`, about: "a year for the buyer, if everything goes to plan. The company is made up",
+    ask: "Test a buyout", image: "chrysler", value: `${exits[exits.length - 1].irr.toFixed(1)}%`, about: "a year for the buyer, if everything goes to plan. The company is made up",
     text: "Buy a company with borrowed money, then see which promise to its lenders breaks first when business gets worse.",
     links: [["/deal-lab", "Open the deal lab"], ["/credit", "See what companies pay to borrow"]],
   },
@@ -109,7 +109,7 @@ const tools = PAGES.flatMap((page) => {
   return found ? [{ ...page, shows: found[0], picture: found[1] }] : [];
 });
 
-const USED: ImageName[] = ["towers", "exchange", "note", "newspaper"]; // offices has the same credit as towers
+const USED: ImageName[] = ["towers", "floor", "hidden", "ticker", "treasury", "chrysler", "bills", "coins", "newspaper"]; // offices has the same credit as towers
 
 export default function Home() {
   return (

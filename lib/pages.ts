@@ -9,7 +9,7 @@ export type Page = {
 };
 
 export const PAGES: Page[] = [
-  { href: "/rates", name: "Rates", group: "Markets", about: "The Treasury curve today, against any day of the past year.", words: "yield curve treasury 2-year 10-year 30-year real yield breakeven inflation TIPS 2s10s" },
+  { href: "/rates", name: "Rates", group: "Markets", about: "The Treasury curve today, against a day, week, month or year ago.", words: "yield curve treasury 2-year 10-year 30-year real yield breakeven inflation TIPS 2s10s" },
   { href: "/charts", name: "Chart desk", group: "Markets", about: "Candle charts of yields, slopes, SOFR and spreads since 2006.", words: "candles candlestick chart technical moving average history download" },
   { href: "/time-machine", name: "Time machine", group: "Markets", about: "Play 20 years of curves, crises and recessions.", words: "history inversion recession 2008 covid 3D surface" },
   { href: "/credit", name: "Credit", group: "Markets", about: "SOFR, corporate spreads and market stress.", words: "SOFR corporate spread high yield investment grade distress excess bond premium" },
@@ -21,7 +21,7 @@ export const PAGES: Page[] = [
   { href: "/news", name: "News", group: "Read", about: "Headlines from official sources, checked again while you read.", words: "headlines federal reserve treasury press release calendar" },
   { href: "/brief", name: "Morning brief", group: "Read", about: "One page on the market. Every number shows its source.", words: "summary trade idea print daily" },
   { href: "/money", name: "Your money", group: "Learn", about: "See what a Treasury would pay you, and what could go wrong.", words: "savings calculator interest invest treasury bill inflation" },
-  { href: "/trainer", name: "Trainer", group: "Learn", about: "Name real curve moves until you know them on sight.", words: "quiz game steepener flattener interview practice" },
+  { href: "/trainer", name: "Trainer", group: "Learn", about: "Three short games with real yields: curve moves, candles and desk math.", words: "quiz game steepener flattener interview practice" },
   { href: "/glossary", name: "Glossary", group: "Learn", about: "Desk words in plain English, with today's numbers.", words: "definition meaning dictionary terms" },
   { href: "/methodology", name: "How it works", group: "Learn", about: "Every formula, assumption and data source.", words: "methodology formula source assumptions data" },
 ];

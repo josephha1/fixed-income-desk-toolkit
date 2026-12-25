@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Your money" };
 export default function Page() {
   return (
     <>
-      <Hero title={"What would\nyour money\nearn?"} image="note">
+      <Hero title={"What would\nyour money\nearn?"} image="coins">
         Choose an amount and a time. See what a US Treasury would pay you at the latest close, and how people lose money in one.
       </Hero>
       <YourMoney

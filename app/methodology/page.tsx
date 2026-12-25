@@ -333,7 +333,7 @@ const STEPS: [name: string, text: string][] = [
 export default function Page() {
   return (
     <>
-      <Hero title={"How it\nworks."} image="towers">
+      <Hero title={"How it\nworks."} image="offices">
         What each model does, what it assumes, where the data comes from, and which parts are made up.
       </Hero>
       <section className="ol-band deep" id="path">

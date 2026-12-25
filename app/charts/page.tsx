@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Chart desk", description: "Candle ch
 export default async function Page() {
   return (
     <>
-      <Hero title={"Every week\nleaves\na candle."} image="exchange">Drag through 20 years of yields. Open any candle to see the daily numbers inside it.</Hero>
+      <Hero title={"Every week\nleaves\na candle."} image="ticker">Drag through 20 years of yields. Open any candle to see the daily numbers inside it.</Hero>
       <ChartDesk data={await deskData()} />
     </>
   );

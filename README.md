@@ -16,17 +16,17 @@ Python does the finance, and Next.js draws the pages.
 
 | Page | What it does |
 | --- | --- |
-| Rates | Compares the latest Treasury curve with a day, week, month or year ago |
+| Rates | Compares the latest Treasury curve with a day, week, month or year ago, before and after inflation |
 | Chart desk | Candle charts of 13 lines, such as the 10-year yield, with zoom, measuring, replay and event flags |
-| Time machine | Replays weekly curves since 2006, with recessions marked |
-| Trainer | A quiz on real curve moves, such as a bear flattener |
-| Curve lab | Turns par yields into zero rates and forward rates |
-| Credit | Shows SOFR, the Fed target range, corporate spreads and a market stress index |
+| Time machine | Tells seven turning points as a story, then replays any week since 2006 |
+| Trainer | Three short games: name the curve move, read the candle, and desk math |
+| Curve lab | Turns par yields into zero rates and forward rates, and checks what past curves said |
+| Credit | Shows SOFR inside the Fed's range, corporate spreads and a market stress index, and builds a borrowing cost |
 | Bond lab | Prices a bond, measures its risk and sizes a Treasury hedge |
 | Relative value | Finds cheap and rich bonds in a made-up sample, and builds a pair trade |
 | Deal lab | Runs a leveraged buyout, its returns, its debt and its breaking points |
 | News | A feed of headlines from official sources, each with a link, and a calendar of what comes next |
-| Projections | Shows forward curves, the Fed's own projections and statistical ranges |
+| Projections | Shows what prices imply, what Fed officials expect, and how wrong a range has been |
 | Morning brief | Summarises the day's market data in one short read |
 | Your money | Shows what a Treasury would pay you, and what happens if you sell early |
 | Glossary | 52 desk words in plain English, with today's numbers and flash cards |
@@ -71,7 +71,7 @@ The website and the tests run the same Python files. The calculations use only P
 
 | Path | What is there |
 | --- | --- |
-| `analytics/zero_curve.py` | Zero rates and forwards |
+| `analytics/zero_curve.py`, `forward_history.py` | Zero rates and forwards, and how close past forwards came |
 | `analytics/bonds.py` | Price, yield, duration, convexity, DV01 and spreads |
 | `analytics/relative_value.py` | Fitted spread curves and the pair trade |
 | `analytics/lbo.py` | The buyout model, stress tests and recovery |

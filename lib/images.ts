@@ -1,17 +1,17 @@
-// Archive photos are in the public domain. The Unsplash photos are free to use under the Unsplash License.
+// Archive photos are in the public domain, or have no known restrictions. The Unsplash photos are free to use under the
+// Unsplash License. All of them are decoration: no number on the site comes from a picture.
+const LOC = "Library of Congress";
 export const IMAGES = {
+  floor: { src: "/images/floor.jpg", credit: `New York Stock Exchange traders, Thomas J. O'Halloran, ${LOC}` },
+  hidden: { src: "/images/hidden.jpg", credit: `Exchange floor, 1907, ${LOC}` },
+  ticker: { src: "/images/ticker.jpg", credit: `Ticker control station, New York Stock Exchange, ${LOC}` },
+  floorToday: { src: "/images/floor-today.jpg", credit: `New York Stock Exchange, Carol M. Highsmith, ${LOC}` },
+  chrysler: { src: "/images/chrysler.jpg", credit: `Chrysler Building, Carol M. Highsmith, ${LOC}` },
+  treasury: { src: "/images/treasury.jpg", credit: "US Treasury Department, Cornell University Library" },
   towers: { src: "/images/towers.jpg", credit: "Office towers, Unsplash" },
   offices: { src: "/images/offices.jpg", credit: "Office towers, Unsplash" },
   newspaper: { src: "/images/newspaper.jpg", credit: "Business pages, Unsplash" },
-  floorToday: { src: "/images/floor-today.jpg", credit: "New York Stock Exchange, Carol M. Highsmith, Library of Congress" },
-  exchange: { src: "/images/exchange.jpg", credit: "New York Stock Exchange, Carol M. Highsmith, Library of Congress" },
-  floor: { src: "/images/floor.jpg", credit: "New York Stock Exchange, Carol M. Highsmith, Library of Congress" },
-  hidden: { src: "/images/hidden.jpg", credit: "New York Stock Exchange, Carol M. Highsmith, Library of Congress" },
-  ticker: { src: "/images/ticker.jpg", credit: "New York Stock Exchange, Carol M. Highsmith, Library of Congress" },
-  treasury: { src: "/images/treasury.jpg", credit: "Office towers, Unsplash" },
-  fed: { src: "/images/fed.jpg", credit: "Office towers, Unsplash" },
-  note: { src: "/images/note.jpg", credit: "US dollar bills, Unsplash" },
-  certificate: { src: "/images/certificate.jpg", credit: "US dollar bills, Unsplash" },
-  woolworth: { src: "/images/woolworth.jpg", credit: "Office towers, Unsplash" },
+  bills: { src: "/images/bills.jpg", credit: "US dollar bills, Unsplash" },
+  coins: { src: "/images/coins.jpg", credit: "Coins, Unsplash" },
 } as const;
 export type ImageName = keyof typeof IMAGES;

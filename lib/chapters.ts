@@ -14,7 +14,7 @@ export type Chapter = {
   story: string;
   tone: Tone;
   /** A picture for the mood of the week. Chapters without one show the size of the gap instead. */
-  photo?: "floor" | "towers" | "fed" | "note";
+  photo?: "floor" | "towers" | "offices" | "bills";
   /** An older yield worth comparing with, drawn at its true height. */
   earlier?: { tenor: string; date: string; value: number; label: string };
 };
@@ -38,13 +38,13 @@ export const CHAPTERS: Chapter[] = [
     story: "Ten years paid 3.68% and two years 0.77%, the widest weekly gap between January 2006 and December 2026. The Fed had held its target for overnight loans at 0 to 0.25% since December 2008.",
   },
   {
-    date: "2020-03-20", name: "Covid crash", tone: "paper", photo: "fed",
+    date: "2020-03-20", name: "Covid crash", tone: "paper", photo: "offices",
     title: "Short loans paid almost nothing",
     story: "As Covid spread, the Fed cut its target range to 0 to 0.25% on March 15, 2020. The 3-month yield fell from 1.58% on February 14 to 0.05% on March 20.",
     earlier: { tenor: "3M", date: "2020-02-14", value: 1.58, label: "1.58% on Feb 14" },
   },
   {
-    date: "2022-11-04", name: "Rate shock", tone: "ink", photo: "note",
+    date: "2022-11-04", name: "Rate shock", tone: "ink", photo: "bills",
     title: "Up four points in one year",
     story: "Two years paid 4.66%, up from 0.39% a year earlier, the biggest 52-week rise in weekly closes between January 2006 and December 2026. On November 2, 2022 the Fed raised its range by 0.75 points for the fourth meeting in a row.",
     earlier: { tenor: "2Y", date: "2021-11-05", value: 0.39, label: "0.39% a year earlier" },

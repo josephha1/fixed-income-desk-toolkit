@@ -95,7 +95,7 @@ export default function BondLab({ latest, opening }: { latest: Curve; opening: B
 
   return (
     <>
-      <Hero title={"Buy a bond.\nMove its yield."} image="certificate">
+      <Hero title={"Buy a bond.\nMove its yield."} image="bills">
         A bond is a loan you can sell. Build one, and see what happens to its price, its risk and your money.
       </Hero>
       <div className="lab-made"><p><b>The bonds on this page are made up.</b> You build them yourself. The Treasury yields they are compared with are real, from {formatDate(latest.date)}.</p></div>

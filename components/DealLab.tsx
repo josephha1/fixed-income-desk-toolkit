@@ -75,7 +75,7 @@ export default function DealLab({ latest, sofr, companies, opening, openingTable
 
   return (
     <>
-      <Hero title={"Buy the company.\nSurvive the debt."} image="woolworth">
+      <Hero title={"Buy the company.\nSurvive the debt."} image="chrysler">
         Buy a company with mostly borrowed money, priced off today&apos;s real interest rates, and find out what breaks first.
       </Hero>
       <Fills />

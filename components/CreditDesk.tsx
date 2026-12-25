@@ -28,7 +28,7 @@ export default function CreditDesk({ data: { sofr, spread, distress } }: { data:
   const loan = rate.value + MARGIN / 100, week = distress.hy.now.date;
   return (
     <>
-      <Hero title="Credit conditions" image="fed">
+      <Hero title="Credit conditions" image="offices">
         What cash costs overnight, and how much extra investors want for lending to companies.
       </Hero>
       <CreditSofr {...sofr} />

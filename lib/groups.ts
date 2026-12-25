@@ -10,10 +10,9 @@ const LINES: Record<Group, string> = {
 };
 export const GROUPS = (Object.keys(LINES) as Group[]).map((name) => ({ name, line: LINES[name], pages: PAGES.filter((p) => p.group === name) }));
 
-/** The picture beside each page in the header. Several names in lib/images.ts share one photograph,
-    so these are chosen to differ inside a group. Then every row you point at brings a new one. */
+/** The picture beside each page in the header. It is the one that the page opens with, where it has one. */
 export const PICTURES: Record<string, ImageName> = {
-  "/rates": "treasury", "/charts": "exchange", "/time-machine": "note", "/credit": "newspaper", "/projections": "towers",
-  "/deal-lab": "floorToday", "/bond-lab": "certificate", "/relative-value": "woolworth", "/curve-lab": "towers",
-  "/money": "note", "/trainer": "hidden", "/glossary": "newspaper", "/methodology": "towers",
+  "/rates": "treasury", "/charts": "ticker", "/time-machine": "floor", "/credit": "offices", "/projections": "hidden",
+  "/deal-lab": "chrysler", "/bond-lab": "bills", "/relative-value": "floorToday", "/curve-lab": "towers",
+  "/money": "coins", "/trainer": "floor", "/glossary": "newspaper", "/methodology": "offices",
 };

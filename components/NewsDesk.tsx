@@ -17,7 +17,7 @@ import { saveVisit, startVisit, type Visit } from "@/lib/visit";
 
 const FIVE_MINUTES = 300_000;
 const OPENING = 2500; // milliseconds after opening the page in which nobody has started to read yet
-const PICTURES: Record<string, ImageName> = { supply: "note", inflation: "note", credit: "towers", global: "exchange" };
+const PICTURES: Record<string, ImageName> = { supply: "treasury", inflation: "coins", credit: "chrysler", global: "floorToday" };
 
 /** "Dec 23, 2026, 1:30 PM" in New York, because that is the clock these offices use. */
 function stamp(moment: string | number) {

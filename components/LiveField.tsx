@@ -59,7 +59,7 @@ export default function LiveField() {
       width = field.clientWidth;
       floor = note.offsetTop - field.offsetTop - 10; // the small print stays free too
       const phone = width < 960, lines = boxesOfWords(field, title), right = Math.max(...lines.map((b) => b.right));
-      if (phone) words = [{ left: 0, top: 0, right: width, bottom: title.offsetTop - field.offsetTop + title.offsetHeight }]; // everything goes below the title
+      if (phone) words = [{ left: 0, top: 0, right: width, bottom: Math.max(...lines.map((b) => b.bottom)) }]; // everything goes below the text
       else if (right < width * 0.6) words = [{ left: 0, top: 0, right, bottom: floor }]; // everything goes to its right
       // A wide title leaves too little room there, so the figures also float above it. A gap too small for a figure is closed.
       else words = lines.map((b) => ({

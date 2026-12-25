@@ -12,11 +12,13 @@ That is a **breakeven**. If the 10-year ends below 5.12%, owning it beat holding
 
 Each official writes down a rate for the end of each year. The **median** is the middle one. The **central tendency** drops the three highest and three lowest. The median for the end of 2027 is 4.6%. The matching 3-month Treasury rate implied by the curve is 4.91%. Part of that gap was there at the start: the 3-month Treasury already paid 34 bp more than the middle of the Fed's range.
 
-## The fan chart
+## The range
 
-A **block bootstrap** copies random 13-week pieces of past yield changes and joins them into 1,000 paths. Whole pieces keep the way yields trend from week to week. The middle 80% of paths puts the 10-year between 3.93% and 5.97% in a year.
+A **block bootstrap** cuts the past into 13-week pieces and joins them into possible futures. Whole pieces keep the way yields trend from week to week. A year is four pieces in a row, and the site counts every combination instead of drawing some at random, so the answer never depends on luck. Eight in ten futures leave the 10-year between 3.92% and 6.15% in a year.
 
-A **back-test** asks whether that band deserves its name. Run on past dates since 2009, with only the data known then, it held the 10-year 84% of the time at one year. For the 2-year at two years it held only 70%, because the Fed moved further than the past suggested. The start dates overlap, so two-year results are worth only about 9 separate tests.
+The page draws each range as a hatched candle: the body holds the middle half of futures, and the thin line holds eight in ten. They are not real prices.
+
+A **back-test** asks whether that band deserves its name. Run on past dates since 2009, with only the data known then, it held the 10-year 85% of the time at one year. For the 2-year at two years it held only 70%, because the Fed moved further than the past suggested. The start dates overlap, so two-year results are worth only about 9 separate tests.
 
 ## Recession odds
 

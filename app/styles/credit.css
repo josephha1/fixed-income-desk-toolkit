@@ -123,7 +123,6 @@
     .cr-total { font-size: 58px; } .cr-tag .cr-tag-value { font-size: 19px; } .cr-warn { padding: 20px 22px; border-radius: 22px 44px 22px 44px; }
     .cr-screen { margin-inline: calc(-1 * var(--gutter)); border-radius: 40px; }
   }
-  @media (max-width: 359px) { .hero h1 { font-size: 35px; } } /* the long word in the title has to fit a very small phone */
 }
 [data-still] main[data-page="credit"] :is(.cr-story p, .cr-moments i, .cr-years button, .cr-record) { animation: none; transition: none; }
 

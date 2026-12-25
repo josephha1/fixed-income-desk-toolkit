@@ -1,4 +1,4 @@
-// Example futures for the fan chart, made the same way as simulate() in analytics/projections.py.
+// Example futures for the fan chart, made from the same pieces as every_future() in analytics/projections.py.
 // They only show the idea. The bands on the chart are always the figures from Python.
 const BLOCK = 13; // weeks
 
