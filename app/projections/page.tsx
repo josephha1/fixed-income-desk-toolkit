@@ -10,9 +10,10 @@ import markets from "@/data/markets.json";
 import projections from "@/data/projections.json";
 import type { Row } from "@/lib/candles";
 import { latest, weeks } from "@/lib/data";
+import { pageInfo } from "@/lib/pages";
 import { FAN_TENORS, type FanTenor, type RealMonth } from "@/lib/projections";
 
-export const metadata: Metadata = { title: "Projections" };
+export const metadata: Metadata = pageInfo("/projections");
 
 const REAL = 12; // real months to show before the ranges
 const files: Record<FanTenor, unknown> = { "3M": three, "2Y": two, "5Y": five, "10Y": ten, "30Y": thirty };

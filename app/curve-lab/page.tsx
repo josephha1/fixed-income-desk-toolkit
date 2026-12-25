@@ -4,9 +4,10 @@ import Hero from "@/components/Hero";
 import defaults from "@/data/defaults.json";
 import forwards from "@/data/forwards.json";
 import { latest } from "@/lib/data";
+import { pageInfo } from "@/lib/pages";
 import type { Forwards } from "@/lib/types";
 
-export const metadata: Metadata = { title: "Curve lab" };
+export const metadata: Metadata = pageInfo("/curve-lab");
 
 export default function Page() {
   return (

@@ -72,6 +72,8 @@ On a Mac, type `python3` if `python` is not found.
 3. `lib/engine.ts` starts Pyodide in a background worker, so the page stays smooth while it loads. The sliders switch on once it is ready.
 4. Each change calls one function through `analytics/engine.py`. Inputs and results travel as JSON text.
 
+The sliders need Chrome 119, Firefox 124, Safari 17.4 or anything newer, because [Pyodide does](https://github.com/pyodide/pyodide/blob/main/docs/usage/index.md#supported-browsers). An older browser still shows the opening numbers.
+
 The website and the tests run the same Python files. The calculations use only Python's standard library, so there are no packages to download in the browser.
 
 ## Where things are
@@ -93,6 +95,7 @@ The website and the tests run the same Python files. The calculations use only P
 | `app/`, `components/` | Pages, charts and controls |
 | `app/api/news`, `app/api/market` | Ask the official sources for new headlines and new closes while someone reads |
 | `lib/owner.ts` | The name and link at the bottom of every page |
+| `app/opengraph-image.jpg` | The picture that LinkedIn and other sites show beside a shared link |
 | `tests/` | Checks on the Python and on the parts of the site that read data |
 | `docs/lessons/` | A finance lesson for each stage. Day 13 explains the tests, Day 14 the candles |
 | `docs/interview-prep.md` | Practice questions and answers |
@@ -137,5 +140,7 @@ The numbers on the site refresh in two ways. While someone reads, the site asks 
 2. In Vercel, choose New Project and import the repo. Keep the Next.js preset and the default build command.
 3. Choose Deploy. No page needs a key. `.env.example` lists the one optional key, for a morning brief written by Claude.
 4. In GitHub, open Actions and check that "Update market data" is enabled. Vercel builds the site again after each push, so new data appears without extra work.
+
+Vercel tells the build its own address, so shared links, the site map and search engines get the right one. If you add your own domain, build once more.
 
 If the repo is private and the Vercel project is on the free Hobby plan, [Vercel only deploys commits written by the project owner](https://vercel.com/docs/git#deploying-private-git-repositories). The data job commits as a bot, so its updates would not go live. Make the repo public, or use a paid plan and check that bot commits deploy.

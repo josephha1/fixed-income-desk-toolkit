@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import Glossary, { GlossaryFromAddress } from "@/components/Glossary";
 import Hero from "@/components/Hero";
+import { pageInfo } from "@/lib/pages";
 
-export const metadata: Metadata = { title: "Glossary" };
+export const metadata: Metadata = pageInfo("/glossary");
 
 export default function Page() {
   return (

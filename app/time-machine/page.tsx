@@ -4,8 +4,9 @@ import slope from "@/data/candles/2s10s.json";
 import markets from "@/data/markets.json";
 import type { Row } from "@/lib/candles";
 import { latest, tenors, weeks } from "@/lib/data";
+import { pageInfo } from "@/lib/pages";
 
-export const metadata: Metadata = { title: "Curve time machine" };
+export const metadata: Metadata = pageInfo("/time-machine");
 
 export default function Page() {
   const { low, high } = markets.funding[markets.funding.length - 1]; // the Fed's target range

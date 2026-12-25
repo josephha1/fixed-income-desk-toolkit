@@ -8,9 +8,10 @@ import spread from "@/data/candles/spread.json";
 import markets from "@/data/markets.json";
 import type { Row } from "@/lib/candles";
 import { most, spreadByTimes } from "@/lib/credit";
+import { pageInfo } from "@/lib/pages";
 import { RECESSIONS } from "@/lib/recessions";
 
-export const metadata: Metadata = { title: "Funding and credit conditions" };
+export const metadata: Metadata = pageInfo("/credit");
 
 // Everything is worked out here, while the site is built, so the browser gets small lists and not the whole files.
 const { funding, averages, premium, distress, percentiles } = markets;

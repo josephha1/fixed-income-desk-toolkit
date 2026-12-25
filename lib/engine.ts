@@ -58,7 +58,7 @@ function inBackground(file: string, report: Report): Promise<Engine> {
   });
 }
 
-const BROKEN = "Python could not load, so the inputs are switched off. Reload the page to try again.";
+const BROKEN = "Python could not load, so the inputs are switched off. Reload the page, or try a newer browser.";
 
 /**
  * Calls a Python function. Shows `opening` until Python has loaded, and keeps the last good answer on an error.

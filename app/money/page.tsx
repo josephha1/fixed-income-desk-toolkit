@@ -3,8 +3,9 @@ import Hero from "@/components/Hero";
 import YourMoney from "@/components/YourMoney";
 import defaults from "@/data/defaults.json";
 import treasury from "@/data/treasury.json";
+import { pageInfo } from "@/lib/pages";
 
-export const metadata: Metadata = { title: "Your money" };
+export const metadata: Metadata = pageInfo("/money");
 
 export default function Page() {
   return (

@@ -25,3 +25,9 @@ export const PAGES: Page[] = [
   { href: "/glossary", name: "Glossary", group: "Learn", about: "Desk words in plain English, with today's numbers.", words: "definition meaning dictionary terms" },
   { href: "/methodology", name: "How it works", group: "Learn", about: "Every formula, assumption and data source.", words: "methodology formula source assumptions data" },
 ];
+
+/** The tab title and the description that search engines and shared links show. */
+export function pageInfo(href: string) {
+  const { name, about } = PAGES.find((page) => page.href === href)!;
+  return { title: name, description: about };
+}

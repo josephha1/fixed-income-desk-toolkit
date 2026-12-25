@@ -5,8 +5,9 @@ import Reveal from "@/components/Reveal";
 import RingLink from "@/components/RingLink";
 import Words from "@/components/Words";
 import { comparisons, latest, tenors } from "@/lib/data";
+import { pageInfo } from "@/lib/pages";
 
-export const metadata: Metadata = { title: "Treasury curve" };
+export const metadata: Metadata = pageInfo("/rates");
 
 // Everything said here was read on the page it links to, on December 25, 2026.
 const FED = "https://www.federalreserve.gov", NYFED = "https://www.newyorkfed.org";

@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import ChartDesk from "@/components/ChartDesk";
 import Hero from "@/components/Hero";
 import { deskData } from "@/lib/chartData";
+import { pageInfo } from "@/lib/pages";
 
-export const metadata: Metadata = { title: "Chart desk", description: "Candle charts of Treasury yields, slopes, SOFR, inflation and corporate spreads since 2006." };
+export const metadata: Metadata = pageInfo("/charts");
 
 export default async function Page() {
   return (

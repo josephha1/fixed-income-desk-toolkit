@@ -14,8 +14,9 @@ import treasury from "@/data/treasury.json";
 import { latest } from "@/lib/data";
 import { formatDate, formatYield } from "@/lib/format";
 import { SOURCES as OFFICES } from "@/lib/news";
+import { pageInfo } from "@/lib/pages";
 
-export const metadata: Metadata = { title: "Methodology" };
+export const metadata: Metadata = pageInfo("/methodology");
 
 /** `see` is the page that uses it. The parts that fetch data have rules instead of assumptions, and no formula. */
 type Model = { id: string; name: string; does: string; formula?: string; rules?: string[]; assumes?: string[]; limits: string[]; code: string; see: [href: string, name: string] };
@@ -257,7 +258,7 @@ memo decision = result of the tests listed in the memo`,
       "Python here is Pyodide, a version of Python made for browsers. It works in the background, in what browsers call a worker, so charts keep moving while it thinks.",
       "Each tool opens with answers that were saved at the last data update. When Python has loaded, the controls wake up and every change is worked out in your browser.",
     ],
-    limits: ["The first visit has to download Python, about 14 MB, or half of that when it arrives compressed. In a browser that does not allow workers, Python runs on the page itself, and the page can pause for a moment."],
+    limits: ["The sliders need a browser from 2024 or later: Chrome 119, Firefox 124, Safari 17.4, or anything newer. An older one still shows the opening numbers.", "The first visit has to download Python, about 14 MB, or half of that when it arrives compressed. In a browser that does not allow workers, Python runs on the page itself, and the page can pause for a moment."],
   },
 ];
 

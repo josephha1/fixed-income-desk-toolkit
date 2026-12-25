@@ -4,8 +4,9 @@ import deals from "@/data/deals.json";
 import defaults from "@/data/defaults.json";
 import markets from "@/data/markets.json";
 import { latest } from "@/lib/data";
+import { pageInfo } from "@/lib/pages";
 
-export const metadata: Metadata = { title: "Deal lab" };
+export const metadata: Metadata = pageInfo("/deal-lab");
 
 export default function Page() {
   const sofr = markets.funding[markets.funding.length - 1];
