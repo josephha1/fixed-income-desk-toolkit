@@ -18,6 +18,7 @@ export const PAGES: Page[] = [
   { href: "/bond-lab", name: "Bond lab", group: "Labs", about: "Price any bond and see what a yield change costs you.", words: "price yield duration convexity DV01 z-spread g-spread cash flow" },
   { href: "/relative-value", name: "Relative value", group: "Labs", about: "Find cheap and rich bonds, then build a pair trade.", words: "screener spread rich cheap pair trade carry" },
   { href: "/curve-lab", name: "Curve lab", group: "Labs", about: "Turn today's yields into zero and forward rates.", words: "zero curve forward rate 5y5y bootstrap discount factor" },
+  { href: "/paper-desk", name: "Paper desk", group: "Labs", about: "Put on a curve trade with play money and follow it with every close.", words: "paper trading simulator steepener flattener butterfly profit loss carry roll-down short position book P&L" },
   { href: "/news", name: "News", group: "Read", about: "Headlines from official sources, checked again while you read.", words: "headlines federal reserve treasury press release calendar" },
   { href: "/brief", name: "Morning brief", group: "Read", about: "One page on the market. Every number shows its source.", words: "summary trade idea print daily" },
   { href: "/lessons", name: "Lessons", group: "Learn", about: "Fourteen short days, from your first yield to a credit memo.", words: "course learn study beginner lesson day interview questions tutorial school" },

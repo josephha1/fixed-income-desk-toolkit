@@ -23,6 +23,7 @@ import "./styles/time.css";
 import "./styles/interview.css";
 import "./styles/deal.css";
 import "./styles/bonds.css";
+import "./styles/paper.css";
 import "./styles/news.css";
 import "./styles/brief.css";
 import "./styles/credit.css";

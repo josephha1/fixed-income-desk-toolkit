@@ -1,5 +1,5 @@
-/* The three labs share their opening, their bands, the candle bridge and the closing notes */
-:where(main[data-page="deal-lab"], main[data-page="bond-lab"], main[data-page="relative-value"]) {
+/* The labs share their opening, their bands, the candle bridge and the closing notes */
+:where(main[data-page="deal-lab"], main[data-page="bond-lab"], main[data-page="relative-value"], main[data-page="paper-desk"]) {
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   /* What is made up, before anything else */
@@ -7,7 +7,7 @@
 
   /* The sentence on the left and the cases next to it, so that a longer sentence never moves the buttons */
   .lab-case { display: grid; grid-template: "say try" auto "changed try" auto "under try" auto "keep try" 1fr / minmax(0, 1fr) minmax(280px, 25vw); gap: 22px clamp(28px, 5vw, 80px); align-items: start; }
-  .lab-say { grid-area: say; font: 700 clamp(31px, 4.5vw, 72px)/1.12 var(--display); letter-spacing: -0.04em; text-wrap: pretty; }
+  .lab-say { grid-area: say; font: 700 clamp(31px, 4.5vw, 72px)/1.12 var(--display); letter-spacing: -0.04em; font-variant-numeric: lining-nums; text-wrap: pretty; }
   .lab-n { display: inline-block; padding: 0.03em 0.2em 0.06em 0.14em; background: var(--accent); border-radius: 0.44em 0.3em 0.5em 0.26em / 0.36em 0.5em 0.3em 0.46em; font: 500 0.92em/1.1 var(--mono); letter-spacing: -0.075em; white-space: nowrap; }
   .lab-n.words { font-family: var(--display); font-weight: 700; letter-spacing: -0.04em; white-space: normal; }
   .lab-changed { grid-area: changed; min-height: 2.9em; font-size: 20px; line-height: 1.45; font-weight: 600; max-width: 56ch; }
@@ -78,8 +78,8 @@
   @media (max-width: 345px) { .lab-say { min-height: 10.3em; } }
 }
 
-/* Bond lab and relative value */
-:where(main[data-page="bond-lab"], main[data-page="relative-value"]) {
+/* Bond lab, relative value and paper desk */
+:where(main[data-page="bond-lab"], main[data-page="relative-value"], main[data-page="paper-desk"]) {
   .unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
   .glide { position: relative; }

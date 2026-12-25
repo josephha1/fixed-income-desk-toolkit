@@ -8,6 +8,8 @@ type Props = {
   label: string;
   candles: Candle[];
   format: (value: number) => string;
+  /** A shorter way to write the numbers on the scale. */
+  scale?: (value: number) => string;
   change: (from: number, to: number) => string;
   /** What to write under a candle. Return null for most of them. */
   tick: (candle: Candle, i: number) => string | null;
@@ -41,7 +43,7 @@ function niceStep(span: number) {
 }
 
 /** A row of candles. A filled lime body closed above its open. A hollow white body closed below it. */
-export default function Candles({ label, candles, format, change, tick, height: H = 300, overlay, onRead }: Props) {
+export default function Candles({ label, candles, format, scale = format, change, tick, height: H = 300, overlay, onRead }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const [W, setW] = useState(760);
   const [active, setActive] = useState<number | null>(null);
@@ -109,7 +111,7 @@ export default function Candles({ label, candles, format, change, tick, height: 
         {lines.map((v) => (
           <g key={v}>
             <line x1={LEFT} x2={W - RIGHT} y1={y(v)} y2={y(v)} className={Math.abs(v) < step / 100 ? "zero" : "gridline"} />
-            <text x={LEFT - 8} y={y(v) + 4} textAnchor="end">{format(Math.abs(v) < step / 100 ? 0 : v)}</text>
+            <text x={LEFT - 8} y={y(v) + 4} textAnchor="end">{scale(Math.abs(v) < step / 100 ? 0 : v)}</text>
           </g>
         ))}
         {candles.map((c, i) => { const text = tick(c, i); return text && <text key={c.id} x={x(i)} y={H - 9} textAnchor="middle">{text}</text>; })}

@@ -63,11 +63,12 @@ const BROKEN = "Python could not load, so the inputs are switched off. Reload th
 /**
  * Calls a Python function. Shows `opening` until Python has loaded, and keeps the last good answer on an error.
  * The answer to a change arrives a few hundredths of a second later, so `result` can briefly belong to the inputs before.
+ * `args` is null while the page is still waiting for something it needs, such as a data file. Nothing is asked until then.
  */
-export function usePython<T>(name: string, args: object, opening: T): Answer<T> {
+export function usePython<T>(name: string, args: object | null, opening: T): Answer<T> {
   const [engine, setEngine] = useState<Engine | null>(null);
   const [state, setState] = useState<{ result: T; error: string | null }>({ result: opening, error: null });
-  const text = JSON.stringify(args);
+  const text = args && JSON.stringify(args);
   const newest = useRef(text), busy = useRef(false), here = useRef(true);
   newest.current = text;
 
@@ -82,10 +83,10 @@ export function usePython<T>(name: string, args: object, opening: T): Answer<T> 
 
   // One question at a time. If the inputs moved while Python was working, ask again with the newest ones.
   useEffect(() => {
-    if (!engine || busy.current) return;
+    if (!engine || busy.current || !text) return;
     busy.current = true;
     (async () => {
-      for (let asked = ""; here.current && asked !== newest.current;) {
+      for (let asked = ""; here.current && newest.current && asked !== newest.current;) {
         asked = newest.current;
         const { result, error } = JSON.parse(await engine(name, asked)) as { result?: T; error?: string };
         if (here.current) setState((old) => ({ result: result ?? old.result, error: error ?? null }));

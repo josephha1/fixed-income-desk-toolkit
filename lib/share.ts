@@ -8,14 +8,17 @@ import { animateWhileVisible, useMotion } from "./motion";
 
 type Value = number | string | boolean;
 type NumberRule = { name: string; min: number; max: number; step: number; whole?: boolean };
-/** What an input may be: a number between two ends, one of a list, or on and off. */
-export type Rule = NumberRule | { name: string; options: readonly string[] } | { name: string; onOff: true };
+/** What an input may be: a number between two ends, one of a list, a day such as 2021-11-05, or on and off. */
+export type Rule = NumberRule | { name: string; options: readonly string[] } | { name: string; day: true } | { name: string; onOff: true };
 export type Rules<T> = { [Key in keyof T]: Rule };
 type Inputs<T> = { [Key in keyof T]: Value };
 
 const PLAIN_NUMBER = /^-?\d{1,7}(\.\d{1,6})?$/; // so "1e9", "Infinity" and "0x10" are ignored
 const WRITE_AFTER = 300; // milliseconds after the last change
 const TRAVEL = 0.9; // seconds the sliders take to reach a case
+
+/** A day that is really on the calendar. */
+export const isDay = (text: string) => /^20\d\d-\d\d-\d\d$/.test(text) && new Date(`${text}T00:00:00Z`).toJSON()?.slice(0, 10) === text;
 
 /** Keeps a number between its ends. Some inputs, such as years, must be whole. */
 function fit(rule: NumberRule, value: number): number {
@@ -25,6 +28,7 @@ function fit(rule: NumberRule, value: number): number {
 
 function check(rule: Rule, text: string): Value | undefined {
   if ("options" in rule) return rule.options.includes(text) ? text : undefined;
+  if ("day" in rule) return isDay(text) ? text : undefined;
   if ("onOff" in rule) return text === "1" ? true : text === "0" ? false : undefined;
   return PLAIN_NUMBER.test(text) ? fit(rule, Number(text)) : undefined;
 }
