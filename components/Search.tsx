@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { everything, find, glossary, type Entry } from "@/lib/search";
+import { find, type Entry } from "@/lib/find";
+import { everything, glossary } from "@/lib/search";
 import { useFigures } from "@/lib/useFigures";
 
 const EVENT = "opensearch";
