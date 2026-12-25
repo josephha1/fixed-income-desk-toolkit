@@ -390,7 +390,7 @@ export default function Page() {
               <li>An empty cell means that no number was published for that day, or not yet.</li>
               <li>It grows each time the script finds a new close.</li>
             </ul>
-            <p><a className="btn primary" href="daily.csv" download>Download daily.csv</a></p>
+            <p><a className="btn primary" href="/daily.csv" download>Download daily.csv</a></p>
           </section>
 
           <section id="made-up">

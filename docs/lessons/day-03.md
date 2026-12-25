@@ -28,6 +28,12 @@ Read `build_zero_curve` in `analytics/zero_curve.py`. The key line solves for on
 
 The website runs this same Python file inside your browser, using a tool called Pyodide.
 
+## Try it
+
+1. Open the **Curve lab**. Set "Starts in" to 1 and "Lasts for" to 1. On December 24, 2026 the answer was 4.93%. Say what that number means without the word "forecast".
+2. Go down to "What the curve said, and what came" and pick 2021. The curve had been 3.09 points too low. What did nobody know at the end of 2021?
+3. Open **Credit** and go to "What a company pays". Press "Widest", which is November 2008. On a $100 million loan the company would pay about $6.8 million more a year than at today's average spread.
+
 # Milestone 1: interview questions
 
 Answer out loud before opening the notes.

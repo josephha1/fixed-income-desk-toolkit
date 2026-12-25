@@ -3,7 +3,6 @@
   &[data-page] { gap: 0; --tuck: 130px; } /* how far the close reaches up over the stories: the height of its arc */
   & > section { margin-inline: 0; }
   section > *, .told { min-width: 0; }
-  .pretitle { font: 13px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
   :is(.close, .reasons, .latest, .pool) h2 { font-weight: 800; font-size: clamp(42px, 6.5vw, 118px); line-height: 0.94; text-wrap: balance; }
   .close h2 { font-size: clamp(52px, 8.4vw, 148px); }
 

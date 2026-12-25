@@ -22,6 +22,6 @@ Find `parse_curves` next. Treasury sends XML, a text format made of labelled tag
 
 ## Try it
 
-1. Before clicking, predict whether 5s30s was higher or lower a month ago. Then choose "1 month ago".
-2. Turn on "Space by years". Notice how much of the usual chart is taken up by maturities under one year.
+1. Open **Rates**. Before clicking, predict whether 5s30s was higher or lower a month ago. Then choose "1 month ago".
+2. Look at the candles. Each one is a maturity: it opens at the old yield and closes at the new one. Which maturity moved the most in a month?
 3. In your own words, explain why the 2-year could rise more than the 10-year.

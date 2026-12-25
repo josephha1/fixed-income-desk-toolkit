@@ -15,6 +15,12 @@ The sponsor puts in $1,012 million and gets back $2,175 million after five years
 
 A **maintenance covenant** is tested every quarter. Most large term loans no longer have one, which the market calls **cov-lite**. The revolver often has a **springing** covenant, tested only when a lot of it is drawn. Here that is above 40%.
 
+## Try it
+
+1. Open the **Deal lab** and choose "Sensitivity". In the first table, stay in the column for selling at 10.0x. What is the highest purchase price that still earns the owners 20% a year?
+2. In the table about safety, look for a figure under 1.00x. On December 24, 2026 there was one. How much debt and which rise in rates does it take?
+3. Choose "Pay too much". Profits grow just as fast as before, but $1,828 million turns into only $2,175 million. Which bar explains it?
+
 # Milestone 4: interview questions
 
 1. Walk me through an LBO.

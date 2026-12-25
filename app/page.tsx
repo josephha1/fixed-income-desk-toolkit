@@ -14,6 +14,8 @@ import { latest } from "@/lib/data";
 import { formatDate, formatYield } from "@/lib/format";
 import * as home from "@/lib/home";
 import { IMAGES, type ImageName } from "@/lib/images";
+import { LESSONS } from "@/lib/lessonList";
+import { LENGTHS } from "@/lib/lessons";
 import { PAGES } from "@/lib/pages";
 import { longDate, monthOf } from "@/lib/stories";
 
@@ -71,9 +73,9 @@ const reasons: Reason[] = [
     links: [["/news", "Read the headlines"], ["/brief", "Get today's market on one page"]],
   },
   {
-    ask: "Learn the words", image: "ticker", value: "0.01%", about: "is one basis point, the unit that bond desks count rates in",
-    text: "Bond desks have a language of their own. Look a word up in plain English, then learn to name real market moves.",
-    links: [["/glossary", "Look up a word"], ["/trainer", "Practice on real moves"]],
+    ask: "Learn it from zero", image: "ticker", value: String(LESSONS.length), about: `short lessons, about ${Math.round(LENGTHS.reduce((sum, length) => sum + length, 0))} minutes of reading in all`,
+    text: "Start with what a yield is and end with a decision to lend. Each lesson takes a few minutes and has something to try on this site.",
+    links: [["/lessons", "Start the first lesson"], ["/glossary", "Look up a word"], ["/trainer", "Practice on real moves"]],
   },
   {
     ask: "Prepare for an interview", image: "hidden", value: `${slope} bp`, about: `between the 2-year and the 10-year yield, ${today}`,
@@ -100,6 +102,7 @@ const pictures: Record<string, [shows: string, picture: React.ReactNode]> = {
   "/curve-lab": ["Picture: two 5-year steps equal one 10-year step", <Pictures.HopsPicture key="" {...home.hops} />],
   "/news": ["Picture: the headlines to read first", <Pictures.NewsPicture key="" slips={home.slips} />],
   "/brief": ["Picture: a number tied to its source", <Pictures.BriefPicture key="" facts={home.sourced} />],
+  "/lessons": ["Picture: every lesson, as tall as it is long", <Pictures.LessonsPicture key="" lengths={LENGTHS} />],
   "/money": [`Picture: a year of interest at ${formatYield(home.oneYear)}`, <Pictures.MoneyPicture key="" interest={home.interest} />],
   "/trainer": ["Picture: the latest real example of each move", <Pictures.MovesPicture key="" moves={home.moves} />],
   "/glossary": ["Picture: four words to start with", <Pictures.GlossaryPicture key="" terms={home.terms} />],

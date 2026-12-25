@@ -37,7 +37,7 @@ function save(state: Saved) {
 
 /** Same pattern as components/NewsDesk.tsx. The address is relative, so the site also works from a subfolder. */
 async function getHeadlines(signal: AbortSignal) {
-  const response = await fetch(new URL("api/news", document.baseURI), { signal, cache: "no-store" });
+  const response = await fetch("/api/news", { signal, cache: "no-store" });
   if (!response.ok) throw new Error(`News answered ${response.status}`);
   const news = (await response.json()) as News;
   const items = Array.isArray(news.items) ? news.items.filter((item) => safeLink(item.link)) : [];

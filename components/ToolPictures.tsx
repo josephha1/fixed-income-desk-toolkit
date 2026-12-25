@@ -80,6 +80,22 @@ export function NewsPicture({ slips }: { slips: { source: string; date: string }
   );
 }
 
+/** Lessons: each candle starts where the last one ended. They stack up one after the other. */
+export function LessonsPicture({ lengths }: { lengths: number[] }) {
+  const length = 3, [ref, time] = useClock(length), total = lengths.reduce((a, b) => a + b, 0), wide = (W - 12) / lengths.length;
+  let read = 0;
+  return (
+    <Picture clock={ref}>
+      {lengths.map((minutes, i) => {
+        const low = H - 6 - (read / total) * (H - 14), tall = (minutes / total) * (H - 14);
+        read += minutes;
+        const grown = time ? smooth(Math.min(1, Math.max(0, (time / length) * lengths.length * 1.15 - i))) : 1;
+        return <rect key={i} className="ink" x={6 + i * wide} width={wide - 2.5} y={low - tall * grown} height={tall * grown} rx="2.5" />;
+      })}
+    </Picture>
+  );
+}
+
 /** Projections: the odds as a share of 100 dots. Which dots are filled changes, how many never does. */
 export function OddsPicture({ odds }: { odds: number }) {
   const [ref, time] = useClock(3), draw = Math.floor(time / 0.5);

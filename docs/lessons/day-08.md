@@ -22,3 +22,9 @@ The further back you stand in the queue, the more you charge.
 ## The code
 
 Read `close_deal` in `analytics/lbo.py`. Equity is one line: total uses minus debt.
+
+## Try it
+
+1. Open the **Deal lab** and raise the term loan's "Size" from 3.5 to 4.5. Debt grows by $200 million, but the equity falls by only $194 million, to $818 million. Where did the other $6 million go?
+2. Press "Start again" and go to "What each lender charges". On December 24, 2026 the three lenders with the first claim charged between 8.02% and 8.27%. How much more do the unsecured notes charge, and why?
+3. Choose "Quillmark Software". Which lender from the table above is missing?

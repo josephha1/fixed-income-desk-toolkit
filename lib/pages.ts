@@ -20,11 +20,15 @@ export const PAGES: Page[] = [
   { href: "/curve-lab", name: "Curve lab", group: "Labs", about: "Turn today's yields into zero and forward rates.", words: "zero curve forward rate 5y5y bootstrap discount factor" },
   { href: "/news", name: "News", group: "Read", about: "Headlines from official sources, checked again while you read.", words: "headlines federal reserve treasury press release calendar" },
   { href: "/brief", name: "Morning brief", group: "Read", about: "One page on the market. Every number shows its source.", words: "summary trade idea print daily" },
+  { href: "/lessons", name: "Lessons", group: "Learn", about: "Fourteen short days, from your first yield to a credit memo.", words: "course learn study beginner lesson day interview questions tutorial school" },
   { href: "/money", name: "Your money", group: "Learn", about: "See what a Treasury would pay you, and what could go wrong.", words: "savings calculator interest invest treasury bill inflation" },
   { href: "/trainer", name: "Trainer", group: "Learn", about: "Three short games with real yields: curve moves, candles and desk math.", words: "quiz game steepener flattener interview practice" },
   { href: "/glossary", name: "Glossary", group: "Learn", about: "Desk words in plain English, with today's numbers.", words: "definition meaning dictionary terms" },
   { href: "/methodology", name: "How it works", group: "Learn", about: "Every formula, assumption and data source.", words: "methodology formula source assumptions data" },
 ];
+
+/** True on the page itself and on the pages under it, such as a lesson under Lessons. */
+export const isWithin = (page: Page, path: string) => path === page.href || path.startsWith(`${page.href}/`);
 
 /** The tab title and the description that search engines and shared links show. */
 export function pageInfo(href: string) {

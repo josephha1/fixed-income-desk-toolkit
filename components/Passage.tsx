@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { use, useEffect, useLayoutEffect } from "react";
 import Logo from "./Logo";
 import { useMotion } from "@/lib/motion";
-import { PAGES } from "@/lib/pages";
+import { isWithin, PAGES } from "@/lib/pages";
 
 // The way from one page to the next. A mark on <html> says how far it is, and app/styles/shell.css draws it:
 //   cover    a deep green sheet sweeps up over the old page
@@ -40,7 +40,7 @@ function start(url: string, type: string) {
   // The way leads to the page that is on screen, or to a part of it. If the sheet was on its way to another page, it leaves.
   if (pathname === shown) { if (phase) leave(); return; }
   // Back and forward have no sheet: the page you know returns at once, at the place where you left it.
-  if (type === "traverse" || phase?.startsWith("cover") || (pathname !== "/" && !PAGES.some((p) => p.href === pathname))) return;
+  if (type === "traverse" || phase?.startsWith("cover") || (pathname !== "/" && !PAGES.some((p) => isWithin(p, pathname)))) return;
   const hidden = [...document.querySelectorAll("dialog.full")].some((d) => d.getClientRects().length > 0);
   headerTop = header();
   covering = new Promise((done) => { setTimeout(() => { covering = null; done(); }, hidden ? 0 : COVER); });

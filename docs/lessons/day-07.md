@@ -28,6 +28,10 @@ The checker cannot judge meaning. "The 2-year yields 5.04%", tied to the 10-year
 
 Read `check` in `analytics/number_check.py`, then `write_by_rules` in `analytics/brief.py`. The optional request to Claude is in `scripts/write_brief.py`. It runs only if the repository has a secret called `ANTHROPIC_API_KEY`, and each request costs money.
 
+## Your turn
+
+Write your own brief for today in three sentences: what moved, why it matters, and what could change the picture. Put one number in each. Then open the **Morning brief** and check your numbers against their sources.
+
 # Milestone 3: interview questions
 
 1. Tell me what happened in markets this week and why it matters for credit.

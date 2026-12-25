@@ -35,6 +35,6 @@ Open `analytics/curve_moves.py` and read `describe_move`. It measures both chang
 
 ## Try it
 
-1. Open the trainer, choose "Name the move", and get at least eight of the ten right.
-2. In the time machine, press "Explore this week", then find a bull flattener with the slider alone.
+1. Open the **Trainer**, choose "Name the move", and get at least eight of the ten right.
+2. In the **Time machine**, press "Explore this week", then find a bull flattener with the slider alone.
 3. Say out loud, in under 30 seconds, what the curve did in the past month.

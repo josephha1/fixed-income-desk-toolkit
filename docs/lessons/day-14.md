@@ -50,8 +50,8 @@ It downloads the official files again, rebuilds all of the roughly 14,700 candle
 
 ## Try it
 
-1. On the Chart desk, choose the 10-year yield and let one candle be a month. Find the longest hollow candle. Then read what [the Fed announced that month](https://www.federalreserve.gov/newsevents/pressreleases/monetary20081125b.htm).
-2. In the trainer, play "Read the candle".
+1. Open the **Chart desk**, choose the 10-year yield and let one candle be a month. Find the longest hollow candle. Then read what [the Fed announced that month](https://www.federalreserve.gov/newsevents/pressreleases/monetary20081125b.htm).
+2. Open the **Trainer** and play "Read the candle".
 3. Open **News** and pick a story. Then find the candle for that week. The headline tells you what happened, and the candle tells you how much the market cared.
 
 # Milestone 6: interview questions

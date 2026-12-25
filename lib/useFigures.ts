@@ -37,7 +37,7 @@ async function ask(pressed: boolean) {
   tell({ status: "checking" });
   try {
     // The address is relative, so the site also works from a subfolder.
-    const response = await fetch(new URL(pressed ? "api/market?now" : "api/market", document.baseURI), { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+    const response = await fetch(pressed ? "/api/market?now" : "/api/market", { cache: "no-store", signal: AbortSignal.timeout(20_000) });
     const answer = response.ok ? readMarket(await response.json(), SAVED) : null;
     if (!answer) throw new Error("The market answer was not readable");
     await opened();

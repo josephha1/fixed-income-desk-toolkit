@@ -1,5 +1,6 @@
 // What the search box can find, and how it picks the best matches.
 import { formatDate } from "./format";
+import { LESSONS } from "./lessonList";
 import type { Figure } from "./live";
 import { PAGES } from "./pages";
 
@@ -33,6 +34,7 @@ export function everything(figures: Figure[], words: Entry[] = []): Entry[] {
   return [
     ...PAGES.map((p) => ({ kind: "Page", name: p.name, note: p.about, href: p.href, words: p.words })),
     ...figures.map((f) => ({ kind: "Figure", name: f.name, note: formatDate(f.date), href: f.href, words: ALSO[f.name] ?? "yield interest rate government bond", value: f.value })),
+    ...LESSONS.map((l) => ({ kind: "Lesson", name: l.name, note: l.about, href: `/lessons/${l.slug}`, words: l.slug.replace("-", " ") })),
     ...words,
   ];
 }

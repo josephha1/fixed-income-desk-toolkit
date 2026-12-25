@@ -1,4 +1,5 @@
-/* Used on more than one page: the line chart and the slider */
+/* Used on more than one page */
+.pretitle { font: 13px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
 .glide-figure { position: relative; }
 
 /* Shared charts: the crosshair, dots and tooltip glide between readings */
@@ -64,7 +65,7 @@ i.candle.up::before { background: var(--now); }
 /* The round arrow */
 .ring { flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .ring-track { opacity: 0.35; stroke-width: 1.5; }
-.ring-draw { stroke: var(--ring, currentColor); stroke-width: 3; stroke-dasharray: 1; stroke-dashoffset: 1; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 0.4s ease-in; }
+.ring-draw { stroke: var(--ring, currentColor); stroke-width: 3; stroke-dasharray: 1 2; stroke-dashoffset: 1.01; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 0.4s ease-in; }
 :is(a, button):is(:hover, :focus-visible) .ring-draw { stroke-dashoffset: 0; }
 :is(a, button):is(:hover, :focus-visible) .ring-arrow { animation: fly 0.5s ease-in-out; }
 @keyframes fly { 45% { transform: translateX(14px); opacity: 0; } 46% { transform: translateX(-14px); opacity: 0; } }
@@ -72,6 +73,19 @@ i.candle.up::before { background: var(--now); }
 .ring-link span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1.5px no-repeat; padding-bottom: 3px; transition: background-size 0.4s ease-out; }
 .ring-link:is(:hover, :focus-visible) span { background-size: 100% 1.5px; }
 [data-still] :is(.ring-draw, .ring-link span) { transition: none; } [data-still] .ring-arrow { animation: none !important; }
+
+/* The index beside a long text, with a marker that flows down a thread as you read */
+.reading { position: sticky; top: 76px; align-self: start; display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 8px; padding-block: 22px; max-height: calc(100vh - 84px); overflow: hidden auto; scrollbar-width: none; font: 13px/1.5 var(--mono); }
+.reading ol { list-style: none; padding: 0; }
+.reading a { display: block; padding: 5px 12px; border-radius: 99px; text-decoration: none; }
+.reading a:hover { text-decoration: underline; } .reading a[aria-current] { font-weight: 700; }
+.reading svg { display: block; overflow: visible; } .reading path { fill: none; stroke: var(--rule); stroke-width: 2; }
+.reading circle { fill: var(--accent); stroke: var(--ink); stroke-width: 2.5; }
+@media (max-width: 960px) {
+  .reading { position: static; display: block; max-height: none; } .reading svg { display: none; }
+  .reading ol { display: flex; flex-wrap: wrap; gap: 6px; }
+  .reading a { display: grid; align-content: center; min-height: 44px; border: 1px solid var(--rule); }
+}
 
 /* The page for a broken link, and the page for a mistake in the code */
 .lost-links { display: flex; flex-wrap: wrap; gap: 20px 56px; padding-block: 64px 96px; }

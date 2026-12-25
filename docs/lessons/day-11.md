@@ -1,6 +1,6 @@
 # Day 11: what breaks first
 
-Open the **Stress test** tab.
+Open the **Deal lab** and choose the **Stress test** tab.
 
 ## Limits break in an order
 

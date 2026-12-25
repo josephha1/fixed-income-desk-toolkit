@@ -18,6 +18,12 @@ An **OAS** goes further and removes the value of a call option. This toolkit doe
 
 Read `risk_measures` and `z_spread` in `analytics/bonds.py`.
 
+## Try it
+
+1. Open the **Bond lab**. Choose "A US Treasury", then "One payment in 30 years". On December 24, 2026 their durations were 7.78 and 29.21. Why is the second so much higher?
+2. Choose "A company bond". Set "Yields change by" to 100, then to -100. The $10 million position loses $550,523 the first time and gains $593,508 the second time. Convexity explains the difference.
+3. Go to "Take out the rate risk" and find how much of the 10-year Treasury to sell short. Which risk do you still have?
+
 # Milestone 2: interview questions
 
 1. Yields rise 50 bp. Roughly what happens to a bond with a duration of 6, and why is the true loss a little smaller?

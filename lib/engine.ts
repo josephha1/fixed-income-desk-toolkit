@@ -18,7 +18,7 @@ export function startEngine(report: Report = () => {}): Promise<Engine> {
 }
 
 async function load(report: Report): Promise<Engine> {
-  const folder = new URL("engine/", document.baseURI).href;
+  const folder = new URL("/engine/", location.href).href;
   try {
     return await inBackground(`${folder}worker.mjs`, report);
   } catch {

@@ -15,3 +15,9 @@ Interest depends on debt, debt depends on cash flow, and cash flow depends on in
 ## The code
 
 Read `run_deal`. The tests check that the balance sheet balances every year, even in a severe stress.
+
+## Try it
+
+1. Open the **Deal lab**, choose "Cash flow" and press "Play the years". The debt falls from 5.5x to 2.5x EBITDA.
+2. Set "Cash sweep" to 0. The debt now ends at 3.8x, although the company earns the same. Which row shows where the cash went?
+3. Press "Start again" and choose "Sales fall short". The company repays debt every year, yet its leverage only goes from 5.5x to 5.2x. Why?

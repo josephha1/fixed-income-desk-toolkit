@@ -32,6 +32,12 @@ The New York Fed's model uses one input, the 10-year minus the 3-month. Its read
 
 If yields rise 50 bp over a year, the 10-year earns 5.10% carry and 0.27% roll-down, and loses 3.52% on price. The total is 1.85%. Its yield could rise 77 bp before the return reached zero, but only 8 bp before Treasury bills would have been better.
 
+## Try it
+
+1. Open **Projections** and set the first "How far ahead" to 3 years. On December 24, 2026 the 10-year went to 5.33% and the 2-year hardly moved. Does that make the curve steeper or flatter?
+2. Go to "What if you are right?" and press "Yields up 1 point". The 2-year still returns 4.03%, and the 30-year loses 7.61%. Which one would you own if you expect higher yields?
+3. Press "Nothing changes". Which bond earns the most now, and which risk does it pay you for?
+
 # Interview questions
 
 1. The curve implies higher yields in a year. Does the market expect yields to rise?

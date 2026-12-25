@@ -276,7 +276,7 @@ export default function ChartDesk({ data }: { data: DeskData }) {
         <div className="made">
           <p><i className="candle up" />{info.up}.<br /><i className="candle down" />{info.down}.</p>
           <p>Each candle covers one {period}. It opens at the last number before the {period} and closes at the last number in it. The thin line reaches the highest and the lowest of those numbers. {each}</p>
-          <p>Source: <a href={info.link} target="_blank" rel="noreferrer">{info.source}</a>. {points.length.toLocaleString("en-US")} numbers from {named(points[0].date)} to {named(points[points.length - 1].date)}. Recessions: National Bureau of Economic Research. <a href="daily.csv" download>Download the daily file</a>, with every Treasury yield, real yield and SOFR since 2006.</p>
+          <p>Source: <a href={info.link} target="_blank" rel="noreferrer">{info.source}</a>. {points.length.toLocaleString("en-US")} numbers from {named(points[0].date)} to {named(points[points.length - 1].date)}. Recessions: National Bureau of Economic Research. <a href="/daily.csv" download>Download the daily file</a>, with every Treasury yield, real yield and SOFR since 2006.</p>
         </div>
       </section>
 

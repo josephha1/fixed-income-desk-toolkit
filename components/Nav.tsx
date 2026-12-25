@@ -9,7 +9,7 @@ import { Ring } from "./RingLink";
 import { SearchButton } from "./Search";
 import { GROUPS, PICTURES } from "@/lib/groups";
 import { IMAGES, type ImageName } from "@/lib/images";
-import type { Group } from "@/lib/pages";
+import { isWithin, type Group } from "@/lib/pages";
 
 // How long the mouse has to rest, in milliseconds, before a panel opens, changes into the next one, or closes.
 // So a mouse that only passes by, or cuts a corner on its way into the panel, changes nothing.
@@ -84,7 +84,7 @@ export default function Nav() {
               <li key={group.name} data-group={group.name}
                 onBlur={(e) => { if (shown && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) later(null, CHANGE); }}>
                 <button type="button" aria-expanded={shown} aria-controls={`panel-${group.name}`}
-                  aria-current={group.pages.some((p) => p.href === path) || undefined}
+                  aria-current={group.pages.some((p) => isWithin(p, path)) || undefined}
                   onClick={() => show(shown && pressed.current ? null : group.name, true)}>
                   {group.name}<svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1.5 1.5L6 6L10.5 1.5" /></svg>
                 </button>
@@ -134,7 +134,7 @@ function Panel({ group, open, path, leave }: PanelProps) {
   const [at, setAt] = useState<string | null>(null); // the page someone points at
   const used = useRef(false); // no picture is loaded before the first look
   used.current ||= open;
-  const here = group.pages.find((p) => p.href === path) ?? group.pages[0];
+  const here = group.pages.find((p) => isWithin(p, path)) ?? group.pages[0];
 
   useEffect(() => {
     if (open) group.pages.forEach((p) => { new Image().src = IMAGES[PICTURES[p.href]].src; });

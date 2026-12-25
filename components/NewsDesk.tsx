@@ -34,7 +34,7 @@ const and = (names: string[]) => new Intl.ListFormat("en-US").format(names);
 
 /** Gets fresh news. The address is relative, so the site also works from a subfolder. */
 async function getNews(signal: AbortSignal): Promise<News> {
-  const response = await fetch(new URL("api/news", document.baseURI), { signal, cache: "no-store" });
+  const response = await fetch("/api/news", { signal, cache: "no-store" });
   if (!response.ok) throw new Error(`News answered ${response.status}`);
   const news = (await response.json()) as News;
   if (!Array.isArray(news.items) || !Array.isArray(news.sources) || Number.isNaN(Date.parse(news.checked))) throw new Error("News was not readable");

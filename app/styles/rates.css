@@ -3,7 +3,6 @@
   &[data-page] { gap: 0; }
   & > section:not(.hero) { position: relative; margin-inline: 0; padding-inline: var(--gutter); }
   section > *, .rt-guess > * { min-width: 0; }
-  .pretitle { font: 13px/1.5 var(--mono); text-transform: uppercase; letter-spacing: 0.06em; }
   .rt-title { font-weight: 800; font-size: clamp(40px, 5.2vw, 96px); line-height: 0.98; text-wrap: balance; }
   .rt-top { display: grid; grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); gap: 24px clamp(24px, 5vw, 88px); align-items: end; }
   .rt-top p { font-size: 19px; line-height: 1.45; max-width: 54ch; }
