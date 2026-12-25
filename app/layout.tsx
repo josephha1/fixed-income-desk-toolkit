@@ -12,14 +12,19 @@ import Ticker from "@/components/Ticker";
 import news from "@/data/news.json";
 import "./globals.css";
 import "./styles/shell.css";
+import "./styles/loader.css";
 import "./styles/shared.css";
 import "./styles/home.css";
 import "./styles/rates.css";
+import "./styles/charts.css";
 import "./styles/time.css";
 import "./styles/deal.css";
 import "./styles/bonds.css";
-import "./styles/words.css";
+import "./styles/news.css";
+import "./styles/brief.css";
+import "./styles/credit.css";
 import "./styles/outlook.css";
+import "./styles/money.css";
 
 // No automatic fallback font: it would be a resized Arial.
 const syne = Syne({ subsets: ["latin"], variable: "--syne", adjustFontFallback: false });

@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { describeMove, FIGURES } from "@/lib/live";
+import { describeMove } from "@/lib/live";
 import { formatDate } from "@/lib/format";
 import { animateWhileVisible, useMotion, useReveal } from "@/lib/motion";
+import { useFigures } from "@/lib/useFigures";
 
 type Ball = { x: number; y: number; vx: number; vy: number; r: number; held: boolean };
 
@@ -12,6 +13,7 @@ type Ball = { x: number; y: number; vx: number; vy: number; r: number; held: boo
 export default function LiveField() {
   const list = useRef<HTMLUListElement>(null);
   const moving = useMotion();
+  const figures = useFigures();
   useReveal(list);
 
   useEffect(() => {
@@ -133,7 +135,7 @@ export default function LiveField() {
 
   return (
     <ul className="field-live" ref={list} aria-label="Latest market figures">
-      {FIGURES.map((f, i) => (
+      {figures.map((f, i) => (
         <li key={f.name}>
           <Link className={`bubble${i === 1 ? " loud" : ""}`} href={f.href} title={`${f.name}, ${formatDate(f.date)}`}>
             <span>{f.name}</span><b>{f.value}</b>{f.move != null && <em>{describeMove(f.move)}</em>}

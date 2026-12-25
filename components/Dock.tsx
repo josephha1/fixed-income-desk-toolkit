@@ -5,9 +5,10 @@ import { usePathname } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import MotionButton from "./MotionButton";
 import { formatDate } from "@/lib/format";
-import { describeMove, FIGURES } from "@/lib/live";
+import { describeMove } from "@/lib/live";
 import { animateWhileVisible, useMotion } from "@/lib/motion";
 import { safeLink, SOURCES, type News, type NewsItem } from "@/lib/news";
+import { useFigures } from "@/lib/useFigures";
 
 const FIVE_MINUTES = 300_000;
 const TURN = 7000; // how long each figure or headline stays
@@ -59,6 +60,7 @@ function inUse(dock: HTMLElement, held: boolean) {
 export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
   const path = usePathname();
   const moving = useMotion();
+  const figures = useFigures();
   const box = useRef<HTMLElement>(null);
   const [state, setState] = useState<Saved | null>(null); // null until the browser's memory has been read
   const [news, setNews] = useState(snapshot);
@@ -211,7 +213,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
 
   if (!state) return null;
   // Even turns are figures, odd turns are headlines.
-  const figure = FIGURES[Math.floor(turn / 2) % FIGURES.length];
+  const figure = figures[Math.floor(turn / 2) % figures.length];
   const story = turn % 2 && news.length ? news[Math.floor(turn / 2) % news.length] : null;
   const live = story != null && reached.includes(story.source);
   const source = SOURCES.find((s) => s.id === story?.source)?.name ?? story?.source;

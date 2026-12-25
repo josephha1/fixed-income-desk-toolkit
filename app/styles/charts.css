@@ -1,0 +1,3 @@
+/* Chart desk */
+:where(main[data-page="charts"]) {
+}
