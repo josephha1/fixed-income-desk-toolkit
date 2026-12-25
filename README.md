@@ -1,5 +1,7 @@
 # Fixed Income Desk Toolkit
 
+[![Tests](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/tests.yml) [![Update market data](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/update-data.yml/badge.svg)](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/update-data.yml)
+
 An educational website about rates, bonds and leveraged finance. You can read the Treasury curve, chart 20 years of yields as candles, follow official news, price a bond, compare bonds with their peers, and build a buyout and stress it. Market yields come from official sources. The companies and corporate bonds are made up.
 
 Python does the finance, and Next.js draws the pages.
