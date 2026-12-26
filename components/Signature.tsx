@@ -1,5 +1,5 @@
 import Logo from "./Logo";
-import { OWNER } from "@/lib/owner";
+import { SITE } from "@/lib/site";
 
 /** The small line at the bottom of every page: logo, copyright and name. */
 export default function Signature() {
@@ -7,8 +7,8 @@ export default function Signature() {
     <p className="signature">
       <Logo size={24} />
       <span>
-        © 2026{" "}
-        {OWNER.linkedin ? <a href={OWNER.linkedin} target="_blank" rel="noreferrer">{OWNER.name}</a> : OWNER.name}
+        © {SITE.year}{" "}
+        {SITE.linkedin ? <a href={SITE.linkedin} target="_blank" rel="noreferrer">{SITE.name}</a> : SITE.name}
       </span>
     </p>
   );

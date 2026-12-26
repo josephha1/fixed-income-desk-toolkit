@@ -10,6 +10,7 @@ import { SearchButton } from "./Search";
 import { GROUPS, PICTURES } from "@/lib/groups";
 import { IMAGES, type ImageName } from "@/lib/images";
 import { isWithin, type Group } from "@/lib/pages";
+import { SITE } from "@/lib/site";
 
 // How long the mouse has to rest, in milliseconds, before a panel opens, changes into the next one, or closes.
 // So a mouse that only passes by, or cuts a corner on its way into the panel, changes nothing.
@@ -73,7 +74,7 @@ export default function Nav() {
     <header className={`topbar${small ? " small" : ""}${open ? " open" : ""}`} ref={bar}
       onPointerOver={point} onPointerLeave={(e) => { if (e.pointerType !== "touch") later(null, CLOSE); }}>
       <div className="grounds" aria-hidden="true"><span className="strip" /><span className="ground" /></div>
-      <Link href="/" className="mark" aria-current={current("/")} onClick={leave}><Logo size={30} /><span>Desk Toolkit</span></Link>
+      <Link href="/" className="mark" aria-current={current("/")} onClick={leave}><Logo size={30} /><span>{SITE.siteName}</span></Link>
 
       <nav aria-label="Main">
         <ul>
@@ -105,7 +106,7 @@ export default function Nav() {
       <dialog className="full menu" ref={menu} aria-label="All pages">
         <div className="full-inside">
           <div className="full-top">
-            <Link href="/" className="mark" onClick={leave}><Logo size={30} /><span>Desk Toolkit</span></Link>
+            <Link href="/" className="mark" onClick={leave}><Logo size={30} /><span>{SITE.siteName}</span></Link>
             <button type="button" className="full-close" onClick={() => menu.current?.close()}>Close</button>
           </div>
           <nav aria-label="All pages">

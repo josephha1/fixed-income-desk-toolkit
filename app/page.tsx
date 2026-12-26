@@ -17,6 +17,7 @@ import { IMAGES, type ImageName } from "@/lib/images";
 import { LESSONS } from "@/lib/lessonList";
 import { CHAPTERS, LENGTHS } from "@/lib/lessons";
 import { PAGES } from "@/lib/pages";
+import { SITE } from "@/lib/site";
 import { longDate, monthOf } from "@/lib/stories";
 
 const today = longDate(latest.date);
@@ -117,9 +118,10 @@ const USED: ImageName[] = ["towers", "floor", "hidden", "ticker", "treasury", "c
 export default function Home() {
   return (
     <>
-      <Hero title={"Price it.\nStress it.\nDefend it."} image="towers" petals={14}>
-        A working fixed income desk in your browser, built on official market data.
+      <Hero title={SITE.headline} image="towers" petals={14}>
+        {SITE.introduction}
       </Hero>
+      {SITE.notice && <p className="notice">{SITE.noticeLink ? <a href={SITE.noticeLink} target="_blank" rel="noreferrer">{SITE.notice}</a> : SITE.notice}</p>}
       <Stories slides={storySlides()} />
       <section className="close" aria-labelledby="close">
         <div className="close-top">

@@ -11,6 +11,7 @@ import SkipLink from "@/components/SkipLink";
 import Ticker from "@/components/Ticker";
 import news from "@/data/news.json";
 import { ADDRESS } from "@/lib/address";
+import { SITE } from "@/lib/site";
 import { topStories, type NewsItem } from "@/lib/news";
 import "./globals.css";
 import "./styles/shell.css";
@@ -39,10 +40,10 @@ const jetbrains = JetBrains_Mono({ subsets: ["latin"], variable: "--jetbrains", 
 
 export const metadata: Metadata = {
   metadataBase: new URL(ADDRESS),
-  title: { default: "Fixed Income Desk Toolkit", template: "%s | Desk Toolkit" },
+  title: { default: SITE.title, template: `%s | ${SITE.siteName}` },
   description: "Chart 20 years of Treasury yields, price a bond, stress a buyout and follow official market news. Free, in your browser, on official data.",
   alternates: { canonical: "./" }, // without the settings that a lab adds to its address
-  openGraph: { siteName: "Fixed Income Desk Toolkit", type: "website", locale: "en_US" },
+  openGraph: { siteName: SITE.title, type: "website", locale: "en_US" },
   twitter: { card: "summary_large_image" },
 };
 export const viewport: Viewport = { themeColor: "#06291c" };

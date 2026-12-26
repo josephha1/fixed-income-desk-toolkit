@@ -6,6 +6,9 @@
   :is(.close, .reasons, .latest, .pool) h2 { font-weight: 800; font-size: clamp(42px, 6.5vw, 118px); line-height: 0.94; text-wrap: balance; }
   .close h2 { font-size: clamp(52px, 8.4vw, 148px); }
 
+  /* The notice from EDIT-THE-SITE.json, between the title and the stories */
+  .notice { max-width: none; margin: 0; padding: 26px var(--gutter); background: var(--accent); color: var(--ink); font: 600 20px/1.35 var(--display); text-align: center; text-wrap: balance; }
+
   /* Today's stories: a slide show as tall as the screen under the navigation */
   .stories { position: relative; overflow: clip; background: var(--ink); padding-bottom: var(--tuck); }
   .deck { display: grid; touch-action: pan-y; }

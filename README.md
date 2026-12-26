@@ -2,6 +2,8 @@
 
 [![Tests](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/tests.yml) [![Update market data](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/update-data.yml/badge.svg)](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/update-data.yml)
 
+**Putting the site online or changing it? Start with the [PROCESS GUIDE](PROCESS%20GUIDE.md).** Everyday changes, such as the name or the headline, are in [EDIT-THE-SITE.json](EDIT-THE-SITE.json).
+
 An educational website about rates, bonds and leveraged finance. You can read the Treasury curve, chart 20 years of yields as candles, follow official news, price a bond, compare bonds with their peers, and build a buyout and stress it. Market yields come from official sources. The companies and corporate bonds are made up.
 
 Python does the finance, and Next.js draws the pages.
@@ -149,6 +151,6 @@ The numbers on the site refresh in two ways. While someone reads, the site asks 
 3. Choose Deploy. No page needs a key. `.env.example` lists the one optional key, for a morning brief written by Claude.
 4. In GitHub, open Actions and check that "Update market data" is enabled. Vercel builds the site again after each push, so new data appears without extra work.
 
-Vercel tells the build its own address, so shared links, the site map and search engines get the right one. If you add your own domain, build once more.
+Vercel tells the build its own address, so shared links, the site map and search engines get the right one. If you add your own domain, put it in `EDIT-THE-SITE.json`. The [PROCESS GUIDE](PROCESS%20GUIDE.md) has every step, with prices.
 
 If the repo is private and the Vercel project is on the free Hobby plan, [Vercel only deploys commits written by the project owner](https://vercel.com/docs/git#deploying-private-git-repositories). The data job commits as a bot, so its updates would not go live. Make the repo public, or use a paid plan and check that bot commits deploy.

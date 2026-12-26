@@ -3,13 +3,14 @@ import Guilloche from "./Guilloche";
 import MotionButton from "./MotionButton";
 import Signature from "./Signature";
 import { GROUPS } from "@/lib/groups";
+import { SITE } from "@/lib/site";
 
 /** The end of every page: a map of the whole site, where the data comes from, and the signature. */
 export default function Footer() {
   return (
     <footer className="floor">
       <Guilloche petals={16} color="#b7e32e" />
-      <strong className="floor-name">Desk Toolkit</strong>
+      <strong className="floor-name">{SITE.siteName}</strong>
       <nav className="site-map" aria-label="Site map">
         {GROUPS.map((group) => (
           <section key={group.name}>
