@@ -127,6 +127,11 @@
   .reasons [open] .way-in > * { animation: home-rise 0.6s ease-out 0.2s both; }
   .reasons [open] .way-in > :nth-child(3) { animation-delay: 0.28s; } .reasons [open] .way-in > :nth-child(4) { animation-delay: 0.36s; }
 
+  /* The daily email: a letter on the deep green. The letter itself is in letter.css */
+  .join { position: relative; margin-top: -120px; padding: 120px var(--gutter) 260px; background: var(--ink); color: #fff; border-radius: 62% 38% 0 0 / 110px 44px 0 0; }
+  .join-say :focus-visible, .letter-note :focus-visible { outline-color: var(--accent); }
+  .join-say p, .letter-note { color: #dcebe0; }
+
   /* Newest headlines: type only, each one further in than the last */
   .latest { position: relative; margin-top: -150px; padding: 150px var(--gutter) 130px; background: var(--note); border-radius: 0 100% 0 0 / 0 150px 0 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 40px 64px; align-items: start; }
   .latest-top { display: grid; justify-items: start; gap: 22px; }
@@ -225,6 +230,7 @@
     .way, .reasons details:nth-of-type(even) .way { grid-template-columns: minmax(0, 1fr); padding-bottom: 30px; }
     .reasons details:nth-of-type(n) figure { order: 0; }
     .way-in p { font-size: 17px; }
+    .join { margin-top: -64px; padding: 76px var(--gutter) 150px; border-radius: 62% 38% 0 0 / 56px 26px 0 0; }
     .latest h2 { font-size: clamp(36px, 11vw, 74px); }
     .read { min-height: 6.2em; }
     .latest { margin-top: -72px; padding: 104px var(--gutter) 96px; border-radius: 0 100% 0 0 / 0 72px 0 0; }

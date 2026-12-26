@@ -2,7 +2,7 @@
 
 /* --nav-height is the space the small header takes. Sticky parts of a page should use top: var(--nav-height).
    --arc is the depth of the curved edge that the title pool, the sheets and the header panel share. */
-:root { --nav-height: 72px; --arc: 64px; --panel: min(500px, calc(100dvh - 144px)); --line: #6fae92; --soft: #a9c6b6; }
+:root { --nav-height: 72px; --arc: 64px; --panel: min(570px, calc(100dvh - 144px)); --line: #6fae92; --soft: #a9c6b6; }
 html { scroll-padding-top: calc(var(--nav-height) + 10px); }
 .index figure, .dials, .lead-story { top: var(--nav-height); }
 .index figure { height: calc(100vh - var(--nav-height)); }

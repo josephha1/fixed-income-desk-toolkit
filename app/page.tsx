@@ -1,5 +1,6 @@
 import Hero from "@/components/Hero";
 import HomeFigures from "@/components/HomeFigures";
+import Join from "@/components/Join";
 import Reasons, { type Reason } from "@/components/Reasons";
 import Reveal from "@/components/Reveal";
 import RingLink, { Ring } from "@/components/RingLink";
@@ -16,6 +17,7 @@ import * as home from "@/lib/home";
 import { IMAGES, type ImageName } from "@/lib/images";
 import { LESSONS } from "@/lib/lessonList";
 import { CHAPTERS, LENGTHS } from "@/lib/lessons";
+import { letterOpen } from "@/lib/letter/settings";
 import { PAGES } from "@/lib/pages";
 import { SITE } from "@/lib/site";
 import { longDate, monthOf } from "@/lib/stories";
@@ -141,6 +143,7 @@ export default function Home() {
         <HomeFigures figures={home.figures} />
       </section>
       <Reasons reasons={reasons} />
+      <Join open={letterOpen()} />
       <section className="latest" aria-labelledby="latest">
         <div className="latest-top">
           <Words id="latest">Read these first</Words>

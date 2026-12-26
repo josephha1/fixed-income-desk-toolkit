@@ -21,9 +21,11 @@ export const PAGES: Page[] = [
   { href: "/paper-desk", name: "Paper desk", group: "Labs", about: "Put on a curve trade with play money and follow it with every close.", words: "paper trading simulator steepener flattener butterfly profit loss carry roll-down short position book P&L" },
   { href: "/news", name: "News", group: "Read", about: "Headlines from official sources, checked again while you read.", words: "headlines federal reserve treasury press release calendar" },
   { href: "/brief", name: "Morning brief", group: "Read", about: "One page on the market. Every number shows its source.", words: "summary trade idea print daily" },
+  { href: "/letter", name: "Daily email", group: "Read", about: "The market in two minutes before the opening bell, with a quiz.", words: "newsletter subscribe sign up inbox mail morning letter" },
   { href: "/lessons", name: "Lessons", group: "Learn", about: "Fourteen short days, from your first yield to a credit memo.", words: "course learn study beginner lesson day interview questions tutorial school" },
   { href: "/money", name: "Your money", group: "Learn", about: "See what a Treasury would pay you, and what could go wrong.", words: "savings calculator interest invest treasury bill inflation" },
   { href: "/trainer", name: "Trainer", group: "Learn", about: "Name curve moves, read candles, do desk math and practice an interview.", words: "quiz game steepener flattener interview questions practice clock" },
+  { href: "/quiz", name: "Daily quiz", group: "Learn", about: "Three quick questions a day. Keep your run going.", words: "question streak game test today practice" },
   { href: "/glossary", name: "Glossary", group: "Learn", about: "Desk words in plain English, with today's numbers.", words: "definition meaning dictionary terms" },
   { href: "/methodology", name: "How it works", group: "Learn", about: "Every formula, assumption and data source.", words: "methodology formula source assumptions data" },
 ];

@@ -14,5 +14,5 @@ export const GROUPS = (Object.keys(LINES) as Group[]).map((name) => ({ name, lin
 export const PICTURES: Record<string, ImageName> = {
   "/rates": "treasury", "/charts": "ticker", "/time-machine": "floor", "/credit": "offices", "/projections": "boardroom",
   "/deal-lab": "chrysler", "/bond-lab": "bills", "/relative-value": "floorToday", "/curve-lab": "towers", "/paper-desk": "floor",
-  "/lessons": "hidden", "/money": "coins", "/trainer": "floor", "/glossary": "newspaper", "/methodology": "offices",
+  "/letter": "newspaper", "/lessons": "hidden", "/money": "coins", "/trainer": "floor", "/quiz": "ticker", "/glossary": "newspaper", "/methodology": "offices",
 };

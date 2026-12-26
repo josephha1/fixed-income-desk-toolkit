@@ -94,6 +94,7 @@ export default function Nav() {
             );
           })}
           <li><Link href="/brief" aria-current={current("/brief")} onClick={leave}>Morning brief</Link></li>
+          <li><Link href="/letter" aria-current={current("/letter")} onClick={leave}>Daily email</Link></li>
         </ul>
       </nav>
       <SearchButton />

@@ -31,6 +31,8 @@ import "./styles/credit.css";
 import "./styles/outlook.css";
 import "./styles/money.css";
 import "./styles/lessons.css";
+import "./styles/letter.css";
+import "./styles/quiz.css";
 import "./styles/live.css";
 
 // No automatic fallback font: it would be a resized Arial.

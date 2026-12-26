@@ -1,0 +1,104 @@
+/* The daily email: the section that collects addresses (home and /letter), what is inside, the example, and the page that confirms */
+:where(main:is([data-page="home"], [data-page="letter"])) {
+  .join { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(32px, 6vw, 104px); align-items: start; margin-inline: 0; scroll-margin-top: var(--nav-height); }
+  .join > * { min-width: 0; }
+  .join-say { display: grid; justify-items: start; gap: 22px; padding-top: 56px; }
+  .join-say h2 { font-weight: 800; font-size: clamp(40px, 5.2vw, 92px); line-height: 0.95; text-wrap: balance; }
+  .join-say p { max-width: 40ch; font-size: 19px; line-height: 1.45; }
+  .join-say .ring-link { min-height: 48px; }
+
+  /* A sheet of paper that stands in an envelope. When the address is sent it slides in, and comes out again if something went wrong */
+  .letter { position: relative; isolation: isolate; width: 100%; max-width: 720px; justify-self: end; }
+  .letter-sheet { position: relative; z-index: -1; margin: 0 5%; padding: 24px 30px 56px; background: #fff; color: var(--ink); border: 2px solid var(--ink); border-radius: 26px 60px 0 0; transition: transform 0.7s cubic-bezier(0.6, 0, 0.2, 1); }
+  .letter-sheet p { font: 14px/1.5 var(--mono); color: var(--quiet); }
+  .letter-sheet ul { display: flex; flex-wrap: wrap; gap: 4px 22px; margin-top: 8px; padding: 0; list-style: none; font: 700 clamp(18px, 1.5vw, 22px)/1.3 var(--display); letter-spacing: -0.03em; }
+  .letter .envelope { margin-top: -34px; transition: transform 0.7s var(--float); }
+  .closed .letter-sheet { transform: translateY(calc(100% - 20px)); }
+  .closed .envelope { transform: translateY(-34px) rotate(-1.2deg); }
+  .letter-note { margin-top: 18px; padding-inline: 5%; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
+  .letter-note a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+
+  .envelope { position: relative; padding: 30px clamp(20px, 4vw, 48px) 48px; background: var(--note); color: var(--ink); border: 2px solid var(--ink); border-radius: 20px 20px 44px 44px; overflow: clip; }
+  /* The striped edge of a letter by air */
+  .envelope::after { content: ""; position: absolute; inset: auto 0 0; height: 14px; background: repeating-linear-gradient(115deg, var(--ink) 0 18px, var(--note) 18px 30px, var(--accent) 30px 48px, var(--note) 48px 60px); border-top: 2px solid var(--ink); }
+  .envelope-from { display: flex; align-items: center; gap: 12px; min-height: 44px; font: 700 18px/1.2 var(--display); letter-spacing: -0.03em; }
+  .envelope-from .logo:not(.plain) :is(.h, .rise) { stroke: #5f7f00; }
+  .stamp { position: absolute; top: 22px; right: clamp(16px, 3vw, 34px); width: 190px; overflow: visible; pointer-events: none; }
+  .stamp-paper { fill: var(--accent); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+  .stamp-frame { fill: none; stroke: var(--ink); stroke-width: 1.2; }
+  .stamp text { font: 500 15px var(--mono); letter-spacing: -0.04em; fill: var(--ink); }
+  .stamp-candle path { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; } .stamp-candle rect { fill: var(--note); stroke: var(--ink); stroke-width: 2.5; transition: fill 0.25s; }
+  .stamp-candle.filled rect { fill: var(--ink); }
+  .postmark { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; transform: rotate(-9deg); transform-origin: 0 61px; animation: letter-strike 0.4s cubic-bezier(0.5, 0, 0.9, 0.6) 0.25s both; }
+  .postmark text { stroke: none; }
+
+  .envelope-to { padding-top: 58px; }
+  .join form { display: grid; justify-items: start; }
+  .join label { font: 14px/1.5 var(--mono); margin-bottom: 8px; }
+  .join input[type="email"] { width: 100%; min-height: 58px; padding: 6px 2px; font: 600 clamp(19px, 2.1vw, 30px)/1.3 var(--body); color: var(--ink); background: none; border: 0; border-bottom: 2.5px solid var(--ink); border-radius: 0; opacity: 1; }
+  .join input[type="email"]:focus-visible { outline-offset: 2px; border-radius: 6px; }
+  .join input[aria-invalid] { border-bottom-style: dashed; }
+  .join input:disabled { border-bottom-style: dashed; }
+  .says { min-height: 58px; padding: 12px 0 14px; font-size: 16px; line-height: 1.35; font-weight: 600; }
+  .envelope .btn { min-height: 52px; padding-inline: 28px; }
+  .envelope .btn.primary { border: 2px solid var(--ink); font-size: 16px; }
+  .envelope .btn:disabled { opacity: 1; background: none; border-style: dashed; color: var(--quiet); transform: none; }
+  .envelope .btn[aria-disabled="true"] { cursor: progress; background: var(--ink); color: var(--paper); }
+  .envelope noscript p { margin-top: 14px; }
+
+  .sent h3 { margin: 0 0 14px; font: 800 clamp(32px, 3.6vw, 56px)/1 var(--display); letter-spacing: -0.03em; }
+  .sent p { max-width: 52ch; font-size: 17px; } .sent p b { overflow-wrap: anywhere; } .sent p + p { margin-top: 8px; } .sent .btn { margin-top: 20px; }
+  :is(.sent h3, .confirm h1):focus { outline: 0; box-shadow: none; }
+  html:not([data-still]) & .sent > * { animation: rise 0.5s ease-out 0.15s both; }
+
+  /* The page behind the link in the first message: one large letter on the desk */
+  .confirm { display: grid; justify-items: center; padding-block: clamp(36px, 7vh, 88px) 40px; }
+  .confirm .envelope { width: 100%; max-width: 860px; padding-bottom: 62px; }
+  .confirm .envelope-to { display: grid; justify-items: start; gap: 22px; padding-top: clamp(70px, 9vh, 110px); }
+  .confirm h1 { font-size: clamp(38px, 6vw, 84px); max-width: 12ch; } .confirm p:not(.envelope-from) { max-width: 54ch; font-size: 18px; }
+
+  @media (max-width: 960px) {
+    .join { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+    .join-say { padding-top: 0; } .join-say p { font-size: 17px; } .letter { justify-self: start; }
+  }
+  @media (max-width: 600px) {
+    .letter-sheet { margin-inline: 3%; padding: 18px 20px 50px; border-radius: 22px 44px 0 0; }
+    .envelope { padding: 20px 20px 40px; } .stamp { width: 148px; top: 16px; right: 14px; }
+    .envelope-to { padding-top: 52px; } .confirm .envelope-to { padding-top: 74px; }
+    .envelope .btn.primary { width: 100%; padding-inline: 8px; } .says { min-height: 74px; }
+  }
+  @media (max-width: 359px) { .envelope { padding-inline: 14px; } .envelope-from { gap: 7px; font-size: 16px; } .envelope .btn.primary { font-size: 14px; } .stamp { width: 124px; } }
+  [data-still] & :is(.letter-sheet, .envelope, .stamp-candle rect) { transition: none; } [data-still] & .postmark { animation: none; }
+}
+@keyframes letter-strike { from { opacity: 0; scale: 1.7; } }
+
+/* On its own page the letter lies on a lime desk */
+:where(main[data-page="letter"]) {
+  .join { padding: clamp(48px, 7vw, 96px) var(--gutter) clamp(56px, 8vw, 110px); background: var(--accent); border-radius: 120px 40px 150px 40px / 90px 40px 110px 40px; margin-inline: calc(var(--gutter) / 2); }
+  .inside { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 48px clamp(32px, 6vw, 104px); align-items: start; padding-top: 48px; }
+  .inside > * { min-width: 0; }
+  .inside-list { position: sticky; top: calc(var(--nav-height) + 24px); }
+  .inside h2 { font-weight: 800; font-size: clamp(40px, 4.8vw, 84px); line-height: 0.95; }
+  .inside ol { list-style: none; margin: 30px 0 26px; padding: 0; }
+  .inside li { padding: 16px 0 18px; border-top: 2px solid var(--ink); }
+  .inside h3 { margin: 0 0 4px; font: 700 clamp(22px, 2vw, 30px)/1.1 var(--display); letter-spacing: -0.03em; } .inside li p { font-size: 17px; }
+  .inside figure { scroll-margin-top: calc(var(--nav-height) + 16px); }
+  .inside figcaption { margin-bottom: 12px; font: 14px/1.5 var(--mono); color: var(--quiet); }
+  .inside iframe { display: block; width: 100%; height: min(1180px, 150vh); background: #fff; border: 2px solid var(--ink); border-radius: 26px 60px 26px 26px; }
+  @media (max-width: 960px) {
+    .join { border-radius: 60px 28px 70px 28px / 46px 28px 56px 28px; margin-inline: 0; }
+    .inside { grid-template-columns: minmax(0, 1fr); padding-top: 24px; } .inside-list { position: static; }
+    .inside iframe { height: 82svh; min-height: 480px; border-radius: 22px 40px 22px 22px; }
+  }
+}
+/* Privacy: one column to read */
+:where(main[data-page="privacy"]) {
+  .privacy { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 20px clamp(32px, 6vw, 104px); align-items: start; padding-block: clamp(40px, 8vh, 96px) 40px; }
+  .privacy h1 { font-size: clamp(44px, 5.2vw, 100px); }
+  .privacy-top p { margin-top: 20px; font-size: 19px; line-height: 1.45; max-width: 40ch; } .privacy-top .date { font: 14px/1.5 var(--mono); color: var(--quiet); }
+  .privacy section { padding: 20px 0 30px; border-top: 2px solid var(--ink); }
+  .privacy h2 { font-size: clamp(24px, 2.2vw, 34px); }
+  .privacy section :is(p, ul) { margin-top: 12px; max-width: 66ch; font-size: 17px; } .privacy ul { padding-left: 20px; } .privacy li + li { margin-top: 6px; }
+  @media (min-width: 961px) { .privacy-top { position: sticky; top: calc(var(--nav-height) + 24px); } }
+  @media (max-width: 960px) { .privacy { grid-template-columns: minmax(0, 1fr); } }
+}
