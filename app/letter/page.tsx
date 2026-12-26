@@ -10,9 +10,9 @@ import { pageInfo } from "@/lib/pages";
 export const metadata: Metadata = pageInfo("/letter");
 
 const INSIDE = [
-  ["Yesterday’s yields", "What the US government paid to borrow at the last close."],
+  ["The latest yields", "What the US government paid to borrow at the last close."],
   ["What changed", "How far yields moved since the day before, in plain words."],
-  ["Today’s dates", "What is on the calendar that can move bonds."],
+  ["Today’s dates", "What is on the calendar and can move bonds."],
   ["Three headlines", "From official offices. Each one opens at its source."],
   ["One quick question", "Tap an answer in the email. The site tells you at once if it was right, and why."],
 ];
@@ -22,7 +22,7 @@ export default function Page() {
   const example = sampleLetter().replace(/<head[^>]*>/i, (head) => `${head}<base target="_blank">`);
   return (
     <>
-      <Hero title={"Two minutes\nto the bell."} image="newspaper">
+      <Hero title={"Two minutes,\nthen the bell."} image="newspaper">
         The bond market in one short email, every morning that the New York stock market opens.
       </Hero>
       <Join open={letterOpen()} example="#example" />

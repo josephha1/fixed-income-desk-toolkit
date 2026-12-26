@@ -56,7 +56,12 @@ export default function QuickQuiz() {
       setAt(link ? 0 : first < 0 ? cards.length : first);
       return day;
     };
-    let day = deal(fromEmail());
+    const link = fromEmail();
+    let day = deal(link);
+    // The answer was given in the email, so on a small screen the page goes straight to what it says about it
+    if (link) requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (told.current && told.current.getBoundingClientRect().bottom > innerHeight) told.current.scrollIntoView({ block: "nearest" });
+    }));
     // A page left open overnight gets the new quiz when someone comes back to it
     const back = () => { if (document.visibilityState === "visible" && inNewYork(Date.now()).day !== day) day = deal(null); };
     const elsewhere = (e: StorageEvent) => { if (e.key === "daily-quiz") setSaved(load()); }; // another tab
@@ -182,7 +187,7 @@ function Run({ saved, table, kept }: { saved: Saved; table: Table | null; kept: 
     <div className="days">
       <div className="days-say">
         <p>{run ? <><b>{run}</b> {run === 1 ? "day" : "days"} in a row</> : "Start a run today"}</p>
-        <p>{words}{!kept && " Your browser does not let this page keep your days, so they last for this visit only."}</p>
+        <p>{kept ? words : "Your browser does not let this page keep your days, so they last for this visit only."}</p>
       </div>
       <div className="days-row" role="img" aria-label={`The last ${DAYS} days as candles. Days finished: ${days.filter((d) => d.score != null).length}. Each finished day is one step up from the day before. A candle is as full as the share of answers that were right.`}>
         {days.map(({ day, score }, i) => {

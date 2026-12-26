@@ -4,7 +4,7 @@ import { letterSettings, type Settings } from "@/lib/letter/settings";
 import { newestFacts } from "@/lib/letter/today";
 import { same } from "@/lib/letter/token";
 import { writeLetter } from "@/lib/letter/write";
-import { stocksOpen } from "@/lib/marketDays";
+import { bondDayBefore, stocksOpen } from "@/lib/marketDays";
 import { SITE } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
@@ -15,7 +15,8 @@ const LAST_TRY = "08:40"; // vercel.json starts us at about 7:15, 7:45, 8:15 and
 
 /**
  * Vercel's timer calls this on weekday mornings. Whichever call comes first sends the email, and the others see that it is
- * out. At any other time, such as after "Run Schedule" in the evening, one test copy goes to the owner and nobody else.
+ * out. On days the market is closed nothing goes out. At any other time, such as after "Run Schedule" in the evening, one test
+ * copy goes to the owner and nobody else.
  */
 export async function GET(request: Request) {
   const settings = letterSettings(), shown = request.headers.get("authorization") ?? "";
@@ -24,11 +25,18 @@ export async function GET(request: Request) {
 
   const { day, time } = inNewYork(Date.now());
   try {
-    if (!stocksOpen(day) || time < FROM || time >= UNTIL) {
+    const morning = time >= FROM && time < UNTIL;
+    if (morning && !stocksOpen(day)) return Response.json({ result: "The stock market is closed today, so nothing was sent", day });
+    if (!morning) {
       await sendTest(settings, day, time);
       return Response.json({ result: "A test copy went to the owner", day });
     }
-    const result = await sendToAll(settings, SITE.siteName, day, async () => writeLetter(await newestFacts(day, settings.postal)));
+    const result = await sendToAll({ ...settings, patient: true }, SITE.siteName, day, async () => {
+      const facts = await newestFacts(day, settings.postal);
+      // Old numbers wait for the next try. The last try sends them, and the email then says that they are old
+      if (facts.market.latest.date < bondDayBefore(day) && time < LAST_TRY) throw new Error("The Treasury's newest numbers are not here yet. The next try will look again");
+      return writeLetter(facts);
+    });
     console.log(`Daily email ${day}: ${result}`);
     return Response.json({ result, day });
   } catch (error) {
@@ -45,6 +53,6 @@ async function sendTest(settings: Settings, day: string, time: string) {
 }
 
 function warn(settings: Settings, day: string, reason: string) {
-  const text = `The daily email of ${day} did not go out after four tries. The last answer was: ${reason}. "PROCESS GUIDE.md" says what to check.`;
-  return sendOne(settings, SITE.siteName, settings.replyTo, { subject: "The daily email did not go out", text, html: `<p>${text.replace(/[<&]/g, " ")}</p>` }, `warning ${day}`);
+  const text = `The daily email of ${day} may not have gone out. The last try ended with: ${reason}. Look under Broadcasts in Resend before you send anything yourself, because it may be on its way. "PROCESS GUIDE.md" says what else to check.`;
+  return sendOne({ ...settings, patient: true }, SITE.siteName, settings.replyTo, { subject: "Check whether the daily email went out", text, html: `<p>${text.replace(/[<&]/g, " ")}</p>` }, `warning ${day}`);
 }

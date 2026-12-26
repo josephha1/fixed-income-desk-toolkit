@@ -10,13 +10,14 @@ const SAYS: Record<string, [title: string, text: string]> = {
   ready: ["One last press", "Press the button to get the daily email. We ask here because some mail programs open every link by themselves."],
   done: ["You are on the list", "Your first email comes on the next morning the New York stock market opens, between about 7:15 and 7:30 AM New York time."],
   missing: ["Nothing to confirm", "This address has no sign-up in it. If you have pressed the button before, you are all set. If not, open the link in our message again, or sign up once more."],
-  expired: ["This link no longer works", "It is too old, or a part of it is missing. Sign up again and we send you a new one."],
+  expired: ["This link no longer works", "It is too old, or a part of it is missing. Sign up again to get a new one. We send at most one message a day, so if nothing comes, try again tomorrow."],
   closed: ["Sign-ups are not open yet", "Your address was not added. Please come back another day."],
-  down: ["That did not go through", "We could not add your address just now. You are not on the list yet. Try again in a few minutes."],
-  offline: ["We could not reach the site", "You are not on the list yet. Check your connection, then try again."],
-  lost: ["That did not work", "The site did not answer as it should, and you are not on the list yet. Try again later."],
+  down: ["That did not go through", "We could not add your address just now. Try again in a few minutes."],
+  busy: ["One moment, please", "That was a lot of tries in a short time. Wait ten minutes, then press again."],
+  offline: ["We could not reach the site", "We cannot tell whether it worked. Check your connection, then press again to be sure."],
+  lost: ["That did not work", "The site did not answer as it should. Try again later."],
 };
-const RETRY = ["down", "offline", "lost"];
+const RETRY = ["down", "busy", "offline", "lost"];
 
 /** The page behind the link in our first message. It never confirms by itself, because mail scanners open links too. */
 export default function Confirm() {

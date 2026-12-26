@@ -69,7 +69,7 @@ main:focus { outline: 0; box-shadow: none; }
 /* The panel of a group: its pages on the left, one picture on the right */
 .panel-drop { position: absolute; top: var(--nav-height); left: 0; right: 0; height: var(--panel); display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; overflow: clip; border-radius: 0 0 50% 50% / 0 0 var(--arc) var(--arc); visibility: hidden; opacity: 0; pointer-events: none; transition: opacity 0.12s, visibility 0s 0.12s; }
 .panel-drop.shown { visibility: visible; opacity: 1; pointer-events: auto; transition: none; }
-.panel-pages { align-self: stretch; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 22px 6px 46px var(--gutter); display: grid; align-content: center; }
+.panel-pages { align-self: stretch; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; padding: 22px 6px 46px var(--gutter); display: grid; align-content: safe center; }
 .panel-pages p { font: 13px/1.5 var(--mono); color: var(--soft); margin-bottom: 6px; }
 .panel-pages ul { list-style: none; padding: 0; }
 .topbar .panel-pages a { display: grid; grid-template-columns: minmax(0, 1fr) auto; place-items: center start; column-gap: 24px; min-height: 0; margin-left: -16px; padding: 8px 8px 8px 16px; border: 0; border-radius: 30px 14px 30px 14px; background: none; color: #fff; white-space: normal; text-decoration: none; }
@@ -85,6 +85,8 @@ html:not([data-still]) .shown :is(.panel-pages p, .panel-pages li) { animation: 
 html:not([data-still]) .shown .panel-picture span { animation: wipe 0.5s cubic-bezier(0.6, 0, 0.2, 1) both; }
 html:not([data-still]) .shown .panel-picture img { animation: picture 0.6s cubic-bezier(0.5, 0, 0.2, 1) 0.12s both; }
 
+/* A narrow window has no room for the hint, and the names move closer together */
+@media (max-width: 1100px) { .topbar > .search-open kbd { display: none; } .topbar > nav > ul > li > :is(a, button) { padding: 0 11px; } .topbar > nav { margin-left: 28px; } }
 /* Below 1000 pixels: one button, and one sheet with every page */
 @media (max-width: 999.98px) {
   .topbar > nav, .topbar > .search-open, .topbar .ground, .topbar::before { display: none; }
@@ -101,7 +103,10 @@ main > .hero:first-child { margin-top: calc(-1 * var(--nav-height)); padding-top
   :root { --arc: 32px; }
   main > .hero:first-child { min-height: calc(640px + var(--nav-height)); }
 }
-body:not(:has(main .hero)) .strip { opacity: 1; transform: none; } /* a page without a title pool */
+/* A page without a title pool shows the strip from the start, so everything sits inside it */
+body:not(:has(main .hero)) :is(.strip, .topbar > .mark, .topbar > nav > ul > li > :is(a, button), .topbar > button) { transform: none; }
+body:not(:has(main .hero)) .strip { opacity: 1; }
+body:has(main[data-page="quiz"]) .topbar:not(.small) .strip { border-color: transparent; }
 
 /* A full sheet: the menu and the search. Deep green comes down from the header with a curved edge in front */
 .full { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: #fff; overflow: clip; pointer-events: auto; transition: display 0.3s allow-discrete, overlay 0.3s allow-discrete, opacity 0.12s; }

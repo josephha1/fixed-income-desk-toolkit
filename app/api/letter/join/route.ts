@@ -17,7 +17,7 @@ export async function POST(request: Request) {
   if (!settings) return answer(503, "closed");
   const email = String(form.email ?? "").trim().toLowerCase();
   if (email.length > 254 || !ADDRESS_RULE.test(email)) return answer(400, "email");
-  if (tooMany(request)) return answer(429, "busy");
+  if (tooMany(request, "join")) return answer(429, "busy");
   try {
     const site = siteFacts(settings.postal), link = `${ADDRESS}/letter/confirm#${makeToken(email, settings.secret)}`;
     await sendOne(settings, site.name, email, writeConfirmation(site, link), `confirm ${new Date().toISOString().slice(0, 10)}`);

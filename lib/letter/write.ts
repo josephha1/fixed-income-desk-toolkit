@@ -11,7 +11,7 @@ import type { Mail } from "./resend.ts";
 export type Facts = {
   /** The New York day on which the email goes out. */
   day: string;
-  market: Market; news: NewsItem[]; calendar: Pick<BondCalendar, "events" | "kinds">;
+  market: Market; news: NewsItem[]; calendar: Pick<BondCalendar, "events" | "kinds"> & Partial<Pick<BondCalendar, "unlisted">>;
   /** What companies pay over Treasuries, in hundredths of a point, and its month. */
   companies: { month: string; spread: number };
   quiz: Quick; tool: Page;
@@ -21,6 +21,7 @@ export type Facts = {
 /** Resend puts each reader's own link here, and then also shows an unsubscribe button in the mail program. */
 export const LEAVE = "{{{RESEND_UNSUBSCRIBE_URL}}}";
 
+const BP = "One basis point, or bp, is 0.01%.";
 const percent = (n: number) => `${n.toFixed(2)}%`;
 const bp = (from: number, to: number) => Math.round((to - from) * 100); // yields have two decimals, so this is a whole number
 const moved = (n: number) => (n > 0 ? `up ${n} bp` : n < 0 ? `down ${-n} bp` : "no change");
@@ -51,12 +52,13 @@ export function recap({ day, market: { latest, before, sofr, target }, companies
   ];
 
   const real = latest.real["10Y"], priced = real == null ? null : now("10Y") - real;
-  const place = sofr.value > target.high ? "above" : sofr.value < target.low ? "below" : "inside";
+  // The two come from different releases. Only on the same day do they belong together
+  const place = sofr.date !== target.date ? null : sofr.value > target.high ? "above" : sofr.value < target.low ? "below" : "inside";
   const more = [
     ...(priced == null ? [] : [{ name: "Inflation", path: "/rates",
       text: `Ordinary and inflation-protected 10-year Treasuries earn the same if prices ${priced > 0 ? "rise" : "fall"} about ${percent(Math.abs(priced))} a year.` }]),
     { name: "The Fed and cash", path: "/credit",
-      text: `SOFR, the price of borrowing cash overnight, was ${percent(sofr.value)} on ${date(sofr.date)}, ${place} the Fed's range of ${percent(target.low)} to ${percent(target.high)}.` },
+      text: `SOFR, the price of borrowing cash overnight, was ${percent(sofr.value)} on ${date(sofr.date)}${place ? `, ${place} the Fed's range of ${percent(target.low)} to ${percent(target.high)} that day` : ""}.` },
     { name: "Companies", path: "/credit",
       text: `In ${longDay(companies.month, { month: "long", year: "numeric" })} the average company bond paid ${(Math.round(companies.spread) / 100).toFixed(2)} percentage points more than a Treasury. This number comes out once a month.` },
   ];
@@ -77,6 +79,11 @@ export function dates({ day, calendar: { events, kinds } }: Facts): { when: stri
   if (today.length) return today.slice(0, 3).map((e) => show(e, e.date !== day ? `Until ${date(e.date)}` : e.time ? `Today, ${twelveHour(e.time)} ET` : "Today"));
   const next = sorted.filter((e) => e.date > day).sort((a, b) => a.date.localeCompare(b.date))[0]; // a stable sort keeps the heaviest first
   return next ? [show(next, `Next: ${weekday(next.starts ?? next.date)}`)] : [];
+}
+
+/** Big reports that the New York Fed's calendar has no date for yet. Leaving them out in silence could hide the most important one. */
+export function undated({ calendar: { unlisted = [] } }: Pick<Facts, "calendar">): string {
+  return unlisted.length ? `The New York Fed's calendar has no coming date yet for: ${unlisted.join(", ")}. One of them could still be due.` : "";
 }
 
 /** Three headlines about US bonds. Those that came out since the last morning go first. */
@@ -101,8 +108,9 @@ const link = (url: string, words: string, style = "") => `<a href="${safe(url)}"
 const paragraph = (html: string, style = "") => `<p style="margin:0 0 12px;font-size:16px;line-height:1.5;${style}">${html}</p>`;
 const heading = (text: string) => `<h2 style="margin:0 0 14px;font-size:22px;line-height:1.2;color:${INK};${HEAD}">${text}</h2>`;
 const part = (html: string, background = NOTE) => `<tr><td style="padding:28px 28px 20px;background:${background};border-top:1px solid ${RULE};${BODY}color:${INK};">${html}</td></tr>`;
+/** A table of one cell, because Outlook for Windows ignores the shape of a link. */
 export const button = (url: string, words: string) =>
-  `<a href="${safe(url)}" style="display:block;margin:0 0 10px;padding:14px 20px;background:${LIME};border-radius:24px 18px 26px 20px;color:${INK};font-size:16px;line-height:1.35;font-weight:600;text-decoration:none;">${safe(words)}</a>`;
+  `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:0 0 10px;"><tr><td bgcolor="${LIME}" style="padding:0 20px;background:${LIME};border-radius:24px 18px 26px 20px;${BODY}font-size:16px;line-height:1.35;font-weight:600;"><a href="${safe(url)}" style="display:block;padding:14px 0;color:${INK};text-decoration:none;">${safe(words)}</a></td></tr></table>`;
 
 /** The frame around every email of this site: the logo on top, and at the bottom who sends it and how to leave. */
 export function frame({ name, address, owner, linkedin, year, postal }: Facts["site"], { title, preview, top, rows, why }: { title: string; preview: string; top: string; rows: string; why: string }): string {
@@ -114,12 +122,12 @@ export function frame({ name, address, owner, linkedin, year, postal }: Facts["s
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:${PAPER};"><tr><td align="center" style="padding:16px 8px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:600px;text-align:left;">
 <tr><td style="padding:22px 28px 26px;background:${INK};border-radius:36px 22px 0 0;${BODY}color:#ffffff;">
-<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:12px;"><a href="${safe(address)}/"><img src="${safe(address)}/letter/logo.png" width="40" height="42" alt="JH" style="display:block;border:0;color:#ffffff;"></a></td>
+<table role="presentation" cellpadding="0" cellspacing="0"><tr><td style="padding-right:12px;"><a href="${safe(address)}/"><img src="${safe(address)}/letter/logo.png" width="48" height="48" alt="JH" style="display:block;border:0;color:#ffffff;"></a></td>
 <td style="${BODY}font-size:18px;font-weight:600;"><a href="${safe(address)}/" style="color:#ffffff;text-decoration:none;">${safe(name)}</a></td></tr></table>
 ${top}</td></tr>
 ${rows}
 <tr><td style="padding:24px 28px 30px;background:${INK};border-radius:0 0 24px 44px;${BODY}font-size:14px;line-height:1.6;color:#cfe3d6;">
-<img src="${safe(address)}/letter/logo.png" width="22" height="23" alt="" style="vertical-align:middle;margin-right:8px;">© ${safe(year)} ${by}, ${safe(name)}<br>
+<img src="${safe(address)}/letter/logo.png" width="26" height="26" alt="" style="vertical-align:middle;margin-right:8px;">© ${safe(year)} ${by}, ${safe(name)}<br>
 ${why}<br>${safe(postal)}</td></tr>
 </table></td></tr></table></body></html>`;
 }
@@ -129,20 +137,20 @@ export function writeLetter(facts: Facts, leave = LEAVE): Mail {
   const to = (path: string) => address + path, answer = (i: number) => to(`/quiz?q=${quiz.id}&a=${i}`), letter = (i: number) => "ABCD"[i];
   const office = (n: NewsItem) => SOURCES.find((s) => s.id === n.source)?.name ?? n.source;
   const places = [["News", "/news"], ["Morning brief", "/brief"], ["Lessons", "/lessons"], ["Trainer", "/trainer"], ["Glossary", "/glossary"]];
-  const advice = "For learning, not investment advice.";
+  const missing = undated(facts), advice = "For learning, not investment advice.";
 
   const html = frame(site, {
     title: says.title, preview: `${says.curve} Plus today's quick question.`,
     top: `<p style="margin:26px 0 6px;font-size:14px;line-height:1.4;color:#cfe3d6;${FIGURES}">${longDay(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}</p>
 <h1 style="margin:0;font-size:32px;line-height:1.1;color:#ffffff;${HEAD}">${says.title}</h1>`,
     rows: [
-      part(`${says.notes.map((n) => paragraph(`<b>${safe(n)}</b>`)).join("")}${paragraph(says.prices)}${paragraph(says.curve)}
+      part(`${says.notes.map((n) => paragraph(`<b>${safe(n)}</b>`)).join("")}${paragraph(`${says.prices} ${BP}`)}${paragraph(says.curve)}
 <table role="table" width="100%" cellpadding="0" cellspacing="0" style="margin:18px 0 8px;font-size:16px;">${says.lines.map((l) =>
     `<tr><td style="padding:10px 0;border-top:1px solid ${RULE};">${link(to(l.path), l.name)}</td><td align="right" style="padding:10px 0 10px 8px;border-top:1px solid ${RULE};font-weight:700;white-space:nowrap;${FIGURES}">${l.value}</td><td align="right" style="padding:10px 0 10px 12px;border-top:1px solid ${RULE};font-size:14px;color:${QUIET};white-space:nowrap;${FIGURES}">${l.change}</td></tr>`).join("")}</table>
-${paragraph(`${says.close}. A basis point, or bp, is 0.01%.`, `font-size:14px;color:${QUIET};`)}`),
+${paragraph(`${says.close}.`, `font-size:14px;color:${QUIET};`)}`),
       part(heading("The rest of the market") + says.more.map((m) => paragraph(`<b>${link(to(m.path), m.name)}.</b> ${safe(m.text)}`)).join("")),
-      due.length ? part(heading("On the calendar") + due.map((d) => paragraph(`<span style="font-size:14px;color:${QUIET};${FIGURES}">${d.when}</span><br><b>${safe(d.title)}.</b> ${safe(d.text)}`)).join("")
-        + paragraph(link(to("/news"), "See every date"))) : "",
+      due.length || missing ? part(heading("On the calendar") + due.map((d) => paragraph(`<span style="font-size:14px;color:${QUIET};${FIGURES}">${d.when}</span><br><b>${safe(d.title)}.</b> ${safe(d.text)}`)).join("")
+        + (missing && paragraph(safe(missing))) + paragraph(link(to("/news"), "See every date"))) : "",
       news.length ? part(heading("Read these first") + news.map((n) => paragraph(`${link(n.link, safe(n.title), "font-weight:600;")}<br><span style="font-size:14px;color:${QUIET};">${safe(office(n))}, ${date(newYork(n.date!))}</span>`)).join("")) : "",
       part(`${heading("Quick question")}${paragraph(safe(quiz.ask), "font-size:18px;")}${quiz.answers.map((a, i) => button(answer(i), `${letter(i)}. ${a}`)).join("")}
 ${paragraph("Tap an answer to see if it is right. Two more are waiting there.", `font-size:14px;color:${QUIET};`)}`, PAPER),
@@ -153,13 +161,14 @@ ${paragraph(places.map(([name, path]) => link(to(path), name)).join(" &nbsp; "),
   });
 
   const text = [
-    `${site.name}, ${longDay(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}`, says.title, ...says.notes, says.prices, says.curve,
-    says.lines.map((l) => `${l.name}: ${l.value} (${l.change})`).join("\n"), `${says.close}. A basis point, or bp, is 0.01%.`,
+    `${site.name}, ${longDay(day, { weekday: "long", month: "long", day: "numeric", year: "numeric" })}`, says.title, ...says.notes, `${says.prices} ${BP}`, says.curve,
+    says.lines.map((l) => `${l.name}: ${l.value} (${l.change})`).join("\n"), `${says.close}.`,
     `THE REST OF THE MARKET\n${says.more.map((m) => `${m.name}. ${m.text}\n${to(m.path)}`).join("\n")}`,
-    due.length && `ON THE CALENDAR\n${due.map((d) => `${d.when}: ${d.title}. ${d.text}`).join("\n")}\n${to("/news")}`,
-    news.length && `READ THESE FIRST\n${news.map((n) => `${n.title.replace(/[{}]/g, "")} (${office(n)}, ${date(newYork(n.date!))})\n${n.link}`).join("\n")}`,
+    (due.length || missing) && `ON THE CALENDAR\n${[...due.map((d) => `${d.when}: ${d.title}. ${d.text}`), missing].filter(Boolean).join("\n")}\n${to("/news")}`,
+    news.length && `READ THESE FIRST\n${news.map((n) => `${n.title.replace(/[{}]/g, "")} (${office(n)}, ${date(newYork(n.date!))})\n${n.link.replace(/[{}]/g, encodeURIComponent)}`).join("\n")}`,
     `QUICK QUESTION\n${quiz.ask}\n${quiz.answers.map((a, i) => `${letter(i)}. ${a}\n${answer(i)}`).join("\n")}`,
     `TRY TODAY: ${tool.name}\n${tool.about}\n${to(tool.href)}`,
+    places.map(([name, path]) => `${name}: ${to(path)}`).join("\n"),
     `© ${site.year} ${site.owner}, ${site.name}\nYou get this because you signed up at ${address}/letter\nUnsubscribe: ${leave}\n${advice}\n${site.postal}`,
   ].filter(Boolean).join("\n\n");
   return { subject: `${says.title}, plus today's quiz`, html, text };
@@ -170,15 +179,15 @@ const newYork = (moment: string) => new Date(moment).toLocaleDateString("en-CA",
 
 /** The message with the link that puts someone on the list. */
 export function writeConfirmation(site: Facts["site"], url: string): Mail {
-  const say = "Someone, probably you, typed this address into the sign-up for the daily email.", else_ = "If it was not you, do nothing. You are not on the list, and nothing else will come.";
+  const say = "Someone, probably you, typed this address into the sign-up for the daily email. To get it, open the link and press the button on the page.", else_ = "If it was not you, do nothing. You are not on the list, and nothing else will come.";
   return {
     subject: `Confirm your daily email from ${site.name}`,
     html: frame(site, {
-      title: "Confirm your email", preview: "One press and the daily email starts.",
-      top: `<h1 style="margin:26px 0 0;font-size:32px;line-height:1.1;color:#ffffff;${HEAD}">One press and it starts</h1>`,
-      rows: part(`${paragraph(say)}${button(url, "Confirm my email address")}${paragraph(`The link works for three days. ${else_}`)}`),
+      title: "Confirm your email", preview: "Open the link, then press the button on the page.",
+      top: `<h1 style="margin:26px 0 0;font-size:32px;line-height:1.1;color:#ffffff;${HEAD}">Confirm your email</h1>`,
+      rows: part(`${paragraph(say)}${button(url, "Confirm my email address")}${paragraph(`The link works for a day. ${else_}`)}`),
       why: "This is a one-time message.",
     }),
-    text: `${site.name}\n\n${say}\n\nConfirm your email address:\n${url}\n\nThe link works for three days. ${else_}\n\n© ${site.year} ${site.owner}\n${site.postal}`,
+    text: `${site.name}\n\n${say}\n\nConfirm your email address:\n${url}\n\nThe link works for a day. ${else_}\n\n© ${site.year} ${site.owner}\n${site.postal}`,
   };
 }

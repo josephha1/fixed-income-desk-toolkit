@@ -12,7 +12,7 @@ import { PAGES } from "../lib/pages.ts";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), "utf8"));
 const market = read("live.json").market, calendar = read("calendar.json");
-const env = { RESEND_API_KEY: "re_test", CRON_SECRET: "a-long-random-text", LETTER_FROM: "daily@example.com", LETTER_REPLY_TO: "owner@example.com", LETTER_ADDRESS: "PO Box 1, New York, NY 10001" };
+const env = { RESEND_API_KEY: "re_test", CRON_SECRET: "a-long-random-text-of-40-letters-or-more", LETTER_FROM: "daily@example.com", LETTER_REPLY_TO: "owner@example.com", LETTER_ADDRESS: "PO Box 1, New York, NY 10001" };
 const settings = letterSettings(env);
 const site = { name: "Desk Toolkit", address: "https://www.example.com", owner: "JHA", linkedin: null, year: "2026", postal: env.LETTER_ADDRESS };
 const item = (title, date, source = "fed") => ({ title, date, source, link: `https://example.com/${encodeURIComponent(title)}` });
@@ -61,6 +61,18 @@ test("the calendar shows today, or else what comes next", () => {
   assert.deepEqual(on("2027-01-05", e("2027-01-04", "big")), []);
 });
 
+test("a big report without a date is named", () => {
+  const { text, html } = writeLetter({ ...facts, calendar: { ...calendar, events: [], unlisted: ["Jobs report"] } });
+  assert.match(text, /no coming date yet for: Jobs report\./); assert.ok(html.includes("Jobs report"));
+  assert.ok(!/no coming date|ON THE CALENDAR/.test(writeLetter({ ...facts, calendar: { ...calendar, events: [], unlisted: [] } }).text));
+});
+
+test("SOFR is held against the Fed's range of the same day only", () => {
+  const cash = (sofr, target) => recap({ ...facts, market: { ...market, sofr: { date: sofr, value: 3.94, before: null }, target: { date: target, low: 4, high: 4.25 } } }).more.find((m) => m.path === "/credit").text;
+  assert.match(cash("2027-01-28", "2027-01-28"), /below the Fed's range of 4\.00% to 4\.25% that day\.$/);
+  assert.match(cash("2027-01-28", "2027-01-27"), /3\.94% on January 28\.$/);
+});
+
 test("headlines about US bonds from the last day come first", () => {
   const news = [item("ECB interest rate decision", "2026-12-28T10:00:00Z", "ecb"), item("Old FOMC statement", "2026-12-20T18:00:00Z"), item("Treasury auction results", "2026-12-24T18:00:00Z", "treasury"), item("Consumer price index", "2026-12-24T13:30:00Z", "bls"), item("From tomorrow", "2026-12-30T13:30:00Z")];
   assert.deepEqual(stories({ day: "2026-12-28", news }).map((n) => n.title), ["Consumer price index", "Treasury auction results", "Old FOMC statement"]);
@@ -91,14 +103,14 @@ test("the email can be written for every day of a year", () => {
 
 test("sign-up stays closed until every setting is there", () => {
   for (const name of Object.keys(env)) assert.equal(letterSettings({ ...env, [name]: "" }), null, name);
-  assert.equal(letterSettings({ ...env, CRON_SECRET: "short" }), null);
+  assert.equal(letterSettings({ ...env, CRON_SECRET: "only-31-letters-are-not-enough!" }), null);
   assert.equal(letterSettings({ ...env, LETTER_FROM: "not an address" }), null);
 });
 
-test("a link works for three more days, for one address, and cannot be changed", () => {
+test("a link works for at least a day, for one address, and cannot be changed", () => {
   const now = Date.parse("2026-12-28T23:00:00Z"), token = makeToken("a@example.com", settings.secret, now), DAY = 86_400_000;
-  assert.equal(readToken(token, settings.secret, now + 3 * DAY), "a@example.com");
-  assert.equal(readToken(token, settings.secret, now + 4 * DAY), null);
+  assert.equal(readToken(token, settings.secret, now + DAY), "a@example.com");
+  assert.equal(readToken(token, settings.secret, now + 2 * DAY), null);
   assert.equal(readToken(token, "another-long-random-text", now), null);
   const other = `${makeToken("b@example.com", "guess-guess-guess", now).split(".")[0]}.${token.split(".")[1]}`;
   for (const wrong of [other, "", "a.b", `${token}.x`, null, 7, "x".repeat(2000)]) assert.equal(readToken(wrong, settings.secret, now), null);
@@ -108,17 +120,22 @@ test("the form only takes messages from this site, and not too many", async () =
   const send = (body, headers = {}) => readForm(new Request("https://www.example.com/api", { method: "POST", body, headers: { host: "www.example.com", ...headers } }));
   assert.deepEqual(await send(`{"email":"a@b.co"}`, { origin: "https://www.example.com" }), { email: "a@b.co" });
   assert.equal(await send(`{"email":"a@b.co"}`, { origin: "https://other.example" }), null);
+  assert.equal(await send(`{"email":"a@b.co"}`, { origin: "null" }), null);
   for (const body of ["", "null", "7", "{", `{"x":"${"y".repeat(5000)}"}`]) assert.equal(await send(body), null);
   const from = (ip) => new Request("https://x.example", { headers: { "x-real-ip": ip } });
-  assert.deepEqual([1, 2, 3, 4, 5, 6].map(() => tooMany(from("1.1.1.1"), 1000)), [false, false, false, false, false, true]);
-  assert.equal(tooMany(from("2.2.2.2"), 1000), false);
-  assert.equal(tooMany(from("1.1.1.1"), 1000 + 11 * 60_000), false);
+  assert.deepEqual([1, 2, 3, 4, 5, 6].map(() => tooMany(from("1.1.1.1"), "join", 1000)), [false, false, false, false, false, true]);
+  assert.equal(tooMany(from("2.2.2.2"), "join", 1000), false);
+  assert.equal(tooMany(from("1.1.1.1"), "confirm", 1000), false); // the other door has its own count
+  assert.equal(tooMany(from("1.1.1.1"), "join", 1000 + 11 * 60_000), false);
+  const block = ["2001:db8:1:2::1", "2001:DB8:1:2:aaaa::9", "2001:0db8:0001:0002:1:2:3:4", "2001:db8:1:2:ffff:ffff:ffff:ffff", "2001:db8:1:2::", "2001:db8:1:2::77"];
+  assert.deepEqual(block.map((ip) => tooMany(from(ip), "join", 1000)), [false, false, false, false, false, true]); // one household
+  assert.equal(tooMany(from("2001:db8:1:3::1"), "join", 1000), false);
   assert.equal(answer(429, "busy").status, 429);
 });
 
 /* Resend, played by a small copy of its rules: https://resend.com/docs/api-reference */
 
-function pretendResend({ fail } = {}) {
+function pretendResend({ fail, loose } = {}) {
   const box = { contacts: new Map(), segments: [], broadcasts: [], emails: new Map(), sends: 0, calls: [] };
   let count = 0;
   const id = () => `id-${String(++count).padStart(4, "0")}`, no = (status, name) => [status, { statusCode: status, name, message: name }];
@@ -128,14 +145,14 @@ function pretendResend({ fail } = {}) {
     box.calls.push(key);
     const refused = fail?.(key, box); if (refused) return no(...refused);
     if (key === "GET segments") return page(box.segments, url);
-    if (key === "POST segments") { const s = { id: id(), name: body.name }; box.segments.push(s); return [201, s]; }
+    if (key === "POST segments") { const s = { id: id(), name: body.name, created_at: new Date().toISOString() }; box.segments.push(s); return [201, s]; }
     if (key === "PATCH contacts/*") { const c = box.contacts.get(path[1]); if (!c) return no(404, "not_found"); c.unsubscribed = body.unsubscribed; return [200, { id: c.id }]; }
     if (key === "POST contacts") { const c = { id: id(), email: body.email, unsubscribed: body.unsubscribed, segments: body.segments.map((s) => s.id) }; box.contacts.set(body.email, c); return [201, { id: c.id }]; }
     if (key === "POST contacts/*/segments/*" || (method === "POST" && path[2] === "segments")) { const c = box.contacts.get(path[1]); if (!c.segments.includes(path[3])) c.segments.push(path[3]); return [200, { id: path[3] }]; }
     if (key === "GET segments/*/contacts") return page([...box.contacts.values()].filter((c) => c.segments.includes(path[1])), url);
     if (key === "GET broadcasts") return page([...box.broadcasts].reverse(), url);
-    if (key === "POST broadcasts") { const b = { ...body, id: id(), status: "draft", created_at: `2026-12-28 12:00:${String(count).padStart(2, "0")}` }; box.broadcasts.push(b); return [201, { id: b.id }]; }
-    if (key === "POST broadcasts/*/send") { const b = box.broadcasts.find((x) => x.id === path[1]); if (b.status !== "draft") return no(422, "validation_error"); b.status = "queued"; box.sends++; return [200, { id: b.id }]; }
+    if (key === "POST broadcasts") { const b = { ...body, id: id(), status: "draft", created_at: new Date(Date.now() - (box.age ?? 0)).toISOString().replace("T", " ").replace("Z", "456+00") }; box.broadcasts.push(b); return [201, { id: b.id }]; }
+    if (key === "POST broadcasts/*/send") { const b = box.broadcasts.find((x) => x.id === path[1]); if (b.status !== "draft" && !loose) return no(422, "validation_error"); b.status = "queued"; box.sends++; return [200, { id: b.id }]; }
     if (key === "POST emails") { const k = headers["Idempotency-Key"], text = JSON.stringify(body); if (box.emails.has(k)) return box.emails.get(k) === text ? [200, {}] : no(409, "invalid_idempotent_request"); box.emails.set(k, text); return [200, { id: id() }]; }
     return no(404, "not_found");
   };
@@ -181,12 +198,32 @@ test("it still goes out once after 250 earlier mornings", async () => {
   assert.equal(box.sends, 0);
 });
 
+test("it goes out once even if Resend would let a draft be sent twice", async () => {
+  for (let i = 0; i < 25; i++) {
+    const box = pretendResend({ loose: true });
+    await subscribe(settings, "a@example.com");
+    await Promise.allSettled([1, 2, 3, 4].map(() => sendToAll(settings, "Desk", "2026-12-28", mail)));
+    assert.equal(box.sends, 1);
+  }
+});
+
+test("two people who confirm at the same moment end up on the same list", async () => {
+  for (let i = 0; i < 25; i++) {
+    const box = pretendResend();
+    await Promise.all(["a@example.com", "b@example.com"].map((who) => subscribe(settings, who)));
+    assert.equal(new Set([...box.contacts.values()].flatMap((c) => c.segments)).size, 1);
+  }
+});
+
 test("a try that breaks off is finished by the next one", async () => {
   let broken = true;
   const box = pretendResend({ fail: (key) => broken && key === "POST broadcasts/*/send" && [500, "application_error"] });
   await subscribe(settings, "a@example.com");
   await assert.rejects(sendToAll(settings, "Desk", "2026-12-28", mail), /500 application_error/);
   broken = false;
+  assert.equal(await sendToAll(settings, "Desk", "2026-12-28", mail), "another call is sending it"); // too early to tell
+  assert.equal(box.sends, 0);
+  box.broadcasts[0].created_at = new Date(Date.now() - 3 * 60_000).toISOString();
   assert.equal(await sendToAll(settings, "Desk", "2026-12-28", mail), "sent");
   assert.equal(box.broadcasts.length, 1); assert.equal(box.sends, 1);
 });
@@ -205,6 +242,16 @@ test("one address gets one confirmation a day, however often the button is press
   assert.equal(box.emails.size, 1);
   await sendOne(settings, "Desk", "b@example.com", writeConfirmation(site, link), "confirm 2026-12-28");
   assert.equal(box.emails.size, 2);
+  for (const alias of ["A+news@example.com", "a+1@example.com"]) await sendOne(settings, "Desk", alias, writeConfirmation(site, link), "confirm 2026-12-28");
+  assert.equal(box.emails.size, 2); // the same mailbox
+  for (const alias of ["jane.doe@gmail.com", "janedoe+x@gmail.com", "j.anedoe@gmail.com"]) await sendOne(settings, "Desk", alias, writeConfirmation(site, link), "confirm 2026-12-28");
+  assert.equal(box.emails.size, 3);
+});
+
+test("a request that Resend never carried out does not count as done", async () => {
+  const box = pretendResend({ fail: (key) => key === "POST emails" && [409, "concurrent_idempotent_requests"] });
+  await assert.rejects(sendOne(settings, "Desk", "a@example.com", await mail(), "k"), /concurrent/);
+  assert.ok(box.calls.length > 1);
 });
 
 test("too many questions a second only cost a moment", async () => {

@@ -1,7 +1,7 @@
 // The link in a confirmation email. It carries the address and a signature, so nothing has to be stored before someone confirms.
 import { createHmac, timingSafeEqual } from "node:crypto";
 
-const DAYS = 3; // a link works for the day it was sent and three more
+const DAYS = 1; // a link works on the day it was sent and the next one, so for at least 24 hours
 const today = (now: number) => Math.floor(now / 86_400_000);
 const sign = (text: string, secret: string) => createHmac("sha256", secret).update(`letter:${text}`).digest("base64url");
 

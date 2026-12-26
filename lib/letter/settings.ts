@@ -12,6 +12,8 @@ export type Settings = {
   replyTo: string;
   /** The postal address that US law asks for in promotional email. Readers see it at the bottom. */
   postal: string;
+  /** True for the morning email. It waits longer for its turn when Resend is busy than a visitor would. */
+  patient?: boolean;
 };
 
 const isAddress = (text: string) => /^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",.]+$/.test(text);
@@ -20,7 +22,7 @@ const isAddress = (text: string) => /^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",.]+$/.te
 export function letterSettings(env: Record<string, string | undefined> = process.env): Settings | null {
   const read = (name: string) => env[name]?.trim() ?? "";
   const key = read("RESEND_API_KEY"), secret = read("CRON_SECRET"), from = read("LETTER_FROM"), replyTo = read("LETTER_REPLY_TO"), postal = read("LETTER_ADDRESS");
-  return key && secret.length >= 16 && isAddress(from) && isAddress(replyTo) && postal.length >= 10 ? { key, secret, from, replyTo, postal } : null;
+  return key && secret.length >= 32 && isAddress(from) && isAddress(replyTo) && postal.length >= 10 ? { key, secret, from, replyTo, postal } : null;
 }
 
 export const letterOpen = () => letterSettings() !== null;

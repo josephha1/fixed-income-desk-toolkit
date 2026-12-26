@@ -153,4 +153,6 @@ The numbers on the site refresh in two ways. While someone reads, the site asks 
 
 Vercel tells the build its own address, so shared links, the site map and search engines get the right one. If you add your own domain, put it in `EDIT-THE-SITE.json`. The [PROCESS GUIDE](PROCESS%20GUIDE.md) has every step, with prices.
 
+**The daily email** goes out on days the New York stock market opens. `vercel.json` starts `app/api/letter/send` at about 7:15 AM New York time, with three more tries in case one fails. `lib/letter/write.ts` turns the numbers into sentences by fixed rules, and Resend keeps the list and sends it. Nobody is added before they press the button behind the link in a confirmation email. It stays off until its five settings are filled in.
+
 If the repo is private and the Vercel project is on the free Hobby plan, [Vercel only deploys commits written by the project owner](https://vercel.com/docs/git#deploying-private-git-repositories). The data job commits as a bot, so its updates would not go live. Make the repo public, or use a paid plan and check that bot commits deploy.

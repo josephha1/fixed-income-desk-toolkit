@@ -3,7 +3,7 @@
   .join { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 40px clamp(32px, 6vw, 104px); align-items: start; margin-inline: 0; scroll-margin-top: var(--nav-height); }
   .join > * { min-width: 0; }
   .join-say { display: grid; justify-items: start; gap: 22px; padding-top: 56px; }
-  .join-say h2 { font-weight: 800; font-size: clamp(40px, 5.2vw, 92px); line-height: 0.95; text-wrap: balance; }
+  .join-say h2 { overflow-wrap: break-word; font-weight: 800; font-size: clamp(40px, 5.2vw, 92px); line-height: 0.95; text-wrap: balance; }
   .join-say p { max-width: 40ch; font-size: 19px; line-height: 1.45; }
   .join-say .ring-link { min-height: 48px; }
 
@@ -17,6 +17,7 @@
   .closed .envelope { transform: translateY(-34px) rotate(-1.2deg); }
   .letter-note { margin-top: 18px; padding-inline: 5%; font-size: 15px; line-height: 1.5; text-wrap: pretty; }
   .letter-note a { display: inline-block; padding-block: 11px; margin-block: -11px; }
+  @media (hover: hover) { .letter-note a { padding-block: 0; margin-block: 0; } }
 
   .envelope { position: relative; padding: 30px clamp(20px, 4vw, 48px) 48px; background: var(--note); color: var(--ink); border: 2px solid var(--ink); border-radius: 20px 20px 44px 44px; overflow: clip; }
   /* The striped edge of a letter by air */
@@ -55,7 +56,7 @@
   .confirm { display: grid; justify-items: center; padding-block: clamp(36px, 7vh, 88px) 40px; }
   .confirm .envelope { width: 100%; max-width: 860px; padding-bottom: 62px; }
   .confirm .envelope-to { display: grid; justify-items: start; gap: 22px; padding-top: clamp(70px, 9vh, 110px); }
-  .confirm h1 { font-size: clamp(38px, 6vw, 84px); max-width: 12ch; } .confirm p:not(.envelope-from) { max-width: 54ch; font-size: 18px; }
+  .confirm h1 { overflow-wrap: break-word; font-size: clamp(38px, 6vw, 84px); max-width: 12ch; } .confirm p:not(.envelope-from) { max-width: 54ch; font-size: 18px; }
 
   @media (max-width: 960px) {
     .join { grid-template-columns: minmax(0, 1fr); gap: 32px; }
@@ -94,7 +95,7 @@
 /* Privacy: one column to read */
 :where(main[data-page="privacy"]) {
   .privacy { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 20px clamp(32px, 6vw, 104px); align-items: start; padding-block: clamp(40px, 8vh, 96px) 40px; }
-  .privacy h1 { font-size: clamp(44px, 5.2vw, 100px); }
+  .privacy h1 { overflow-wrap: break-word; font-size: clamp(44px, 5.2vw, 100px); }
   .privacy-top p { margin-top: 20px; font-size: 19px; line-height: 1.45; max-width: 40ch; } .privacy-top .date { font: 14px/1.5 var(--mono); color: var(--quiet); }
   .privacy section { padding: 20px 0 30px; border-top: 2px solid var(--ink); }
   .privacy h2 { font-size: clamp(24px, 2.2vw, 34px); }

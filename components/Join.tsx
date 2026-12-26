@@ -8,11 +8,12 @@ import Words from "./Words";
 import { inNewYork, longDay } from "@/lib/calendar";
 import { post } from "@/lib/post";
 
-const INSIDE = ["Yesterday’s yields", "What changed", "Today’s dates", "Three headlines", "A quiz question"];
+const INSIDE = ["The latest yields", "What changed", "Today’s dates", "Three headlines", "A quiz question"];
 const LOOKS_RIGHT = /^[^\s@]+@[^\s@]+\.[^\s@.]{2,}$/; // the server looks more closely
 
 // One sentence for everything that can go wrong. The names come from the server and from lib/post.ts
 const TROUBLE: Record<string, string> = {
+  empty: "Type your email address first.",
   email: "That does not look like an email address. Check it for a typo.",
   busy: "That was a lot of tries in a short time. Wait a while, then try again.",
   closed: "Sign-ups are not open yet, so your address was not added.",
@@ -40,13 +41,13 @@ export default function Join({ open, example = "/letter" }: Props) {
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (!open || checking) return;
-    let next = "email";
+    let next = address ? "email" : "empty";
     if (complete) {
       setState("checking");
       next = await post("/api/letter/join", { email: address, website: trap.current?.value ?? "" });
     }
     setState(next === "ok" ? "sent" : Object.hasOwn(TROUBLE, next) ? next : "lost");
-    if (next === "email") field.current?.focus();
+    if (next === "email" || next === "empty") field.current?.focus();
   }
   useEffect(() => { if (sent) result.current?.focus({ preventScroll: true }); }, [sent]);
   const again = () => { setState("idle"); requestAnimationFrame(() => field.current?.focus()); };
@@ -59,7 +60,7 @@ export default function Join({ open, example = "/letter" }: Props) {
     <section className={`join ${checking || sent ? "closed" : ""}`} id="join" aria-labelledby={`${id}title`}>
       <div className="join-say">
         <Words id={`${id}title`}>Bonds before the bell</Words>
-        <p>A short email with yesterday&rsquo;s yields, what changed, what is due today and one quick question.</p>
+        <p>A short email with the latest yields, what changed, what is due today and one quick question.</p>
         <Link href={example} className="ring-link"><span>See an example</span><Ring /></Link>
       </div>
 
@@ -72,15 +73,15 @@ export default function Join({ open, example = "/letter" }: Props) {
           {sent ? (
             <div className="sent">
               <h3 ref={result} tabIndex={-1}>Check your inbox</h3>
-              <p>We sent a message to <b>{address}</b>. Press the link in it to start the daily email. Without that, nothing else comes.</p>
-              <p>Not there after a few minutes? Look in your spam folder.</p>
+              <p>We sent a message to <b>{address}</b>. Open the link in it and press the button on the page. Without that, nothing else comes.</p>
+              <p>Not there after a few minutes? Look in your spam folder. We send at most one a day, so a second try brings no new one until tomorrow.</p>
               <button type="button" className="btn" onClick={again}>Use another address</button>
             </div>
           ) : (
             <form onSubmit={submit} noValidate>
               <label htmlFor={`${id}email`}>Your email address</label>
               <input ref={field} id={`${id}email`} type="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false} maxLength={254}
-                value={email} readOnly={checking} disabled={!open} aria-invalid={state === "email" || undefined} aria-describedby={`${id}says`}
+                value={email} readOnly={checking} disabled={!open} aria-invalid={state === "email" || state === "empty" || undefined} aria-describedby={`${id}says`}
                 onChange={(e) => { setEmail(e.target.value); setState("idle"); }} />
               {/* Only robots fill this in. "hidden" keeps it away from people, screen readers and autofill */}
               <div hidden><label>Website <input ref={trap} name="website" tabIndex={-1} autoComplete="off" /></label></div>
@@ -88,7 +89,7 @@ export default function Join({ open, example = "/letter" }: Props) {
                 {!open ? "Sign-ups open soon." : checking ? "Sending." : trouble}
               </p>
               <button className="btn primary" disabled={!open} aria-disabled={checking || undefined}>
-                {trouble && state !== "email" ? "Try again" : "Send me the daily email"}
+                {trouble && state !== "email" && state !== "empty" ? "Try again" : "Send me the daily email"}
               </button>
               <noscript><p>Signing up needs JavaScript, and it is turned off in your browser.</p></noscript>
             </form>

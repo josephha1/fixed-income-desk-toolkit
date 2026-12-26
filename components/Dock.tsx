@@ -156,7 +156,7 @@ export default function Dock({ snapshot }: { snapshot: NewsItem[] }) {
       if (!dock || dragged.current || inUse(dock, held.current)) return;
       const here = dock.getBoundingClientRect(), { width, height } = here;
       const left = here.left - offset.current.x, top = here.top - offset.current.y;
-      const taken = [...document.querySelectorAll<HTMLElement>("main :is(a, button, input, select, textarea, summary, [tabindex], [role=slider]), footer :is(a, button)")]
+      const taken = [...document.querySelectorAll<HTMLElement>("main :is(a, button, input, select, textarea, summary, iframe, .days-row .now, [tabindex], [role=slider]), footer :is(a, button)")]
         .filter((el) => !el.closest(".field-live"))
         .map((el) => el.getBoundingClientRect())
         .filter((r) => r.width && r.bottom > 0 && r.top < innerHeight && r.right > left - 6 && r.left < left + width + 6);

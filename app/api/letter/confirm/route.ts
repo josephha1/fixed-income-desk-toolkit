@@ -1,4 +1,4 @@
-import { answer, readForm } from "@/lib/letter/door";
+import { answer, readForm, tooMany } from "@/lib/letter/door";
 import { subscribe } from "@/lib/letter/resend";
 import { letterSettings } from "@/lib/letter/settings";
 import { readToken } from "@/lib/letter/token";
@@ -9,6 +9,7 @@ export async function POST(request: Request) {
   if (!settings) return answer(503, "closed");
   const email = readToken((await readForm(request))?.token, settings.secret);
   if (!email) return answer(400, "expired");
+  if (tooMany(request, "confirm")) return answer(429, "busy");
   try {
     await subscribe(settings, email);
     return answer(200);

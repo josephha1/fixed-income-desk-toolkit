@@ -1,6 +1,6 @@
 # PROCESS GUIDE
 
-How to put this site online at your own address, keep it running, and change it later. Prices and steps were checked on December 25, 2026. You need about 30 minutes, and there is nothing to install.
+How to put this site online at your own address, keep it running, and change it later. Prices and steps were checked on December 26, 2026. You need about 30 minutes for the site and 30 more for the daily email, and there is nothing to install.
 
 | Part | What you do | Time |
 | --- | --- | --- |
@@ -8,7 +8,8 @@ How to put this site online at your own address, keep it running, and change it 
 | [2](#2-add-your-own-domain) | Buy a domain and connect it | 15 minutes |
 | [3](#3-check-that-it-works) | Check that it works | 5 minutes |
 | [4](#4-change-the-site) | Change the site whenever you like | 2 minutes each time |
-| [5](#5-if-something-goes-wrong) | Fix a problem | |
+| [5](#5-turn-on-the-daily-email) | Turn on the daily email | 30 minutes |
+| [6](#6-if-something-goes-wrong) | Fix a problem | |
 
 ## What it costs
 
@@ -17,6 +18,7 @@ How to put this site online at your own address, keep it running, and change it 
 | GitHub, which holds the code and updates the data | $0 | Yes |
 | Vercel Hobby, which runs the site | $0 a month | Yes |
 | A `.com` domain | About $12 a year | Yes, for your own address |
+| Resend, which keeps the email list and sends the daily email | $0 up to 1,000 readers. After that, $40 a month for up to 5,000 | Only for the daily email |
 | Vercel Pro | $20 a month | No, unless the site earns money or outgrows the free plan |
 | A morning brief written by AI | Pay per use | No. Simple rules write it for free |
 
@@ -143,7 +145,63 @@ Ask Claude in your project, in plain words: "Add a page about municipal bonds an
 
 Open your project on [vercel.com](https://vercel.com/dashboard) and look at **Deployments**. The newest line says **Building**, then **Ready**. Reload your site, and the change is there.
 
-## 5. If something goes wrong
+## 5. Turn on the daily email
+
+The sign-up form is on the home page and on the **Daily email** page. It says "Sign-ups open soon" until you finish this part. You need your own domain first, because email cannot be sent from a `.vercel.app` address.
+
+Once it is on, the email goes out by itself on every day that the New York stock market opens, between about 7:15 and 7:30 AM New York time. Weekends and market holidays are skipped.
+
+### Set up Resend
+
+1. Open [resend.com/signup](https://resend.com/signup) and make a free account.
+2. Open [Domains](https://resend.com/domains) and add `mail.` in front of your domain, such as `mail.yourname.com`.
+3. If you bought the domain from Vercel, press **Auto Configure** and allow it. Otherwise copy each record that Resend shows into the **DNS** settings at your domain shop, then press **Verify DNS Records**. This takes minutes, or sometimes a few hours.
+4. Leave open tracking and click tracking **off**. The privacy page does not mention tracking.
+5. Open [API Keys](https://resend.com/api-keys) and create a key with **full access**. A key that can only send is not enough, because the site also keeps the list. Copy the key now, because Resend shows it only once.
+
+### Give Vercel the five settings
+
+In your Vercel project, open **Settings**, then **Environment Variables**. Add these for **Production**, and mark the first two as sensitive.
+
+| Name | Value |
+| --- | --- |
+| `RESEND_API_KEY` | The key from Resend. It starts with `re_` |
+| `CRON_SECRET` | A random password of 40 letters and numbers, made by a password manager. Do not make one up. At least 32 are needed |
+| `LETTER_FROM` | The sender, such as `daily@mail.yourname.com`. The part after `@` has to be the domain in Resend |
+| `LETTER_REPLY_TO` | An inbox that you read. Replies, test copies and warnings go there, and **readers can see it** |
+| `LETTER_ADDRESS` | A postal address. **Every reader sees it** |
+
+**About the postal address:** US law asks for a valid one in promotional email. It can be a street address, a PO box registered with the Postal Service, or a [registered private mailbox](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business). If you do not want strangers to see where you live, rent a PO box or a mailbox. That costs extra.
+
+Then open **Deployments**, press the three dots on the newest one, and choose **Redeploy**. New settings only count after that.
+
+### Try it before anyone else
+
+1. In the evening, open your project on Vercel, then **Observability**, then **Schedules**. Choose `daily-email` and press **Run Schedule**. A copy marked **[Test]** arrives at your reply address. Nobody else gets it.
+2. Sign up on your own site, open the message, and press the button on the page. You should appear in Resend under **Audience**.
+3. The next morning that the market opens, the first real email comes. If it is in the spam folder, mark it as not spam.
+
+**Between 7:00 and 9:30 AM on a trading day, Run Schedule sends the real email to everyone.** It still goes out only once a day.
+
+### Limit how often strangers can use the form
+
+The site already counts tries. Vercel can do it more firmly, and one such rule is free.
+
+1. In your Vercel project, open **Firewall**, then **Configure**, then **New Rule**.
+2. Set **If** to **Request Path**, **Starts with**, `/api/letter/`. Do not limit the schedule: add a second condition, **Request Path**, **Does not equal**, `/api/letter/send`.
+3. Set **Then** to **Rate Limit**, with a window of 10 minutes and 10 requests, counted by **IP**.
+4. Press **Save Rule**, **Review Changes** and **Publish**.
+
+### Look after it
+
+- **Readers:** Resend lists them under **Audience**. The unsubscribe link in every email works by itself.
+- **Someone asks to be deleted:** delete their contact in Resend. Do it soon, because the privacy page promises it.
+- **Stop for a while:** on Vercel, open the `daily-email` schedule, open the menu next to **Run Schedule**, and choose **Disable**. It stays off until you choose **Enable**.
+- **Free limits:** 1,000 readers, and 100 confirmation messages a day.
+- **Stay subscribed yourself.** If nothing has come by 9 AM on a trading day, look at the table below.
+- **Quiz questions:** there are 120 in [lib/quizBank.ts](lib/quizBank.ts), enough for 40 days before they repeat. You can add more. Never change the `id` of an old one, because sent emails link to it.
+
+## 6. If something goes wrong
 
 | Problem | What to do |
 | --- | --- |
@@ -152,10 +210,13 @@ Open your project on [vercel.com](https://vercel.com/dashboard) and look at **De
 | You need the old version right now | On Vercel, open the project and press **Instant Rollback**. After that, new changes do **not** go online until you press **Manage** and choose the newest deployment |
 | The domain says **Invalid Configuration** | Compare the records at your domain shop with the ones Vercel shows. Remove old records with the same name |
 | The numbers are old | Yields come out on trading days only. If a trading day is missing, open [Update market data](https://github.com/josephha1/fixed-income-desk-toolkit/actions/workflows/update-data.yml) and press **Run workflow** |
+| Sign-up still says "Sign-ups open soon" | One of the five settings is missing or cannot be right, or you have not redeployed since. `CRON_SECRET` needs at least 32 characters |
+| The daily email did not come | In Resend, open **Broadcasts**. If today's is there, look in your spam folder. If it is a draft, open it and send it once. If it is missing, open **Logs** on Vercel and look for "Daily email" |
+| The email says that its numbers are older | The Treasury had not answered by 8:45 AM. The next email is normal again |
 | The site says it is paused | A free limit was passed. Vercel's email says which one. Wait, or move to Pro |
 
 ## Keep in mind
 
-- Everything in this repository is public. Never put a password or a key in a file here. Keys belong in GitHub under **Settings**, **Secrets and variables**, **Actions**.
-- [Vercel's terms](https://vercel.com/legal/terms) allow the free plan for "personal or non-commercial use". Move to Pro before you add ads or sell anything.
+- Everything in this repository is public. Never put a password, a key or a reader's address in a file here. Keys for the daily email belong in Vercel, as in part 5. A key for the morning brief belongs in GitHub under **Settings**, **Secrets and variables**, **Actions**.
+- [Vercel's terms](https://vercel.com/legal/terms) allow the free plan for "personal or non-commercial use". Move to Pro before you add ads or sell anything, in the daily email too.
 - Keep the lines that say the bonds and companies are made up and that this is not investment advice. The New York Fed notice on the Credit page has to stay too.

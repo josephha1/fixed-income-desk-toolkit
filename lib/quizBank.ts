@@ -62,7 +62,7 @@ export const QUICK: Quick[] = [
     id: "rock-star-bonds", level: 1,
     ask: "In 1997 a rock star raised $55 million with bonds that were paid from his album royalties. Who was it?",
     answers: ["Mick Jagger", "Elton John", "Bruce Springsteen", "David Bowie"], right: 3,
-    why: "They became known as Bowie Bonds. The money came from 25 of his albums, so every sale of \"Ziggy Stardust\" helped to pay the lenders.",
+    why: "They became known as Bowie Bonds. The money came from 25 of his albums, so sales of \"Ziggy Stardust\" in the US helped to pay the lenders.",
     href: "/credit", link: "See who else borrows",
   },
   {
@@ -83,7 +83,7 @@ export const QUICK: Quick[] = [
     id: "hollow-candle", level: 1,
     ask: "On the candle charts of this site, some bodies are filled and some are hollow. What does a hollow one tell you?",
     answers: ["The number fell", "The number rose", "The market was closed", "The data is missing"], right: 0,
-    why: "Filled means the number ended higher than it began, and hollow means it ended lower. Charts elsewhere may use other colors, so check first.",
+    why: "Filled means the number ended higher than it began, and hollow means it ended lower. Many other charts do it the other way round and draw a rise as hollow, so check first.",
     href: "/charts", link: "Spot the hollow candles",
   },
   // Source: https://www.federalreserve.gov/newsevents/pressreleases/monetary20200315a.htm
@@ -111,7 +111,7 @@ export const QUICK: Quick[] = [
   },
   {
     id: "wider-gap", level: 1,
-    ask: "The gap between the 10-year yield and the 2-year yield just got wider. What do traders call that move?",
+    ask: "The 10-year yields more than the 2-year, and the gap just got wider. What do traders call that move?",
     answers: ["A flattener", "An inversion", "A butterfly", "A steepener"], right: 3,
     why: "Picture the curve as a hill. When its long end rises compared with its short end, the hill gets steeper. A narrower gap is a flattener.",
     href: "/trainer", link: "Name some real curve moves",
@@ -178,10 +178,10 @@ export const QUICK: Quick[] = [
     id: "sleeping-beauty", level: 1,
     ask: "In 1993 Disney sold bonds that people nicknamed \"Sleeping Beauty\". Why?",
     answers: ["They would not mature for 100 years", "They paid no interest for ten years", "A princess was printed on each one", "They could only be cashed at a castle"], right: 0,
-    why: "The fairy-tale princess sleeps for a century, and these bonds end in 2093. They came with a 7.55% coupon.",
+    why: "The fairy-tale princess sleeps for a century, and the bonds were set to run until 2093, with a 7.55% coupon. Disney kept the right to pay them back early, after 30 years.",
     href: "/bond-lab", link: "See what a long wait does to a price",
   },
-  // Source: https://www.nber.org/research/business-cycle-dating/business-cycle-dating-procedure-frequently-asked-questions
+  // Source: https://www.nber.org/research/business-cycle-dating/business-cycle-dating-procedure-frequently-asked-questions and https://nber.org/about-nber
   {
     id: "who-dates-recessions", level: 1,
     ask: "Newspapers argue about recessions. Whose dates do economists treat as the official ones for the US?",
@@ -407,7 +407,7 @@ export const QUICK: Quick[] = [
   // Source: https://home.treasury.gov/resource-center/data-chart-center/interest-rates/TextView?type=daily_treasury_yield_curve (daily file for 2023)
   {
     id: "minus-one-oh-eight", level: 2,
-    ask: "On July 3, 2023 the 2-year Treasury yielded 4.94%, and twos tens was 108 basis points below zero. What did the 10-year yield?",
+    ask: "On July 3, 2023 the 2-year Treasury yielded 4.94%, and the 10-year minus the 2-year was 108 basis points below zero. What did the 10-year yield?",
     answers: ["6.02%", "3.94%", "4.83%", "3.86%"], right: 3,
     why: "108 basis points are 1.08 points, and 4.94 minus 1.08 is 3.86. The curve was deeply inverted: the shorter loan paid over a point more.",
     href: "/time-machine", link: "Go to July 2023",
