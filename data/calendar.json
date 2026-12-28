@@ -1,26 +1,26 @@
 {
- "checked": "2026-12-25",
+ "checked": "2026-12-28",
  "sources": [
   {
    "id": "fed",
    "name": "Federal Reserve",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "ok": true,
-   "checked": "2026-12-25"
+   "checked": "2026-12-28"
   },
   {
    "id": "treasury",
    "name": "US Treasury",
    "url": "https://home.treasury.gov/system/files/221/Tentative-Auction-Schedule.xml",
    "ok": true,
-   "checked": "2026-12-25"
+   "checked": "2026-12-28"
   },
   {
    "id": "nyfed",
    "name": "New York Fed",
    "url": "https://www.newyorkfed.org/research/calendars/nationalecon_cal.html",
    "ok": true,
-   "checked": "2026-12-25"
+   "checked": "2026-12-28"
   }
  ],
  "kinds": {
@@ -78,12 +78,6 @@
   "Consumer prices (CPI)"
  ],
  "holidays": [
-  {
-   "date": "2026-12-25",
-   "name": "Christmas Day",
-   "kind": "holiday",
-   "source": "treasury"
-  },
   {
    "date": "2027-01-01",
    "name": "New Year's Day",
