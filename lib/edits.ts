@@ -1,7 +1,7 @@
 // Reads EDIT-THE-SITE.json, the one file for everyday changes. A mistake in it stops the build with a plain sentence,
 // and the host then keeps the last good version online.
 export type Edits = {
-  siteName: string; title: string; name: string; linkedin: string | null; year: string;
+  siteName: string; title: string; name: string; linkedin: string | null; contact: string | null; year: string;
   headline: string; introduction: string; notice: string; noticeLink: string | null; address: string | null;
 };
 
@@ -19,13 +19,15 @@ export function readEdits(file: Record<string, unknown>): Edits {
     if (value && !(value.startsWith("https://") && URL.canParse(value))) return stop(key, "has to start with https://, or be empty.");
     return value || null;
   };
+  const contact = text("contact email", 254, true);
+  if (contact && !/^[^\s@<>",]+@[^\s@<>",]+\.[^\s@<>",.]+$/.test(contact)) stop("contact email", "has to be one email address, or be empty.");
   const lines = file["home headline"];
   if (!Array.isArray(lines) || !lines.length || lines.length > 3 || !lines.every((line) => typeof line === "string" && line.trim() && line.length <= 16)) {
     stop("home headline", "needs one to three short lines, each in quotes and up to 16 characters.");
   }
   const address = link("web address");
   return {
-    siteName: text("site name", 20), title: text("browser title", 60), name: text("your name", 40), linkedin: link("your LinkedIn"), year: text("copyright year", 12),
+    siteName: text("site name", 20), title: text("browser title", 60), name: text("your name", 40), linkedin: link("your LinkedIn"), contact: contact || null, year: text("copyright year", 12),
     headline: (lines as string[]).join("\n"), introduction: text("home introduction", 160),
     notice: text("notice", 160, true), noticeLink: link("notice link"), address: address && new URL(address).origin,
   };

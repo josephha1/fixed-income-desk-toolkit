@@ -26,7 +26,7 @@ export default function Footer() {
       <div className="floor-notes">
         <p>
           Market data: <a href="https://home.treasury.gov/policy-issues/financing-the-government/interest-rate-statistics">US Treasury daily par yields</a>, the New York Fed and the Federal Reserve Board.
-          The bonds and companies in the labs are made up. Educational project, not investment advice.
+          The bonds and companies in the labs are made up. Educational project, not investment advice, and not connected to any of these offices.
         </p>
         <MotionButton />
       </div>

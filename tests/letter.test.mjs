@@ -3,11 +3,11 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { quizOf, questionOf } from "../lib/dailyQuiz.ts";
-import { answer, readForm, tooMany } from "../lib/letter/door.ts";
-import { sendOne, sendToAll, subscribe } from "../lib/letter/resend.ts";
+import { answer, readAddress, readForm, tooMany } from "../lib/letter/door.ts";
+import { forget, known, sendOne, sendToAll, subscribe } from "../lib/letter/resend.ts";
 import { letterSettings } from "../lib/letter/settings.ts";
 import { makeToken, readToken } from "../lib/letter/token.ts";
-import { dates, LEAVE, recap, stories, writeConfirmation, writeLetter } from "../lib/letter/write.ts";
+import { dates, LEAVE, recap, stories, writeConfirmation, writeGoodbye, writeLetter } from "../lib/letter/write.ts";
 import { PAGES } from "../lib/pages.ts";
 
 const read = (path) => JSON.parse(readFileSync(new URL(`../data/${path}`, import.meta.url), "utf8"));
@@ -116,6 +116,18 @@ test("a link works for at least a day, for one address, and cannot be changed", 
   for (const wrong of [other, "", "a.b", `${token}.x`, null, 7, "x".repeat(2000)]) assert.equal(readToken(wrong, settings.secret, now), null);
 });
 
+test("a link to sign up cannot delete anyone, and a link to delete cannot sign anyone up", () => {
+  const join = makeToken("a@example.com", settings.secret), leave = makeToken("a@example.com", settings.secret, Date.now(), "forget");
+  assert.equal(readToken(leave, settings.secret, Date.now(), "forget"), "a@example.com");
+  assert.equal(readToken(join, settings.secret, Date.now(), "forget"), null);
+  assert.equal(readToken(leave, settings.secret), null);
+});
+
+test("an address is written one way, and a wrong one is refused", () => {
+  assert.equal(readAddress("  Me+News@Example.COM "), "me+news@example.com");
+  for (const wrong of ["", null, undefined, {}, "me", "me@home", "a b@example.com", "me@example.com\nbcc:x@example.com", `${"x".repeat(250)}@example.com`]) assert.equal(readAddress(wrong), null);
+});
+
 test("the form only takes messages from this site, and not too many", async () => {
   const send = (body, headers = {}) => readForm(new Request("https://www.example.com/api", { method: "POST", body, headers: { host: "www.example.com", ...headers } }));
   assert.deepEqual(await send(`{"email":"a@b.co"}`, { origin: "https://www.example.com" }), { email: "a@b.co" });
@@ -147,6 +159,8 @@ function pretendResend({ fail, loose } = {}) {
     if (key === "GET segments") return page(box.segments, url);
     if (key === "POST segments") { const s = { id: id(), name: body.name, created_at: new Date().toISOString() }; box.segments.push(s); return [201, s]; }
     if (key === "PATCH contacts/*") { const c = box.contacts.get(path[1]); if (!c) return no(404, "not_found"); c.unsubscribed = body.unsubscribed; return [200, { id: c.id }]; }
+    if (key === "GET contacts/*") { const c = box.contacts.get(path[1]); return c ? [200, c] : no(404, "not_found"); }
+    if (key === "DELETE contacts/*") return box.contacts.delete(path[1]) ? [200, { object: "contact", deleted: true }] : no(404, "not_found");
     if (key === "POST contacts") { const c = { id: id(), email: body.email, unsubscribed: body.unsubscribed, segments: body.segments.map((s) => s.id) }; box.contacts.set(body.email, c); return [201, { id: c.id }]; }
     if (key === "POST contacts/*/segments/*" || (method === "POST" && path[2] === "segments")) { const c = box.contacts.get(path[1]); if (!c.segments.includes(path[3])) c.segments.push(path[3]); return [200, { id: path[3] }]; }
     if (key === "GET segments/*/contacts") return page([...box.contacts.values()].filter((c) => c.segments.includes(path[1])), url);
@@ -175,6 +189,31 @@ test("a person joins once, can leave, and can come back", async () => {
   person.unsubscribed = true;
   await subscribe(settings, "a+1@example.com");
   assert.equal(person.unsubscribed, false);
+});
+
+test("a person can be deleted, on the list or after leaving it, and can come back", async () => {
+  const box = pretendResend(), who = "a+1@example.com";
+  assert.equal(await known(settings, who), false);
+  await forget(settings, who); // nothing to delete is no error
+  await subscribe(settings, who); await subscribe(settings, "b@example.com");
+  box.contacts.get(who).unsubscribed = true;
+  assert.equal(await known(settings, who), true);
+  await forget(settings, who);
+  assert.equal(await known(settings, who), false); assert.deepEqual([...box.contacts.keys()], ["b@example.com"]);
+  await subscribe(settings, who);
+  assert.equal(box.contacts.get(who).unsubscribed, false);
+});
+
+test("a deletion that Resend refused is not reported as done", async () => {
+  pretendResend({ fail: (key) => key.endsWith("contacts/*") && [500, "application_error"] });
+  await assert.rejects(forget(settings, "secret@example.com"), (e) => /500/.test(e.message) && !/secret/.test(e.message));
+  await assert.rejects(known(settings, "secret@example.com"), /500/);
+});
+
+test("the message that deletes an address has its link and the postal address", () => {
+  const { html, text, subject } = writeGoodbye(site, "https://www.example.com/letter/delete#x.y");
+  for (const part of [html, text]) assert.ok(part.includes("https://www.example.com/letter/delete#x.y") && part.includes(env.LETTER_ADDRESS));
+  assert.match(subject, /^Delete your address/);
 });
 
 test("the email of a day goes out once, even when four calls come at the same moment", async () => {

@@ -96,7 +96,7 @@ export default function Join({ open, example = "/letter" }: Props) {
           )}
         </Envelope>
         <p className="letter-note">
-          Around 7:30 AM New York time on days the stock market opens. Free. Unsubscribe with one click.{" "}
+          Around 7:30 AM New York time on days the stock market opens. Free, for ages 13 and up. Unsubscribe with one click.{" "}
           <Link href="/privacy">What happens to your address</Link>
         </p>
       </div>

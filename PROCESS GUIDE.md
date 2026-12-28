@@ -10,6 +10,7 @@ How to put this site online at your own address, keep it running, and change it 
 | [4](#4-change-the-site) | Change the site whenever you like | 2 minutes each time |
 | [5](#5-turn-on-the-daily-email) | Turn on the daily email | 30 minutes |
 | [6](#6-if-something-goes-wrong) | Fix a problem | |
+| [7](#7-the-legal-part) | Keep it legal | Read once, 5 minutes |
 
 ## What it costs
 
@@ -116,6 +117,7 @@ Every change works the same way: you save it on GitHub, and Vercel puts it onlin
 | `browser title` | The name on the browser tab and in Google |
 | `your name` | The name at the bottom of every page |
 | `your LinkedIn` | Where your name leads |
+| `contact email` | An address on the Legal and Privacy pages where visitors can reach you. **Everyone can see it.** Leave it empty to show only your LinkedIn |
 | `copyright year` | The year at the bottom |
 | `home headline` | The large words on the home page. One to three lines, up to 16 characters each |
 | `home introduction` | The sentence under the headline |
@@ -195,7 +197,8 @@ The site already counts tries. Vercel can do it more firmly, and one such rule i
 ### Look after it
 
 - **Readers:** Resend lists them under **Audience**. The unsubscribe link in every email works by itself.
-- **Someone asks to be deleted:** delete their contact in Resend. Do it soon, because the privacy page promises it.
+- **Someone wants to be deleted:** they can do it themselves on your site, at `/letter/delete`. If they write to you instead, delete their contact in Resend.
+- **Do not delete people who only unsubscribed.** Resend keeps them marked, so that nobody writes to them by mistake.
 - **Stop for a while:** on Vercel, open the `daily-email` schedule, open the menu next to **Run Schedule**, and choose **Disable**. It stays off until you choose **Enable**.
 - **Free limits:** 1,000 readers, and 100 confirmation messages a day.
 - **Stay subscribed yourself.** If nothing has come by 9 AM on a trading day, look at the table below.
@@ -215,8 +218,40 @@ The site already counts tries. Vercel can do it more firmly, and one such rule i
 | The email says that its numbers are older | The Treasury had not answered by 8:45 AM. The next email is normal again |
 | The site says it is paused | A free limit was passed. Vercel's email says which one. Wait, or move to Pro |
 
+## 7. The legal part
+
+This is general information from December 28, 2026, for a free, educational site that is yours alone. It is not legal advice.
+
+**What the law asks of you**
+
+| Rule | How the site handles it | What is left for you |
+| --- | --- | --- |
+| [Email law (CAN-SPAM)](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business): an honest sender and subject, a postal address, and a working way out. Penalties go up to $53,088 for one email | Every email has all of them, and nothing goes out without a postal address in the settings | Use a real address. If someone asks you to stop, do it within 10 business days, whichever way they ask. Never add people who did not sign up, and never pass the list on |
+| Privacy: [California](https://california.public.law/codes/business_and_professions_code_section_22575) asks commercial sites that collect email addresses for a privacy policy | The Privacy page covers its list, even though this site sells nothing | If you add visitor statistics, ads, a chat or anything else that collects data, change that page first |
+| Photos, fonts and software: each one needs a license | [lib/images.ts](lib/images.ts) records every photo, [licenses](licenses) and [public/licenses.txt](public/licenses.txt) the rest. A test fails if one is missing | Never add a picture from a web search. After you add a package or a font, run `node scripts/build-licenses.mjs` |
+
+**What keeps you out of trouble**
+
+- **Never advise one person.** The site and the email say the same to everyone, and [US law treats general publications differently](https://www.law.cornell.edu/supremecourt/text/472/181) from personal advice. If a reader asks what to do with their own money, do not answer that. Do not take money for a trade idea either.
+- **Ask before your job starts.** Banks and brokers often have rules about websites, newsletters and social media of their staff, interns too. Tell your recruiter or the compliance team about this site before your first day, and do what they say, even if that means pausing the email. Never put anything from work on it.
+- **Keep it free, or tell someone first.** Ads, sponsors or paid parts change the rules, the hosting plan and your taxes.
+
+**If a letter or a complaint comes**
+
+1. Find the deadline in it and write it down.
+2. Save the message, screenshots of the page and the license record. Then take the disputed item down.
+3. Do not answer, admit anything or pay yet. Ask a lawyer when there is a deadline, a demand for money or a court.
+
+**If the email list or a key leaks**
+
+1. In Resend, delete the key and make a new one. Put it into Vercel and redeploy. Change `CRON_SECRET` as well.
+2. Write down what happened and when, and which addresses it touched.
+3. Ask a lawyer the same day whether you have to tell people. The rules differ by state.
+
+**What you can skip for now:** a cookie banner, because the site sets no cookies and does not track anyone. Registering a trademark. A company, as long as the site earns nothing.
+
 ## Keep in mind
 
 - Everything in this repository is public. Never put a password, a key or a reader's address in a file here. Keys for the daily email belong in Vercel, as in part 5. A key for the morning brief belongs in GitHub under **Settings**, **Secrets and variables**, **Actions**.
 - [Vercel's terms](https://vercel.com/legal/terms) allow the free plan for "personal or non-commercial use". Move to Pro before you add ads or sell anything, in the daily email too.
-- Keep the lines that say the bonds and companies are made up and that this is not investment advice. The New York Fed notice on the Credit page has to stay too.
+- Keep the Legal page, and the lines that say the bonds and companies are made up and that this is not investment advice. The New York Fed notice on the Credit page has to stay too.

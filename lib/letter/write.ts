@@ -191,3 +191,18 @@ export function writeConfirmation(site: Facts["site"], url: string): Mail {
     text: `${site.name}\n\n${say}\n\nConfirm your email address:\n${url}\n\nThe link works for a day. ${else_}\n\n© ${site.year} ${site.owner}\n${site.postal}`,
   };
 }
+
+/** The message with the link that deletes an address. It only goes to an address that Resend knows. */
+export function writeGoodbye(site: Facts["site"], url: string): Mail {
+  const say = "Someone, probably you, asked us to delete this address. To do it, open the link and press the button on the page.", else_ = "If it was not you, do nothing, and nothing changes.";
+  return {
+    subject: `Delete your address from ${site.name}`,
+    html: frame(site, {
+      title: "Delete your address", preview: "Open the link, then press the button on the page.",
+      top: `<h1 style="margin:26px 0 0;font-size:32px;line-height:1.1;color:#ffffff;${HEAD}">Delete your address</h1>`,
+      rows: part(`${paragraph(say)}${button(url, "Delete my email address")}${paragraph(`The link works for a day. ${else_}`)}`),
+      why: "This is a one-time message.",
+    }),
+    text: `${site.name}\n\n${say}\n\nDelete your email address:\n${url}\n\nThe link works for a day. ${else_}\n\n© ${site.year} ${site.owner}\n${site.postal}`,
+  };
+}

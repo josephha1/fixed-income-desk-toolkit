@@ -96,6 +96,26 @@ export async function subscribe(settings: Settings, email: string) {
   await ask(settings, "POST", `${person}/segments/${list}`);
 }
 
+/** Resend knows this address: it is on the list, or it was and left. */
+export async function known(settings: Settings, email: string): Promise<boolean> {
+  try {
+    await ask(settings, "GET", `/contacts/${encodeURIComponent(email)}`);
+    return true;
+  } catch (error) {
+    if (error instanceof Refused && error.status === 404) return false;
+    throw error;
+  }
+}
+
+/** Deletes someone from Resend for good. Doing it twice is fine. */
+export async function forget(settings: Settings, email: string) {
+  try {
+    await ask(settings, "DELETE", `/contacts/${encodeURIComponent(email)}`);
+  } catch (error) {
+    if (!(error instanceof Refused && error.status === 404)) throw error;
+  }
+}
+
 /**
  * Sends the email of one day to everyone on the list, once. The timer can start us twice, even at the same moment, so the
  * email is first saved as a draft with the day in its name. Only the call that saved the oldest draft sends it. If that call

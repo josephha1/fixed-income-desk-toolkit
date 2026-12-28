@@ -58,7 +58,7 @@ export default function MoneyBars({ rows, amount, tenor, shift, onPick }: Props)
           return (
             <g
               key={r.tenor} className="mo-pick" role="button" tabIndex={0} aria-pressed={i === chosen}
-              aria-label={`${length(r.tenor)} ${kind(r.years)}: ${cash(gains[i])} of interest, price change ${cash(moves[i])}`}
+              aria-label={`${r.tenor}, ${length(r.tenor)} ${kind(r.years)}: ${cash(gains[i])} of interest, price change ${cash(moves[i])}`}
               onClick={() => onPick(r.tenor)}
               onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onPick(r.tenor); } }}
             >

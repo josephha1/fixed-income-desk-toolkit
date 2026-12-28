@@ -15,6 +15,7 @@ test("a mistake is named in a plain sentence", () => {
   wrong({ "your name": "" }, /"your name" is empty/);
   wrong({ "your name": undefined }, /"your name" is missing/);
   wrong({ "your LinkedIn": "linkedin.com/in/me" }, /"your LinkedIn" has to start with https/);
+  wrong({ "contact email": "me at example.com" }, /"contact email" has to be one email address/);
   wrong({ "notice link": "javascript:alert(1)" }, /"notice link" has to start with https/);
   wrong({ "home headline": ["This line is far too long"] }, /"home headline" needs/);
   wrong({ notice: "x".repeat(161) }, /"notice" is too long/);

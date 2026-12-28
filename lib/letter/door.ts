@@ -1,4 +1,4 @@
-// What both sign-up routes do with a visitor's message.
+// What the routes for signing up and for being deleted do with a visitor's message.
 import { isIPv6 } from "node:net";
 
 export const answer = (status: number, error?: string) =>
@@ -15,7 +15,15 @@ export async function readForm(request: Request): Promise<Record<string, unknown
   } catch { return null; }
 }
 
-const TRIES = 5, WHILE = 10 * 60_000; // five tries in ten minutes, at each of the two doors
+const ADDRESS_RULE = /^[a-z0-9.!#$%&'*+/=?^_`{|}~-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z][a-z0-9-]*[a-z0-9]$/;
+
+/** The email address in a form, written the same way every time, or null when it cannot be one. */
+export function readAddress(typed: unknown): string | null {
+  const email = String(typed ?? "").trim().toLowerCase();
+  return email.length <= 254 && ADDRESS_RULE.test(email) ? email : null;
+}
+
+const TRIES = 5, WHILE = 10 * 60_000; // five tries in ten minutes, at each door
 
 /** One home or phone owns a whole block of new internet addresses (IPv6), so those are counted by the block: the first four of eight groups. */
 function household(ip: string): string {
@@ -28,7 +36,7 @@ function household(ip: string): string {
 const tries = new Map<string, number[]>();
 
 /** Someone at one internet address tries one door too often. The count lives in this server's memory and is never saved. */
-export function tooMany(request: Request, door: "join" | "confirm", now = Date.now()): boolean {
+export function tooMany(request: Request, door: "join" | "confirm" | "forget", now = Date.now()): boolean {
   const ip = request.headers.get("x-real-ip") ?? request.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "";
   const who = `${door} ${household(ip)}`;
   for (const [key, times] of tries) if (now - times[times.length - 1] > WHILE) tries.delete(key);
