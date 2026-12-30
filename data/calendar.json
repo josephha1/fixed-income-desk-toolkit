@@ -1,26 +1,26 @@
 {
- "checked": "2026-12-29",
+ "checked": "2026-12-30",
  "sources": [
   {
    "id": "fed",
    "name": "Federal Reserve",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "ok": true,
-   "checked": "2026-12-29"
+   "checked": "2026-12-30"
   },
   {
    "id": "treasury",
    "name": "US Treasury",
    "url": "https://home.treasury.gov/system/files/221/Tentative-Auction-Schedule.xml",
    "ok": true,
-   "checked": "2026-12-29"
+   "checked": "2026-12-30"
   },
   {
    "id": "nyfed",
    "name": "New York Fed",
    "url": "https://www.newyorkfed.org/research/calendars/nationalecon_cal.html",
    "ok": true,
-   "checked": "2026-12-29"
+   "checked": "2026-12-30"
   }
  ],
  "kinds": {
@@ -98,14 +98,6 @@
   }
  ],
  "events": [
-  {
-   "date": "2026-12-29",
-   "time": null,
-   "kind": "auction",
-   "title": "Auction of 7-year notes",
-   "short": "7-year",
-   "source": "treasury"
-  },
   {
    "date": "2026-12-30",
    "time": "14:00",

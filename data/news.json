@@ -1,48 +1,60 @@
 {
- "checked": "2026-12-29T20:57:49.934Z",
+ "checked": "2026-12-30T20:26:19.644Z",
  "sources": [
   {
    "id": "fed",
    "ok": true,
-   "checked": "2026-12-29T20:57:49.934Z"
+   "checked": "2026-12-30T20:26:19.644Z"
   },
   {
    "id": "nyfed",
    "ok": true,
-   "checked": "2026-12-29T20:57:49.934Z"
+   "checked": "2026-12-30T20:26:19.644Z"
   },
   {
    "id": "treasury",
    "ok": true,
-   "checked": "2026-12-29T20:57:49.934Z"
+   "checked": "2026-12-30T20:26:19.644Z"
   },
   {
    "id": "bls",
-   "ok": false,
-   "checked": "2026-12-28T23:30:48.348Z"
+   "ok": true,
+   "checked": "2026-12-30T20:26:19.644Z"
   },
   {
    "id": "bea",
    "ok": true,
-   "checked": "2026-12-29T20:57:49.934Z"
+   "checked": "2026-12-30T20:26:19.644Z"
   },
   {
    "id": "sec",
    "ok": true,
-   "checked": "2026-12-29T20:57:49.934Z"
+   "checked": "2026-12-30T20:26:19.644Z"
   },
   {
    "id": "ecb",
    "ok": true,
-   "checked": "2026-12-29T20:57:49.934Z"
+   "checked": "2026-12-30T20:26:19.644Z"
   },
   {
    "id": "boe",
    "ok": true,
-   "checked": "2026-12-29T20:57:49.934Z"
+   "checked": "2026-12-30T20:26:19.644Z"
   }
  ],
  "items": [
+  {
+   "title": "Minutes of the Federal Open Market Committee, December 8-9, 2026",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/monetary20261230a.htm",
+   "source": "fed",
+   "date": "2026-12-30T19:00:00.000Z"
+  },
+  {
+   "title": "Treasury Delivers Under President Trump",
+   "link": "https://home.treasury.gov/news/press-releases/sb0723/",
+   "source": "treasury",
+   "date": "2026-12-30T14:00:00.000Z"
+  },
   {
    "title": "Agencies release annual asset-size thresholds under Community Reinvestment Act regulations",
    "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261229a.htm",
@@ -623,14 +635,14 @@
    "date": "2026-11-26T10:30:00.000Z"
   },
   {
-   "title": "Agencies announce dollar thresholds for applicability of truth in lending and consumer leasing rules for consumer credit and lease transactions",
-   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125b.htm",
+   "title": "Agencies announce dollar thresholds for smaller loan exemption from appraisal requirements for higher-priced mortgage loans",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125a.htm",
    "source": "fed",
    "date": "2026-11-25T20:00:00.000Z"
   },
   {
-   "title": "Agencies announce dollar thresholds for smaller loan exemption from appraisal requirements for higher-priced mortgage loans",
-   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125a.htm",
+   "title": "Agencies announce dollar thresholds for applicability of truth in lending and consumer leasing rules for consumer credit and lease transactions",
+   "link": "https://www.federalreserve.gov/newsevents/pressreleases/bcreg20261125b.htm",
    "source": "fed",
    "date": "2026-11-25T20:00:00.000Z"
   },
@@ -857,12 +869,6 @@
    "link": "https://www.bankofengland.co.uk/news/2026/november/the-boe-monetary-authority-of-singapore-and-bank-of-thailand-media-release",
    "source": "boe",
    "date": "2026-11-13T09:00:00.000Z"
-  },
-  {
-   "title": "Federal Reserve Board announces pricing, effective January 1, 2027, for payment services the Federal Reserve Banks provide to banks and credit unions, and changes to streamline and adjust their check services",
-   "link": "https://www.federalreserve.gov/newsevents/pressreleases/other20261112a.htm",
-   "source": "fed",
-   "date": "2026-11-12T18:30:00.000Z"
   },
   {
    "title": "The Federal Reserve Did Not Intervene in FX Markets During the Third Quarter; The U.S. Treasury Purchased Japanese Yen in FX Markets During the Same Period",
