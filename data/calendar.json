@@ -1,26 +1,26 @@
 {
- "checked": "2026-12-30",
+ "checked": "2026-12-31",
  "sources": [
   {
    "id": "fed",
    "name": "Federal Reserve",
    "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
    "ok": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   {
    "id": "treasury",
    "name": "US Treasury",
    "url": "https://home.treasury.gov/system/files/221/Tentative-Auction-Schedule.xml",
    "ok": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   },
   {
    "id": "nyfed",
    "name": "New York Fed",
    "url": "https://www.newyorkfed.org/research/calendars/nationalecon_cal.html",
    "ok": true,
-   "checked": "2026-12-30"
+   "checked": "2026-12-31"
   }
  ],
  "kinds": {
@@ -60,12 +60,6 @@
    "what": "The US government borrows for ten years or more. This is where buyers show what they want to be paid for a long wait.",
    "surprise": "Weak demand usually pushes long yields up, and strong demand tends to pull them down. Mortgage rates often lean the same way."
   },
-  "minutes": {
-   "group": "fed",
-   "weight": 2,
-   "what": "A longer written record of the last Fed meeting. It shows what members agreed and disagreed on.",
-   "surprise": "Short yields tend to rise if more members leaned toward higher rates than traders thought, and fall if more leaned toward cuts."
-  },
   "tips": {
    "group": "auction",
    "weight": 1,
@@ -98,14 +92,6 @@
   }
  ],
  "events": [
-  {
-   "date": "2026-12-30",
-   "time": "14:00",
-   "kind": "minutes",
-   "title": "Fed minutes",
-   "short": "Minutes",
-   "source": "fed"
-  },
   {
    "date": "2026-12-31",
    "time": "08:30",

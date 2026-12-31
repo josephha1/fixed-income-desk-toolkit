@@ -1,14 +1,14 @@
 {
- "date": "2026-12-29",
+ "date": "2026-12-30",
  "written_by": "rules",
  "note": null,
  "brief": {
-  "headline": "10-year at [5.07%|y10], the curve flatter on the month, and corporate spreads tight",
-  "rates": "The 2-year Treasury yielded [4.85%|y2] and the 10-year [5.07%|y10] on [December 29, 2026|date_rates]. Since the day before, the 2-year did not move and the 10-year rose [3 bp|day_10y], a [bear steepener|day_move]. Over the month, the 2-year rose [16 bp|month_2y] and the 10-year rose [13 bp|month_10y], a [bear flattener|month_move]. Short yields rose by more than long yields, which often happens when markets expect a higher Fed rate. The gap between them, 2s10s, is [22 bp|slope].",
-  "money_markets": "SOFR, the overnight cost of cash borrowed against Treasuries, was [4.22%|sofr] on [December 28, 2026|date_sofr]. The Fed's target range was [4.00%|fed_low] to [4.25%|fed_high], so SOFR sat [3 bp|sofr_to_top] under the top of it. SOFR was [23.1 bp|sofr_gap] above its 90-day average of [3.99%|sofr_90]. Companies with floating-rate loans are therefore paying more than that average.",
+  "headline": "10-year at [5.06%|y10], the curve steeper on the month, and corporate spreads tight",
+  "rates": "The 2-year Treasury yielded [4.83%|y2] and the 10-year [5.06%|y10] on [December 30, 2026|date_rates]. Since the day before, the 2-year fell [2 bp|day_2y] and the 10-year fell [1 bp|day_10y], leaving the curve little changed. Over the month, the 2-year rose [9 bp|month_2y] and the 10-year rose [13 bp|month_10y], a [bear steepener|month_move]. Long yields rose by more than short yields, so lenders want more to commit for longer. The gap between them, 2s10s, is [23 bp|slope].",
+  "money_markets": "SOFR, the overnight cost of cash borrowed against Treasuries, was [4.21%|sofr] on [December 29, 2026|date_sofr]. The Fed's target range was [4.00%|fed_low] to [4.25%|fed_high], so SOFR sat [4 bp|sofr_to_top] under the top of it. SOFR was [21.7 bp|sofr_gap] above its 90-day average of [3.99%|sofr_90]. Companies with floating-rate loans are therefore paying more than that average.",
   "credit": "The average corporate spread was [108.5 bp|spread] in [November 2026|date_credit]. It rose [6.7 bp|spread_change] from the month before and sits at the [19th percentile|spread_rank] since [January 1973|spread_start], which is tight. The excess bond premium, the part that default risk does not explain, was [−7.2 bp|ebp]. Investors were accepting less than usual for the risk. The high yield distress index was [0.21|distress_hy] on [December 18, 2026|date_distress], the [56th percentile|distress_hy_rank] since [January 2005|distress_start]. In this site's made-up bond sample, [Selbourne Health|cheap_issuer] looks cheapest and [Merrowby Pipelines|rich_issuer] looks richest, at [17.1 bp|rich_gap] under its fair spread.",
   "watch": [
-   "The 2-year yield, which rose [16 bp|month_2y] over the month. It reacts most to what the Fed is expected to do next.",
+   "The 2-year yield, which rose [9 bp|month_2y] over the month. It reacts most to what the Fed is expected to do next.",
    "SOFR against the top of the Fed's range, [4.25%|fed_high]. A move over the top would suggest that overnight cash is getting scarce.",
    "The next excess bond premium, after [−7.2 bp|ebp]. A reading over zero would mean that investors want extra pay again."
   ],
@@ -16,8 +16,8 @@
    {
     "title": "2s10s steepener",
     "idea": "Buy the 2-year Treasury and sell the 10-year, sized so both sides have the same DV01. A parallel move in yields then nets to about zero, and only the gap matters.",
-    "reasoning": "2s10s is [22 bp|slope], the [26th percentile|slope_rank] since [January 2006|slope_start]. The middle reading is [85.5 bp|slope_median]. The trade bets that the gap moves back toward it. History does not promise that.",
-    "risk": "The gap can keep narrowing. It narrowed [3 bp|month_slope] over the month, so recent moves are against this idea.",
+    "reasoning": "2s10s is [23 bp|slope], the [26th percentile|slope_rank] since [January 2006|slope_start]. The middle reading is [85.5 bp|slope_median]. The trade bets that the gap moves back toward it. History does not promise that.",
+    "risk": "The gap can keep narrowing. Recent moves favor this idea, so some of the gain may already be gone.",
     "wrong": "2s10s moves under [14 bp|slope_low], its lowest weekly reading of the past year, set on [December 11, 2026|slope_low_date]."
    },
    {
@@ -32,172 +32,172 @@
  "facts": {
   "date_rates": {
    "label": "Date of the latest Treasury curve",
+   "value": "2026-12-30",
+   "unit": "date",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve"
+  },
+  "y3m": {
+   "label": "3-month Treasury yield",
+   "value": 4.46,
+   "unit": "%",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve"
+  },
+  "y2": {
+   "label": "2-year Treasury yield",
+   "value": 4.83,
+   "unit": "%",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve"
+  },
+  "y5": {
+   "label": "5-year Treasury yield",
+   "value": 4.87,
+   "unit": "%",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve"
+  },
+  "y10": {
+   "label": "10-year Treasury yield",
+   "value": 5.06,
+   "unit": "%",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve"
+  },
+  "y30": {
+   "label": "30-year Treasury yield",
+   "value": 5.47,
+   "unit": "%",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve"
+  },
+  "slope": {
+   "label": "2s10s, the 10-year yield minus the 2-year",
+   "value": 23.0,
+   "unit": "bp",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve, calculated by this site"
+  },
+  "slope_5s30s": {
+   "label": "5s30s, the 30-year yield minus the 5-year",
+   "value": 60.0,
+   "unit": "bp",
+   "date": "2026-12-30",
+   "source": "US Treasury, daily par yield curve, calculated by this site"
+  },
+  "day_date": {
+   "label": "Date the day is measured from",
    "value": "2026-12-29",
    "unit": "date",
    "date": "2026-12-29",
    "source": "US Treasury, daily par yield curve"
   },
-  "y3m": {
-   "label": "3-month Treasury yield",
-   "value": 4.47,
-   "unit": "%",
-   "date": "2026-12-29",
-   "source": "US Treasury, daily par yield curve"
-  },
-  "y2": {
-   "label": "2-year Treasury yield",
-   "value": 4.85,
-   "unit": "%",
-   "date": "2026-12-29",
-   "source": "US Treasury, daily par yield curve"
-  },
-  "y5": {
-   "label": "5-year Treasury yield",
-   "value": 4.89,
-   "unit": "%",
-   "date": "2026-12-29",
-   "source": "US Treasury, daily par yield curve"
-  },
-  "y10": {
-   "label": "10-year Treasury yield",
-   "value": 5.07,
-   "unit": "%",
-   "date": "2026-12-29",
-   "source": "US Treasury, daily par yield curve"
-  },
-  "y30": {
-   "label": "30-year Treasury yield",
-   "value": 5.46,
-   "unit": "%",
-   "date": "2026-12-29",
-   "source": "US Treasury, daily par yield curve"
-  },
-  "slope": {
-   "label": "2s10s, the 10-year yield minus the 2-year",
-   "value": 22.0,
-   "unit": "bp",
-   "date": "2026-12-29",
-   "source": "US Treasury, daily par yield curve, calculated by this site"
-  },
-  "slope_5s30s": {
-   "label": "5s30s, the 30-year yield minus the 5-year",
-   "value": 57.0,
-   "unit": "bp",
-   "date": "2026-12-29",
-   "source": "US Treasury, daily par yield curve, calculated by this site"
-  },
-  "day_date": {
-   "label": "Date the day is measured from",
-   "value": "2026-12-28",
-   "unit": "date",
-   "date": "2026-12-28",
-   "source": "US Treasury, daily par yield curve"
-  },
   "day_2y": {
-   "label": "Change in the 2-year yield since December 28, 2026",
-   "value": 0.0,
+   "label": "Change in the 2-year yield since December 29, 2026",
+   "value": -2.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "day_10y": {
-   "label": "Change in the 10-year yield since December 28, 2026",
-   "value": 3.0,
+   "label": "Change in the 10-year yield since December 29, 2026",
+   "value": -1.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "day_slope": {
-   "label": "Change in 2s10s since December 28, 2026",
-   "value": 3.0,
+   "label": "Change in 2s10s since December 29, 2026",
+   "value": 1.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "day_move": {
-   "label": "Name of the curve move since December 28, 2026",
-   "value": "Bear steepener",
+   "label": "Name of the curve move since December 29, 2026",
+   "value": "Little changed",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site"
   },
   "week_date": {
    "label": "Date the week is measured from",
-   "value": "2026-12-22",
+   "value": "2026-12-23",
    "unit": "date",
-   "date": "2026-12-22",
+   "date": "2026-12-23",
    "source": "US Treasury, daily par yield curve"
   },
   "week_2y": {
-   "label": "Change in the 2-year yield since December 22, 2026",
-   "value": 0.0,
+   "label": "Change in the 2-year yield since December 23, 2026",
+   "value": -3.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "week_10y": {
-   "label": "Change in the 10-year yield since December 22, 2026",
-   "value": 5.0,
+   "label": "Change in the 10-year yield since December 23, 2026",
+   "value": 3.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "week_slope": {
-   "label": "Change in 2s10s since December 22, 2026",
-   "value": 5.0,
+   "label": "Change in 2s10s since December 23, 2026",
+   "value": 6.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "week_move": {
-   "label": "Name of the curve move since December 22, 2026",
-   "value": "Bear steepener",
+   "label": "Name of the curve move since December 23, 2026",
+   "value": "Steepener",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site"
   },
   "month_date": {
    "label": "Date the month is measured from",
-   "value": "2026-11-27",
+   "value": "2026-11-30",
    "unit": "date",
-   "date": "2026-11-27",
+   "date": "2026-11-30",
    "source": "US Treasury, daily par yield curve"
   },
   "month_2y": {
-   "label": "Change in the 2-year yield since November 27, 2026",
-   "value": 16.0,
+   "label": "Change in the 2-year yield since November 30, 2026",
+   "value": 9.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "month_10y": {
-   "label": "Change in the 10-year yield since November 27, 2026",
+   "label": "Change in the 10-year yield since November 30, 2026",
    "value": 13.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "month_slope": {
-   "label": "Change in 2s10s since November 27, 2026",
-   "value": -3.0,
+   "label": "Change in 2s10s since November 30, 2026",
+   "value": 4.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "month_move": {
-   "label": "Name of the curve move since November 27, 2026",
-   "value": "Bear flattener",
+   "label": "Name of the curve move since November 30, 2026",
+   "value": "Bear steepener",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site"
   },
   "quarter_date": {
@@ -209,25 +209,25 @@
   },
   "quarter_2y": {
    "label": "Change in the 2-year yield since October 2, 2026",
-   "value": 2.0,
+   "value": 0.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "quarter_10y": {
    "label": "Change in the 10-year yield since October 2, 2026",
-   "value": -21.0,
+   "value": -22.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
   "quarter_slope": {
    "label": "Change in 2s10s since October 2, 2026",
-   "value": -23.0,
+   "value": -22.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site",
    "change": true
   },
@@ -235,7 +235,7 @@
    "label": "Name of the curve move since October 2, 2026",
    "value": "Bull flattener",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site"
   },
   "slope_start": {
@@ -249,14 +249,14 @@
    "label": "Share of weeks with 2s10s at or below today's",
    "value": 26,
    "unit": "percentile",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site"
   },
   "slope_median": {
    "label": "Middle weekly reading of 2s10s in the history",
    "value": 85.5,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "US Treasury, daily par yield curve, calculated by this site"
   },
   "slope_low": {
@@ -289,51 +289,51 @@
   },
   "date_sofr": {
    "label": "Date of the latest SOFR",
-   "value": "2026-12-28",
+   "value": "2026-12-29",
    "unit": "date",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "source": "Federal Reserve Bank of New York"
   },
   "sofr": {
    "label": "SOFR, the overnight secured borrowing rate",
-   "value": 4.22,
+   "value": 4.21,
    "unit": "%",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "source": "Federal Reserve Bank of New York"
   },
   "fed_low": {
    "label": "Bottom of the Fed's target range",
    "value": 4.0,
    "unit": "%",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "source": "Federal Reserve Bank of New York"
   },
   "fed_high": {
    "label": "Top of the Fed's target range",
    "value": 4.25,
    "unit": "%",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "source": "Federal Reserve Bank of New York"
   },
   "sofr_to_top": {
    "label": "Distance from SOFR to the top of the target range",
-   "value": 3.0,
+   "value": 4.0,
    "unit": "bp",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "source": "Federal Reserve Bank of New York, calculated by this site"
   },
   "sofr_90": {
    "label": "90-day average of SOFR",
-   "value": 3.9892,
+   "value": 3.99268,
    "unit": "%",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Federal Reserve Bank of New York"
   },
   "sofr_gap": {
    "label": "SOFR minus its 90-day average",
-   "value": 23.1,
+   "value": 21.7,
    "unit": "bp",
-   "date": "2026-12-28",
+   "date": "2026-12-29",
    "source": "Federal Reserve Bank of New York, calculated by this site",
    "change": true
   },
@@ -434,7 +434,7 @@
    "label": "Company, cheapest sample bond (Selbourne Health)",
    "value": "Selbourne Health",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -442,7 +442,7 @@
    "label": "Rating, cheapest sample bond (Selbourne Health)",
    "value": "BB",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -450,7 +450,7 @@
    "label": "Time to maturity, cheapest sample bond (Selbourne Health)",
    "value": 5.75,
    "unit": "years",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -458,7 +458,7 @@
    "label": "Spread over Treasuries, cheapest sample bond (Selbourne Health)",
    "value": 313.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -466,7 +466,7 @@
    "label": "Fair spread from the model, cheapest sample bond (Selbourne Health)",
    "value": 222.3,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -474,7 +474,7 @@
    "label": "Distance between the spread and its fair spread, cheapest sample bond (Selbourne Health)",
    "value": 90.7,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -482,7 +482,7 @@
    "label": "Distance from fair, in typical misses for its rating, cheapest sample bond (Selbourne Health)",
    "value": 2.38,
    "unit": "x",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -490,7 +490,7 @@
    "label": "Spread widening that cancels a quarter's extra income, cheapest sample bond (Selbourne Health)",
    "value": 18.4,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -498,7 +498,7 @@
    "label": "Note on file, cheapest sample bond (Selbourne Health)",
    "value": "No news found. The company beat earnings and paid down its loan.",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -506,7 +506,7 @@
    "label": "Company, richest sample bond (Merrowby Pipelines)",
    "value": "Merrowby Pipelines",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -514,7 +514,7 @@
    "label": "Rating, richest sample bond (Merrowby Pipelines)",
    "value": "AA",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -522,7 +522,7 @@
    "label": "Time to maturity, richest sample bond (Merrowby Pipelines)",
    "value": 8.0,
    "unit": "years",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -530,7 +530,7 @@
    "label": "Spread over Treasuries, richest sample bond (Merrowby Pipelines)",
    "value": 47.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -538,7 +538,7 @@
    "label": "Fair spread from the model, richest sample bond (Merrowby Pipelines)",
    "value": 64.1,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -546,7 +546,7 @@
    "label": "Distance between the spread and its fair spread, richest sample bond (Merrowby Pipelines)",
    "value": 17.1,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -554,7 +554,7 @@
    "label": "Distance from fair, in typical misses for its rating, richest sample bond (Merrowby Pipelines)",
    "value": 3.21,
    "unit": "x",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -562,7 +562,7 @@
    "label": "Spread widening that cancels a quarter's extra income, richest sample bond (Merrowby Pipelines)",
    "value": 1.9,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -570,7 +570,7 @@
    "label": "Note on file, richest sample bond (Merrowby Pipelines)",
    "value": "Small issue held by insurers. It rarely trades.",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -578,7 +578,7 @@
    "label": "Company, richest BB sample bond (Ravensea Power)",
    "value": "Ravensea Power",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -586,7 +586,7 @@
    "label": "Rating, richest BB sample bond (Ravensea Power)",
    "value": "BB",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -594,7 +594,7 @@
    "label": "Time to maturity, richest BB sample bond (Ravensea Power)",
    "value": 3.25,
    "unit": "years",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -602,7 +602,7 @@
    "label": "Spread over Treasuries, richest BB sample bond (Ravensea Power)",
    "value": 152.0,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -610,7 +610,7 @@
    "label": "Fair spread from the model, richest BB sample bond (Ravensea Power)",
    "value": 200.5,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -618,7 +618,7 @@
    "label": "Distance between the spread and its fair spread, richest BB sample bond (Ravensea Power)",
    "value": 48.5,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -626,7 +626,7 @@
    "label": "Distance from fair, in typical misses for its rating, richest BB sample bond (Ravensea Power)",
    "value": 1.27,
    "unit": "x",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -634,7 +634,7 @@
    "label": "Spread widening that cancels a quarter's extra income, richest BB sample bond (Ravensea Power)",
    "value": 14.7,
    "unit": "bp",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   },
@@ -642,7 +642,7 @@
    "label": "Note on file, richest BB sample bond (Ravensea Power)",
    "value": "Tender offer expected, so it trades like a shorter bond.",
    "unit": "text",
-   "date": "2026-12-29",
+   "date": "2026-12-30",
    "source": "Made-up sample bond in data/bonds.csv, scored by this site's screener",
    "made_up": true
   }
